@@ -10,10 +10,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.loader{display:none}.hero-title .line>span,.hero-meta,.hero-bottom,.reveal{transform:none;opacity:1}</style></noscript>
 </head>
 
-<body>
+<body class="is-loading">
   <div class="grain" aria-hidden="true"></div>
+
+  <!-- PRELOADER -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-words"><span>Design</span><span>Build</span><span>Ship</span></div>
+    <div class="loader-count mono"><span id="loaderNum">0</span>%</div>
+    <div class="loader-bar"><i id="loaderBar"></i></div>
+  </div>
 
   <!-- NAV -->
   <header class="nav-wrap">
@@ -38,9 +46,9 @@
       </div>
 
       <h1 class="hero-title">
-        <span class="line">Flutter developer</span>
-        <span class="line">crafting <em>calm,</em></span>
-        <span class="line">fast <em>&amp;</em> scalable apps.</span>
+        <span class="line"><span>Flutter developer</span></span>
+        <span class="line"><span>crafting <em>calm,</em></span></span>
+        <span class="line"><span>fast <em>&amp;</em> scalable apps.</span></span>
       </h1>
 
       <div class="hero-bottom">
