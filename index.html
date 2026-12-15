@@ -15,6 +15,8 @@
 
 <body class="is-loading">
   <div class="grain" aria-hidden="true"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
 
   <!-- PRELOADER -->
   <div class="loader" id="loader" aria-hidden="true">
@@ -33,7 +35,7 @@
       <a href="#stack">Stack</a>
       <a href="#contact">Contact</a>
     </nav>
-    <a href="#contact" class="nav-cta">Let's talk <span class="arrow">↗</span></a>
+    <a href="#contact" class="nav-cta magnetic">Let's talk <span class="arrow">↗</span></a>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
   </header>
 
@@ -58,8 +60,8 @@
           with React &amp; Node.
         </p>
         <div class="hero-actions">
-          <a href="#work" class="btn btn-primary">See selected work</a>
-          <a href="assets/Jeevan_Bhandari_Resume.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Résumé ↗</a>
+          <a href="#work" class="btn btn-primary magnetic">See selected work</a>
+          <a href="assets/Jeevan_Bhandari_Resume.pdf" class="btn btn-ghost magnetic" target="_blank" rel="noopener">Résumé ↗</a>
         </div>
       </div>
 
@@ -132,7 +134,7 @@
       </div>
 
       <div class="projects">
-        <a class="project reveal" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
+        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
           <span class="p-index mono">01</span>
           <div class="p-main">
             <h3>Smart Expense Tracker</h3>
@@ -143,7 +145,7 @@
           <span class="p-arrow">↗</span>
         </a>
 
-        <a class="project reveal" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
+        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
           <span class="p-index mono">02</span>
           <div class="p-main">
             <h3>Chat App</h3>
@@ -153,7 +155,7 @@
           <span class="p-arrow">↗</span>
         </a>
 
-        <a class="project reveal" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
+        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
           <span class="p-index mono">03</span>
           <div class="p-main">
             <h3>Music Player</h3>
@@ -163,7 +165,7 @@
           <span class="p-arrow">↗</span>
         </a>
 
-        <a class="project reveal" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
+        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
           <span class="p-index mono">04</span>
           <div class="p-main">
             <h3>Shop Circuit</h3>
@@ -173,7 +175,7 @@
           <span class="p-arrow">↗</span>
         </a>
 
-        <a class="project reveal" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
+        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
           <span class="p-index mono">05</span>
           <div class="p-main">
             <h3>Flutter Todo</h3>
@@ -265,7 +267,7 @@
     <section id="contact" class="section contact">
       <span class="label mono">05 / Contact</span>
       <h2 class="contact-title">Have an idea?<br><em>Let's build it.</em></h2>
-      <a href="mailto:bhandarijeevan320@gmail.com" class="contact-mail">bhandarijeevan320@gmail.com</a>
+      <a href="mailto:bhandarijeevan320@gmail.com" class="contact-mail" data-cursor="Write">bhandarijeevan320@gmail.com</a>
       <div class="socials mono">
         <a href="https://linkedin.com/in/jeevan-bhandari" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener">GitHub ↗</a>

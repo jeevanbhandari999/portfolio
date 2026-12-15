@@ -473,3 +473,48 @@ body.ready .hero-meta, body.ready .hero-bottom { opacity: 1; transform: none; }
   .loader { display: none; }
   .hero-title .line > span, .hero-meta, .hero-bottom { transform: none; opacity: 1; }
 }
+
+/* ─────────────────────────────────────────
+   Cursor, magnetic, progress
+   ───────────────────────────────────────── */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 60;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--text);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), background 0.35s var(--ease), opacity 0.3s;
+  opacity: 0;
+}
+.cursor.visible { opacity: 1; }
+.cursor.link { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.cursor.label { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: var(--accent); mix-blend-mode: normal; }
+.cursor-label { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; color: var(--accent-ink); opacity: 0; transition: opacity 0.2s; }
+.cursor.label .cursor-label { opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; }
+}
+@media (hover: none), (pointer: coarse) { .cursor { display: none; } }
+
+.magnetic { will-change: transform; }
