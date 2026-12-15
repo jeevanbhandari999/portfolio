@@ -3,284 +3,255 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jeevan Bhandari | Flutter & Full-Stack Developer</title>
-  <meta name="description" content="Jeevan Bhandari, Flutter developer at IOXET LABS, Kathmandu. Building production-grade mobile and web apps with Flutter, BLoC, React and Node.js.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Jeevan Bhandari | iOS Engineer & Flutter Developer</title>
+  <meta name="description" content="Jeevan Bhandari, iOS engineer and Flutter developer from Kathmandu, Nepal. Native apps with Swift & SwiftUI, cross-platform apps with Flutter.">
+  <meta name="theme-color" content="#14122a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <noscript><style>.loader{display:none}.hero-title .line>span,.hero-meta,.hero-bottom,.reveal{transform:none;opacity:1}</style></noscript>
 </head>
 
-<body class="is-loading">
-  <div class="grain" aria-hidden="true"></div>
-  <div class="progress" id="progress" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursorLabel"></span></div>
+<body class="booting">
 
-  <!-- PRELOADER -->
-  <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-words"><span>Design</span><span>Build</span><span>Ship</span></div>
-    <div class="loader-count mono"><span id="loaderNum">0</span>%</div>
-    <div class="loader-bar"><i id="loaderBar"></i></div>
+  <!-- BOOT SCREEN -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-logo">JB</div>
+    <div class="boot-bar"><i id="bootBar"></i></div>
   </div>
 
-  <!-- NAV -->
-  <header class="nav-wrap">
-    <a href="#top" class="logo" aria-label="Home">JB<span>.</span></a>
-    <nav class="nav" id="nav">
-      <a href="#about">About</a>
-      <a href="#work">Work</a>
-      <a href="#experience">Experience</a>
-      <a href="#stack">Stack</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <a href="#contact" class="nav-cta magnetic">Let's talk <span class="arrow">↗</span></a>
-    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
+  <!-- WALLPAPER: Himalayan dusk -->
+  <div class="wallpaper" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#14122a" />
+          <stop offset="0.45" stop-color="#3b2f63" />
+          <stop offset="0.72" stop-color="#b8688a" />
+          <stop offset="0.9" stop-color="#f4a77c" />
+        </linearGradient>
+        <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffe3b3" />
+          <stop offset="0.35" stop-color="#ffc58a" stop-opacity="0.8" />
+          <stop offset="1" stop-color="#ff9a76" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e9d6ef" />
+          <stop offset="0.25" stop-color="#9d86c0" />
+          <stop offset="1" stop-color="#5b4a8a" />
+        </linearGradient>
+        <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a3c78" />
+          <stop offset="1" stop-color="#2a2350" />
+        </linearGradient>
+        <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1f1a3d" />
+          <stop offset="1" stop-color="#110f24" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#sky)" />
+      <g class="stars" fill="#fff">
+        <circle cx="120" cy="80" r="1.2" /><circle cx="300" cy="150" r="0.9" /><circle cx="460" cy="60" r="1.4" />
+        <circle cx="620" cy="190" r="0.8" /><circle cx="780" cy="90" r="1.1" /><circle cx="960" cy="40" r="0.9" />
+        <circle cx="1100" cy="170" r="1.3" /><circle cx="1260" cy="70" r="0.8" /><circle cx="1420" cy="140" r="1.2" />
+        <circle cx="1540" cy="50" r="0.9" /><circle cx="200" cy="240" r="0.7" /><circle cx="1350" cy="260" r="0.7" />
+        <circle cx="880" cy="250" r="0.6" /><circle cx="40" cy="190" r="0.9" /><circle cx="700" cy="30" r="0.7" />
+      </g>
+      <circle cx="1060" cy="640" r="260" fill="url(#sun)" />
+      <path fill="url(#far)" d="M0 700 L120 610 L190 640 L300 520 L360 560 L430 470 L480 500 L560 400 L610 450 L680 380 L760 470 L820 430 L900 520 L980 450 L1040 500 L1120 420 L1180 470 L1260 390 L1330 460 L1420 520 L1500 470 L1600 540 L1600 1000 L0 1000 Z" />
+      <path fill="#f6ecf6" opacity="0.85" d="M560 400 L585 425 L572 430 L598 445 L610 450 L596 432 Z M680 380 L700 400 L690 404 L712 418 L722 412 Z M1260 390 L1282 412 L1270 416 L1296 430 L1300 420 Z M430 470 L448 488 L440 492 L455 497 Z" />
+      <path fill="url(#mid)" d="M0 780 L90 720 L200 760 L320 660 L420 720 L520 650 L640 740 L760 680 L860 750 L980 670 L1100 740 L1220 680 L1340 750 L1460 700 L1600 760 L1600 1000 L0 1000 Z" />
+      <rect y="760" width="1600" height="80" fill="#f4a77c" opacity="0.08" />
+      <path fill="url(#near)" d="M0 860 C 200 800, 380 830, 520 860 S 860 820, 1040 850 S 1400 810, 1600 850 L1600 1000 L0 1000 Z" />
+    </svg>
+  </div>
+
+  <!-- MENU BAR -->
+  <header class="menubar">
+    <div class="mb-left">
+      <button class="mb-logo" data-open="readme" aria-label="Welcome">JB</button>
+      <strong class="mb-app" id="mbApp">Desktop</strong>
+      <button class="mb-item" data-open="about">About</button>
+      <button class="mb-item" data-open="projects">Projects</button>
+      <button class="mb-item" data-open="contact">Contact</button>
+    </div>
+    <div class="mb-right">
+      <span class="mb-status">iOS Engineer · Kathmandu</span>
+      <svg class="mb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 18.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-4.24-2.83a6 6 0 0 1 8.48 0l-1.41 1.41a4 4 0 0 0-5.66 0l-1.41-1.41Zm-2.83-2.83a10 10 0 0 1 14.14 0l-1.41 1.42a8 8 0 0 0-11.32 0l-1.41-1.42ZM2.1 10a14 14 0 0 1 19.8 0l-1.42 1.41a12 12 0 0 0-16.96 0L2.1 10Z"/></svg>
+      <svg class="mb-ico mb-batt" viewBox="0 0 28 14" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="13" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg>
+      <time class="mb-clock" id="clock"></time>
+    </div>
   </header>
 
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-meta">
-        <span class="status"><i></i> Available for freelance &amp; collabs</span>
-        <span class="mono">Kathmandu, NP</span>
-      </div>
-
-      <h1 class="hero-title">
-        <span class="line"><span>Flutter developer</span></span>
-        <span class="line"><span>crafting <em>calm,</em></span></span>
-        <span class="line"><span>fast <em>&amp;</em> scalable apps.</span></span>
-      </h1>
-
-      <div class="hero-bottom">
-        <p class="hero-lead">
-          I'm <strong>Jeevan Bhandari</strong>, a Flutter developer at <strong>IOXET LABS</strong> building
-          production-grade business apps with BLoC, real-time WebSockets and OAuth 2.0, and shipping full-stack web
-          with React &amp; Node.
-        </p>
-        <div class="hero-actions">
-          <a href="#work" class="btn btn-primary magnetic">See selected work</a>
-          <a href="assets/Jeevan_Bhandari_Resume.pdf" class="btn btn-ghost magnetic" target="_blank" rel="noopener">Résumé ↗</a>
-        </div>
-      </div>
-
-      <div class="scroll-hint mono"><span></span> Scroll</div>
-    </section>
-
-    <!-- MARQUEE -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>Flutter</span><b>✦</b><span>BLoC</span><b>✦</b><span>Dart</span><b>✦</b><span>Supabase</span><b>✦</b>
-        <span>Firebase</span><b>✦</b><span>React</span><b>✦</b><span>Node.js</span><b>✦</b><span>WebSockets</span><b>✦</b>
-        <span>OAuth 2.0</span><b>✦</b><span>MongoDB</span><b>✦</b>
-        <span>Flutter</span><b>✦</b><span>BLoC</span><b>✦</b><span>Dart</span><b>✦</b><span>Supabase</span><b>✦</b>
-        <span>Firebase</span><b>✦</b><span>React</span><b>✦</b><span>Node.js</span><b>✦</b><span>WebSockets</span><b>✦</b>
-        <span>OAuth 2.0</span><b>✦</b><span>MongoDB</span><b>✦</b>
-      </div>
-    </div>
-
-    <!-- ABOUT / BENTO -->
-    <section id="about" class="section">
-      <div class="section-head">
-        <span class="label mono">01 / About</span>
-        <h2>Design-minded engineer,<br><em>mobile first.</em></h2>
-      </div>
-
-      <div class="bento">
-        <article class="tile tile-intro reveal">
-          <p>I turn product requirements into smooth, maintainable apps. My day-to-day is Flutter with clean BLoC
-            architecture, modular UI and secure auth flows. On the side I build full-stack web with React, Node,
-            Express and MongoDB.</p>
-          <p class="muted">Currently studying BCA at Aadim National College while working full-time in production
-            Flutter.</p>
-        </article>
-
-        <article class="tile tile-stat reveal">
-          <span class="big" data-count="3">3</span>
-          <span class="muted">Companies shipped with, across Nepal &amp; the USA</span>
-        </article>
-
-        <article class="tile tile-stat reveal">
-          <span class="big" data-count="8">8</span>
-          <span class="muted">Public repositories on GitHub</span>
-        </article>
-
-        <article class="tile tile-now reveal">
-          <span class="label mono">Now</span>
-          <h3>Flutter Developer<br>@ IOXET LABS</h3>
-          <span class="muted">Dec 2025 → Present · Hybrid</span>
-        </article>
-
-        <article class="tile tile-clock reveal">
-          <span class="label mono">Local time</span>
-          <span class="clock" id="clock">--:--</span>
-          <span class="muted">Kathmandu · GMT+5:45</span>
-        </article>
-
-        <article class="tile tile-edu reveal">
-          <span class="label mono">Education</span>
-          <h3>BCA, Aadim National College</h3>
-          <span class="muted">2022 → Present</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- WORK -->
-    <section id="work" class="section">
-      <div class="section-head">
-        <span class="label mono">02 / Selected work</span>
-        <h2>Things I've <em>built.</em></h2>
-      </div>
-
-      <div class="projects">
-        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
-          <span class="p-index mono">01</span>
-          <div class="p-main">
-            <h3>Smart Expense Tracker</h3>
-            <p>Personal &amp; group expense tracking with real-time sync, yearly/monthly filters and member-only
-              group visibility.</p>
-          </div>
-          <div class="p-tags mono"><span>Flutter</span><span>Firebase Auth</span><span>Firestore</span></div>
-          <span class="p-arrow">↗</span>
-        </a>
-
-        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
-          <span class="p-index mono">02</span>
-          <div class="p-main">
-            <h3>Chat App</h3>
-            <p>Real-time messaging app with authentication and a clean conversational UI.</p>
-          </div>
-          <div class="p-tags mono"><span>Flutter</span><span>Dart</span><span>Real-time</span></div>
-          <span class="p-arrow">↗</span>
-        </a>
-
-        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
-          <span class="p-index mono">03</span>
-          <div class="p-main">
-            <h3>Music Player</h3>
-            <p>Offline player reading music from device storage, with playback controls and dark/light themes.</p>
-          </div>
-          <div class="p-tags mono"><span>Flutter</span><span>Local storage</span></div>
-          <span class="p-arrow">↗</span>
-        </a>
-
-        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
-          <span class="p-index mono">04</span>
-          <div class="p-main">
-            <h3>Shop Circuit</h3>
-            <p>E-commerce web storefront built with JavaScript.</p>
-          </div>
-          <div class="p-tags mono"><span>JavaScript</span><span>Web</span></div>
-          <span class="p-arrow">↗</span>
-        </a>
-
-        <a class="project reveal" data-cursor="View" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
-          <span class="p-index mono">05</span>
-          <div class="p-main">
-            <h3>Flutter Todo</h3>
-            <p>Minimal task manager focused on fast input and clean state handling.</p>
-          </div>
-          <div class="p-tags mono"><span>Flutter</span><span>Dart</span></div>
-          <span class="p-arrow">↗</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- EXPERIENCE -->
-    <section id="experience" class="section">
-      <div class="section-head">
-        <span class="label mono">03 / Experience</span>
-        <h2>Where I've <em>shipped.</em></h2>
-      </div>
-
-      <div class="xp-list">
-        <article class="xp reveal">
-          <div class="xp-time mono">Dec 2025 — Present</div>
-          <div class="xp-body">
-            <h3>Flutter Developer <span>· IOXET LABS</span></h3>
-            <span class="xp-place mono">Kathmandu · Hybrid</span>
-            <ul>
-              <li>Building scalable, production-level business apps with Flutter &amp; BLoC architecture.</li>
-              <li>Implementing real-time features via WebSocket and secure OAuth 2.0 authentication flows.</li>
-              <li>Crafting modular, maintainable UI with responsive design principles.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="xp reveal">
-          <div class="xp-time mono">Aug 2025 — Nov 2025</div>
-          <div class="xp-body">
-            <h3>Flutter Developer Intern <span>· ShopOnlineNewYork</span></h3>
-            <span class="xp-place mono">USA · Remote</span>
-            <ul>
-              <li>Built production e-commerce features with Flutter &amp; BLoC.</li>
-              <li>Optimised app performance and improved UI/UX consistency.</li>
-              <li>Shipped features alongside cross-functional teams.</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="xp reveal">
-          <div class="xp-time mono">Jul 2025 — Oct 2025</div>
-          <div class="xp-body">
-            <h3>Flutter Developer Intern <span>· WabuTech</span></h3>
-            <span class="xp-place mono">Nepal · Remote</span>
-            <ul>
-              <li>Developed cross-platform features with Flutter, BLoC and a Supabase backend.</li>
-              <li>Implemented role-based access CRUD modules and responsive UI.</li>
-              <li>Restructured code for scalability.</li>
-            </ul>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- STACK -->
-    <section id="stack" class="section">
-      <div class="section-head">
-        <span class="label mono">04 / Stack</span>
-        <h2>Tools I <em>reach for.</em></h2>
-      </div>
-
-      <div class="stack-grid">
-        <div class="stack-col reveal">
-          <h4 class="mono">Mobile</h4>
-          <ul><li>Flutter</li><li>Dart</li><li>BLoC</li><li>WebSockets</li><li>OAuth 2.0</li></ul>
-        </div>
-        <div class="stack-col reveal">
-          <h4 class="mono">Frontend</h4>
-          <ul><li>React</li><li>Tailwind CSS</li><li>HTML / CSS</li><li>JavaScript</li></ul>
-        </div>
-        <div class="stack-col reveal">
-          <h4 class="mono">Backend</h4>
-          <ul><li>Node.js</li><li>Express.js</li><li>Java</li><li>C# / .NET</li></ul>
-        </div>
-        <div class="stack-col reveal">
-          <h4 class="mono">Data &amp; Cloud</h4>
-          <ul><li>Supabase</li><li>Firebase</li><li>MongoDB</li><li>MySQL</li></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section contact">
-      <span class="label mono">05 / Contact</span>
-      <h2 class="contact-title">Have an idea?<br><em>Let's build it.</em></h2>
-      <a href="mailto:bhandarijeevan320@gmail.com" class="contact-mail" data-cursor="Write">bhandarijeevan320@gmail.com</a>
-      <div class="socials mono">
-        <a href="https://linkedin.com/in/jeevan-bhandari" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener">GitHub ↗</a>
-        <a href="tel:+9779746369139">+977 974 636 9139</a>
-      </div>
-    </section>
+  <!-- DESKTOP -->
+  <main class="desktop" id="desktop">
+    <h1 class="sr-only">Jeevan Bhandari, iOS Engineer and Flutter Developer</h1>
+    <div class="icons" id="icons"></div>
+    <div class="windows" id="windows"></div>
   </main>
 
-  <footer class="footer mono">
-    <span>© <span id="year">2026</span> Jeevan Bhandari</span>
-    <span>Designed &amp; built in Kathmandu</span>
-    <a href="#top">Back to top ↑</a>
-  </footer>
+  <!-- DOCK -->
+  <nav class="dock" id="dock" aria-label="Dock"></nav>
+
+  <!-- ─────────── APP CONTENT ─────────── -->
+
+  <template id="tpl-readme">
+    <div class="readme">
+      <div class="readme-head">
+        <div class="avatar-wrap avatar-sm"><img src="assets/jeevan.jpg" alt="Jeevan Bhandari" class="avatar"></div>
+        <div>
+          <span class="eyebrow mono"><i class="dot"></i> Welcome · iOS Engineer</span>
+          <h2>Jeevan Bhandari</h2>
+          <p class="muted">iOS Engineer &amp; Flutter Developer · Kathmandu, Nepal</p>
+        </div>
+      </div>
+      <p>I build native iOS apps with Swift &amp; SwiftUI and cross-platform apps with Flutter. Have a look around:
+        open an app below, or double-click anything on the desktop.</p>
+      <span class="eyebrow mono">Start here</span>
+      <div class="start-list">
+        <button data-open="about"><span class="si" data-icon="about"></span><span><b>About me</b><small>Who I am and what I'm into right now.</small></span><em>→</em></button>
+        <button data-open="experience"><span class="si" data-icon="experience"></span><span><b>Experience</b><small>Where I've shipped production apps.</small></span><em>→</em></button>
+        <button data-open="projects"><span class="si" data-icon="projects"></span><span><b>Projects</b><small>Things I've built, straight from GitHub.</small></span><em>→</em></button>
+        <button data-open="skills"><span class="si" data-icon="skills"></span><span><b>Skills</b><small>The stack I reach for.</small></span><em>→</em></button>
+        <button data-open="contact"><span class="si" data-icon="contact"></span><span><b>Contact</b><small>Let's build something together.</small></span><em>→</em></button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-about">
+    <div class="about">
+      <div class="about-hero">
+        <div class="avatar-wrap"><img src="assets/jeevan.jpg" alt="Jeevan Bhandari" class="avatar"></div>
+        <h2>Jeevan Bhandari</h2>
+        <p class="muted">iOS Engineer · Flutter Developer</p>
+        <span class="pill"><i class="dot"></i> Open to collaborations</span>
+      </div>
+      <div class="about-body">
+        <p>I'm a software developer focused on <b>native iOS apps with Swift and SwiftUI</b> and
+          <b>cross-platform apps with Flutter</b>. I care about clean architecture, thoughtful UI and solving
+          real-world engineering problems.</p>
+        <p>Outside mobile I build APIs and web apps, and I'm currently exploring backend engineering with
+          <b>Go and PostgreSQL</b>.</p>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>iOS Engineer</dd></div>
+          <div><dt>Based in</dt><dd>Kathmandu, Nepal</dd></div>
+          <div><dt>Focus</dt><dd>Swift, SwiftUI, Flutter</dd></div>
+          <div><dt>Exploring</dt><dd>Go, PostgreSQL</dd></div>
+          <div><dt>Studying</dt><dd>BCA, Aadim National College</dd></div>
+        </dl>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-experience">
+    <div class="xp">
+      <p class="muted">Where I've worked, newest first.</p>
+      <ol class="timeline">
+        <li class="now">
+          <span class="t-dot"></span>
+          <div class="t-head"><h3>iOS Engineer</h3><span class="mono t-date">Present</span></div>
+          <p class="t-org">Native iOS · Swift &amp; SwiftUI</p>
+          <ul>
+            <li>Building native iOS apps with Swift and SwiftUI.</li>
+            <li>Focused on clean architecture, performance and polished UI.</li>
+          </ul>
+        </li>
+        <li>
+          <span class="t-dot"></span>
+          <div class="t-head"><h3>Flutter Developer</h3><span class="mono t-date">Dec 2025</span></div>
+          <p class="t-org">IOXET LABS · Kathmandu · Hybrid</p>
+          <ul>
+            <li>Built production business apps with Flutter and BLoC architecture.</li>
+            <li>Implemented real-time features over WebSockets and OAuth 2.0 auth flows.</li>
+          </ul>
+        </li>
+        <li>
+          <span class="t-dot"></span>
+          <div class="t-head"><h3>Flutter Developer Intern</h3><span class="mono t-date">Aug – Nov 2025</span></div>
+          <p class="t-org">ShopOnlineNewYork · USA · Remote</p>
+          <ul>
+            <li>Shipped production e-commerce features with Flutter and BLoC.</li>
+            <li>Optimised performance and improved UI/UX consistency.</li>
+          </ul>
+        </li>
+        <li>
+          <span class="t-dot"></span>
+          <div class="t-head"><h3>Flutter Developer Intern</h3><span class="mono t-date">Jul – Oct 2025</span></div>
+          <p class="t-org">WabuTech · Nepal · Remote</p>
+          <ul>
+            <li>Built cross-platform features with Flutter, BLoC and Supabase.</li>
+            <li>Implemented role-based CRUD modules and responsive UI.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </template>
+
+  <template id="tpl-projects">
+    <div class="finder">
+      <aside class="finder-side">
+        <span class="mono">Favourites</span>
+        <a class="active">All projects</a>
+        <a href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener">GitHub ↗</a>
+      </aside>
+      <div class="finder-grid">
+        <a class="file" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Expense Tracker</b><small>Flutter · Firebase</small>
+        </a>
+        <a class="file" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Chat App</b><small>Flutter · Real-time</small>
+        </a>
+        <a class="file" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Music Player</b><small>Flutter · Local media</small>
+        </a>
+        <a class="file" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Flutter Todo</b><small>Flutter · Dart</small>
+        </a>
+        <a class="file" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Shop Circuit</b><small>JavaScript · Web</small>
+        </a>
+        <a class="file" href="https://github.com/jeevanbhandari999/recipe" target="_blank" rel="noopener">
+          <span class="file-ico" data-icon="folder"></span><b>Recipe</b><small>JavaScript · Web</small>
+        </a>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-skills">
+    <div class="skills">
+      <section><h4 class="mono">Mobile</h4><div class="chips"><span>Swift</span><span>SwiftUI</span><span>Flutter</span><span>Dart</span></div></section>
+      <section><h4 class="mono">State management</h4><div class="chips"><span>BLoC</span><span>Riverpod</span><span>GetX</span></div></section>
+      <section><h4 class="mono">Frontend</h4><div class="chips"><span>React</span><span>Redux</span><span>JavaScript</span><span>Tailwind CSS</span></div></section>
+      <section><h4 class="mono">Backend</h4><div class="chips"><span>Go</span><span>Node.js</span><span>Express</span><span>REST</span><span>WebSockets</span></div></section>
+      <section><h4 class="mono">Data</h4><div class="chips"><span>PostgreSQL</span><span>MongoDB</span><span>Firebase</span><span>Supabase</span></div></section>
+      <section><h4 class="mono">Tools</h4><div class="chips"><span>Xcode</span><span>Android Studio</span><span>Figma</span><span>Postman</span><span>Git</span><span>Docker</span></div></section>
+    </div>
+  </template>
+
+  <template id="tpl-contact">
+    <div class="contact">
+      <h2>Let's build something.</h2>
+      <p class="muted">The fastest way to reach me is email. I usually reply within a day.</p>
+      <div class="start-list">
+        <a href="mailto:bhandarijeevan320@gmail.com"><span class="si" data-icon="contact"></span><span><b>Email</b><small>bhandarijeevan320@gmail.com</small></span><em>↗</em></a>
+        <a href="https://www.linkedin.com/in/jeevan-bhandari/" target="_blank" rel="noopener"><span class="si" data-icon="linkedin"></span><span><b>LinkedIn</b><small>in/jeevan-bhandari</small></span><em>↗</em></a>
+        <a href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener"><span class="si" data-icon="github"></span><span><b>GitHub</b><small>jeevanbhandari999</small></span><em>↗</em></a>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-resume">
+    <div class="resume">
+      <div class="resume-bar">
+        <span class="mono">Jeevan_Bhandari_Resume.pdf</span>
+        <a class="btn" href="assets/Jeevan_Bhandari_Resume.pdf" download>Download</a>
+      </div>
+      <object data="assets/Jeevan_Bhandari_Resume.pdf#view=FitH" type="application/pdf" class="resume-pdf">
+        <p class="pad">Your browser can't preview PDFs here. <a href="assets/Jeevan_Bhandari_Resume.pdf">Open the résumé</a>.</p>
+      </object>
+    </div>
+  </template>
 
   <script src="script.js"></script>
 </body>
