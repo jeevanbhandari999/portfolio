@@ -400,8 +400,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; }
     padding: 0.75rem;
     border-radius: 20px;
     border: 1px solid var(--line);
-    background: rgba(14, 14, 16, 0.95);
-    backdrop-filter: blur(16px);
+    background: #0e0e10;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
   }
   .nav.open a { padding: 0.8rem 1rem; font-size: 1rem; }
   .hero-meta .mono { display: none; }
@@ -460,7 +460,7 @@ body.is-loading { overflow: hidden; }
 .loader-bar { height: 1px; background: var(--line); margin-top: 1.5rem; }
 .loader-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
 
-.hero-title .line { overflow: hidden; padding-bottom: 0.06em; }
+.hero-title .line { overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.08em; }
 .hero-title .line > span { display: block; transform: translateY(110%); transition: transform 1.2s var(--ease); }
 .hero-title .line:nth-child(2) > span { transition-delay: 0.08s; }
 .hero-title .line:nth-child(3) > span { transition-delay: 0.16s; }
