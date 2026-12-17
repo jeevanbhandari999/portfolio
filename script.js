@@ -1649,7 +1649,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
@@ -1675,6 +1675,13 @@ function applySettings(st) {
   if (st.mbStatus) delete d.dataset.mbstatus; else d.dataset.mbstatus = 'off';
   if (st.mbSearch) delete d.dataset.mbsearch; else d.dataset.mbsearch = 'off';
   tick();
+  // Displays: brightness dims the screen, Night Shift warms it
+  if (st.bright < 100) d.style.setProperty('--dim', ((100 - st.bright) / 100) * 0.7); else d.style.removeProperty('--dim');
+  if (st.night) d.style.setProperty('--warmth', (st.warmth / 100) * 0.55); else d.style.removeProperty('--warmth');
+  // Accessibility
+  if (st.solid) d.dataset.solid = 'on'; else delete d.dataset.solid;
+  if (st.contrast) d.dataset.contrast = 'more'; else delete d.dataset.contrast;
+  if (st.text !== 'default') d.dataset.text = st.text; else delete d.dataset.text;
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
   if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
@@ -1715,7 +1722,10 @@ APP_INIT.settings = (win) => {
     $('[data-set="dots"]', win).checked = st.dots;
     $('[data-set="titleClick"]', win).value = st.titleClick;
     $('[data-set="menubar"]', win).value = st.menubar;
-    ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs'].forEach((k) => { $(`[data-set="${k}"]`, win).checked = st[k]; });
+    ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast'].forEach((k) => { $(`[data-set="${k}"]`, win).checked = st[k]; });
+    $('[data-set="bright"]', win).value = st.bright;
+    $('[data-set="warmth"]', win).value = st.warmth;
+    check('[data-text]', 'text', st.text);
     $('[data-set="motion"]', win).checked = st.motion === 'reduce';
   };
 
@@ -1805,6 +1815,7 @@ APP_INIT.settings = (win) => {
     if (b.dataset.wp) st.wp = b.dataset.wp;
     else if (b.dataset.chrome) st.chrome = b.dataset.chrome;
     else if (b.dataset.look) st.look = b.dataset.look;
+    else if (b.dataset.text) st.text = b.dataset.text;
     else if (b.dataset.time) st.time = b.dataset.time;
     else if (b.dataset.accent) st.accent = b.dataset.accent;
     else if (b.dataset.wall) {
@@ -1833,13 +1844,23 @@ APP_INIT.settings = (win) => {
     if (k === 'dots') st.dots = e.target.checked;
     if (k === 'titleClick') st.titleClick = e.target.value;
     if (k === 'menubar') st.menubar = e.target.value;
-    if (['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs'].includes(k)) st[k] = e.target.checked;
+    if (['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast'].includes(k)) st[k] = e.target.checked;
+    if (k === 'bright' || k === 'warmth') st[k] = +e.target.value;
+    // moving the warmth slider switches Night Shift on, like macOS
+    if (k === 'warmth' && !st.night) { st.night = true; $('[data-set="night"]', win).checked = true; }
     saveSettings(st);
   });
   // sliders show their filled part in the accent colour
   const paintRange = (r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
   win.addEventListener('input', (e) => { if (e.target.matches('.sys-range')) paintRange(e.target); });
   const syncRanges = () => win.querySelectorAll('.sys-range').forEach(paintRange);
+  // brightness and warmth follow the slider live too
+  $('[data-set="bright"]', win).addEventListener('input', (e) => {
+    document.documentElement.style.setProperty('--dim', ((100 - e.target.value) / 100) * 0.7);
+  });
+  $('[data-set="warmth"]', win).addEventListener('input', (e) => {
+    document.documentElement.style.setProperty('--warmth', (e.target.value / 100) * 0.55);
+  });
   // the dock resizes live while the slider moves (saved on release by 'change')
   $('[data-set="dockSize"]', win).addEventListener('input', (e) => {
     document.documentElement.style.setProperty('--dock-icon', `${e.target.value}px`);
