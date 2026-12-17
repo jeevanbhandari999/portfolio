@@ -1625,7 +1625,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
 };
@@ -1637,6 +1637,10 @@ function applySettings(st) {
   if (st.magnify) delete d.dataset.magnify; else d.dataset.magnify = 'off';
   if (!st.magnify) dock.querySelectorAll('.dock-item').forEach((it) => it.style.setProperty('--s', 1));
   if (st.wp === 'photos') d.dataset.wp = 'photos'; else delete d.dataset.wp;
+  // Window style: 'auto' follows the visitor's OS
+  const winStyle = st.chrome === 'auto' ? (/win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
+  if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
+  document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
   if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
@@ -1658,6 +1662,7 @@ APP_INIT.settings = (win) => {
   const sync = () => {
     win.querySelector('.settings').dataset.wp = st.wp;
     check('.seg [data-wp]', 'wp', st.wp);
+    check('[data-chrome]', 'chrome', st.chrome);
     check('[data-pick]', 'pick', st.wp === 'photos' ? String(wp.cur) : '');
     $('.wp-preview-img', win).src = wpUrl(wp.cur, '-thumb');
     $('.wp-preview-hima', win).className = `tod wp-preview-hima tod-${st.time}`;
@@ -1690,6 +1695,7 @@ APP_INIT.settings = (win) => {
       return;
     }
     if (b.dataset.wp) st.wp = b.dataset.wp;
+    else if (b.dataset.chrome) st.chrome = b.dataset.chrome;
     else if (b.dataset.time) st.time = b.dataset.time;
     else if (b.dataset.accent) st.accent = b.dataset.accent;
     else if (b.dataset.wall) {
