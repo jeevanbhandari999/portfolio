@@ -77,7 +77,9 @@ const APPS = {
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
-const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'settings', 'resume'];
+// Pinned to the dock. Any other app joins the dock while it's open (like macOS).
+// The last one sits after the divider.
+const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'settings', 'resume'];
 const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
 // It may return { pause, resume, destroy } so the app can stop work while
 // minimised and clean up when closed (games use this).
@@ -107,14 +109,17 @@ Object.entries(APPS).forEach(([id, app]) => {
 });
 
 // Dock
-DOCK_APPS.forEach((id, i) => {
-  if (i === DOCK_APPS.length - 1) dock.insertAdjacentHTML('beforeend', '<span class="dock-sep"></span>');
+function dockButton(id) {
   const b = document.createElement('button');
   b.className = `dock-item${MOBILE_DOCK.includes(id) ? '' : ' mobile-hide'}`;
   b.dataset.dock = id;
   b.setAttribute('aria-label', APPS[id].title);
   b.innerHTML = `<i class="app-ico">${appIcon(id)}</i><span class="tip">${APPS[id].title}</span>`;
-  dock.appendChild(b);
+  return b;
+}
+DOCK_APPS.forEach((id, i) => {
+  if (i === DOCK_APPS.length - 1) dock.insertAdjacentHTML('beforeend', '<span class="dock-sep"></span>');
+  dock.appendChild(dockButton(id));
 });
 
 // ── Window manager ───────────────────────
@@ -151,6 +156,20 @@ function topWindow() {
 
 function syncDock() {
   document.body.classList.toggle('app-open', open.size > 0);
+  // open apps that aren't pinned get a dock icon before the divider, and lose it on close
+  const sep = dock.querySelector('.dock-sep');
+  open.forEach((_, id) => {
+    if (DOCK_APPS.includes(id) || dock.querySelector(`.dock-item[data-dock="${id}"]:not(.leaving)`)) return;
+    const b = dockButton(id);
+    b.classList.add('transient', 'mobile-hide');
+    dock.insertBefore(b, sep);
+  });
+  dock.querySelectorAll('.dock-item.transient:not(.leaving)').forEach((d) => {
+    if (open.has(d.dataset.dock)) return;
+    d.classList.add('leaving');
+    d.tabIndex = -1;
+    setTimeout(() => d.remove(), reducedMotion() ? 0 : 320);
+  });
   dock.querySelectorAll('.dock-item').forEach((d) => d.classList.toggle('running', open.has(d.dataset.dock)));
 }
 
@@ -370,7 +389,7 @@ desktop.addEventListener('pointerdown', (e) => {
 // Dock
 dock.addEventListener('click', (e) => {
   const item = e.target.closest('.dock-item');
-  if (!item) return;
+  if (!item || item.classList.contains('leaving')) return;
   const win = open.get(item.dataset.dock);
   if (win && win.classList.contains('focused') && !win.classList.contains('minimized') && !isPhone()) {
     minimizeApp(win);
