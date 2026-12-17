@@ -15,6 +15,7 @@ const GLYPHS = {
   linkedin: '<text x="32" y="43" fill="#fff" font-family="Arial, sans-serif" font-size="27" font-weight="700" text-anchor="middle">in</text>',
   github: '<path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="m24 22-10 10 10 10M40 22l10 10-10 10M35 18l-6 28"/>',
   terminal: '<rect x="10" y="13" width="44" height="38" rx="6" fill="#0b0a14" stroke="#fff" stroke-opacity=".14"/><path fill="none" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="m18 25 8 7-8 7"/><path stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M31 40h13"/>',
+  snake: '<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M15 44h16a6 6 0 0 0 0-12h-6a6 6 0 0 1 0-12h20"/><circle cx="46" cy="20" r="2" fill="#065f46"/><circle cx="47" cy="44" r="4.5" fill="#f4a77c"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
@@ -29,6 +30,7 @@ const TINTS = {
   github: ['#52525b', '#18181b'],
   terminal: ['#3f3f46', '#111018'],
   site: ['#f4a77c', '#6d4c9f'],
+  snake: ['#34d399', '#0f766e'],
 };
 
 function appIcon(name) {
@@ -57,10 +59,13 @@ const APPS = {
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
+  snake: { title: 'Snake', label: 'Snake', w: 460, h: 560 },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
 const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'resume'];
-const APP_INIT = {}; // id -> fn(win), runs when an app's window is created
+const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
+// It may return { pause, resume, destroy } so the app can stop work while
+// minimised and clean up when closed (games use this).
 const MOBILE_DOCK = ['about', 'projects', 'experience', 'contact'];
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -123,8 +128,10 @@ function openApp(id) {
   if (!APPS[id]) return;
   const existing = open.get(id);
   if (existing) {
+    const wasMin = existing.classList.contains('minimized');
     existing.classList.remove('minimized');
     focusWin(existing);
+    if (wasMin) existing.api?.resume?.();
     return;
   }
 
@@ -161,7 +168,7 @@ function openApp(id) {
   open.set(id, win);
   focusWin(win);
   syncDock();
-  if (APP_INIT[id]) APP_INIT[id](win);
+  if (APP_INIT[id]) win.api = APP_INIT[id](win) || null;
 
   const dockItem = dock.querySelector(`[data-dock="${id}"]`);
   if (dockItem && !isPhone()) {
@@ -172,6 +179,7 @@ function openApp(id) {
 }
 
 function closeApp(win) {
+  win.api?.destroy?.();
   win.classList.add('closing');
   open.delete(win.dataset.app);
   syncDock();
@@ -186,6 +194,7 @@ function minimizeApp(win) {
   win.style.setProperty('--tx', `${t.left + t.width / 2 - (r.left + r.width / 2)}px`);
   win.style.setProperty('--ty', `${t.top + t.height / 2 - (r.top + r.height / 2)}px`);
   win.classList.add('minimized');
+  win.api?.pause?.();
   focusWin(topWindow());
 }
 
@@ -876,3 +885,224 @@ setInterval(tick, 10000);
   };
   requestAnimationFrame(step);
 })();
+
+// ── Snake ────────────────────────────────
+// Grid snake on a canvas. Keys only steer while the Snake window is focused;
+// the loop stops when the window is minimised or closed.
+const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open');
+
+APP_INIT.snake = (win) => {
+  const N = 18; // cells per side
+  const canvas = $('.snake-canvas', win);
+  const ctx2 = canvas.getContext('2d');
+  const scoreEl = $('.sn-score', win);
+  const bestEl = $('.sn-best', win);
+  const msg = $('.sn-msg', win);
+  const BEST_KEY = 'jb-snake-best';
+  let best = +(store.get(BEST_KEY) || 0);
+  let snake; let dir; let queue; let food; let score; let state; let timer = null; let size = 0;
+
+  const css = getComputedStyle(document.documentElement);
+  const ACCENT = css.getPropertyValue('--accent').trim() || '#0ea5e9';
+  const WARM = css.getPropertyValue('--warm').trim() || '#f4a77c';
+
+  function fit() {
+    const box = canvas.parentElement.getBoundingClientRect();
+    const px = Math.floor(Math.min(box.width, box.height));
+    if (!px) return;
+    const dpr = devicePixelRatio || 1;
+    canvas.style.width = canvas.style.height = `${px}px`;
+    canvas.width = canvas.height = px * dpr;
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    size = px / N;
+    draw();
+  }
+
+  function placeFood() {
+    const free = [];
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      if (!snake.some((p) => p.x === x && p.y === y)) free.push({ x, y });
+    }
+    food = free[Math.floor(Math.random() * free.length)];
+  }
+
+  function reset() {
+    snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }];
+    dir = { x: 1, y: 0 };
+    queue = [];
+    score = 0;
+    placeFood();
+    setState('ready');
+    updateScore();
+    draw();
+  }
+
+  function updateScore() {
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
+  }
+
+  function setState(s) {
+    state = s;
+    const text = {
+      ready: isPhone() ? 'Swipe or use the arrows to start' : 'Press an arrow key or WASD to start',
+      paused: 'Paused · press Space to resume',
+      over: `Game over · ${score} point${score === 1 ? '' : 's'}`,
+      running: '',
+    }[s];
+    msg.textContent = text;
+    msg.hidden = !text;
+    win.querySelector('.sn-pause').textContent = s === 'paused' ? 'Resume' : 'Pause';
+  }
+
+  const speed = () => Math.max(65, 150 - score * 4);
+
+  function loop() {
+    clearTimeout(timer);
+    if (state !== 'running') return;
+    step();
+    if (state === 'running') timer = setTimeout(loop, speed());
+  }
+
+  function step() {
+    const next = queue.shift();
+    if (next) dir = next;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    const eating = head.x === food.x && head.y === food.y;
+    const body = eating ? snake : snake.slice(0, -1);
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || body.some((p) => p.x === head.x && p.y === head.y)) {
+      gameOver();
+      return;
+    }
+    snake.unshift(head);
+    if (eating) {
+      score++;
+      if (score > best) { best = score; store.set(BEST_KEY, best); }
+      updateScore();
+      if (snake.length === N * N) { gameOver(); return; }
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  function gameOver() {
+    clearTimeout(timer);
+    setState('over');
+    draw(true);
+  }
+
+  function turn(dx, dy) {
+    if (state === 'over') reset();
+    const last = queue[queue.length - 1] || dir;
+    const reverse = dx === -last.x && dy === -last.y;
+    const same = dx === last.x && dy === last.y;
+    if (!reverse && !same && queue.length < 3) queue.push({ x: dx, y: dy });
+    if (state === 'ready' || state === 'paused') { setState('running'); loop(); }
+  }
+
+  function togglePause() {
+    if (state === 'running') { clearTimeout(timer); setState('paused'); }
+    else if (state === 'paused') { setState('running'); loop(); }
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx2.beginPath();
+    ctx2.roundRect ? ctx2.roundRect(x, y, w, h, r) : ctx2.rect(x, y, w, h);
+    ctx2.fill();
+  }
+
+  function draw(dead = false) {
+    if (!size) return;
+    const W = size * N;
+    ctx2.clearRect(0, 0, W, W);
+    // dotted grid
+    ctx2.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      ctx2.beginPath();
+      ctx2.arc(x * size + size / 2, y * size + size / 2, 1.2, 0, Math.PI * 2);
+      ctx2.fill();
+    }
+    // food with a soft glow
+    const fx = food.x * size + size / 2;
+    const fy = food.y * size + size / 2;
+    const g = ctx2.createRadialGradient(fx, fy, 0, fx, fy, size * 1.4);
+    g.addColorStop(0, 'rgba(244,167,124,0.45)');
+    g.addColorStop(1, 'rgba(244,167,124,0)');
+    ctx2.fillStyle = g;
+    ctx2.fillRect(fx - size * 1.5, fy - size * 1.5, size * 3, size * 3);
+    ctx2.fillStyle = WARM;
+    ctx2.beginPath();
+    ctx2.arc(fx, fy, size * 0.34, 0, Math.PI * 2);
+    ctx2.fill();
+    // snake: body fades toward the tail
+    const pad = size * 0.08;
+    snake.forEach((p, i) => {
+      const t = i / Math.max(1, snake.length - 1);
+      ctx2.globalAlpha = 1 - t * 0.45;
+      ctx2.fillStyle = dead ? '#f87171' : ACCENT;
+      roundRect(p.x * size + pad, p.y * size + pad, size - pad * 2, size - pad * 2, size * 0.3);
+    });
+    ctx2.globalAlpha = 1;
+    // eyes
+    const h = snake[0];
+    const cx = h.x * size + size / 2;
+    const cy = h.y * size + size / 2;
+    const ox = dir.y !== 0 ? size * 0.18 : 0;
+    const oy = dir.x !== 0 ? size * 0.18 : 0;
+    ctx2.fillStyle = '#0b1220';
+    [[1, 1], [-1, -1]].forEach(([a, b]) => {
+      ctx2.beginPath();
+      ctx2.arc(cx + ox * a + dir.x * size * 0.15, cy + oy * b + dir.y * size * 0.15, size * 0.07, 0, Math.PI * 2);
+      ctx2.fill();
+    });
+  }
+
+  // keyboard (window must be focused)
+  const KEYS = {
+    ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+    w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+  };
+  const onKey = (e) => {
+    if (!win.classList.contains('focused') || win.classList.contains('minimized') || anyOverlayOpen()) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (k) { e.preventDefault(); turn(...k); }
+    else if (e.key === ' ') { e.preventDefault(); if (state === 'over' || state === 'ready') reset(); else togglePause(); }
+  };
+  document.addEventListener('keydown', onKey);
+
+  // swipe
+  let sx = 0; let sy = 0;
+  canvas.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  canvas.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0); else turn(0, Math.sign(dy));
+  });
+
+  // buttons
+  win.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => {
+    const [x, y] = b.dataset.dir.split(',').map(Number);
+    turn(x, y);
+  }));
+  $('.sn-pause', win).addEventListener('click', togglePause);
+  $('.sn-restart', win).addEventListener('click', () => { clearTimeout(timer); reset(); });
+
+  const ro = new ResizeObserver(fit);
+  ro.observe(canvas.parentElement);
+  reset();
+  requestAnimationFrame(fit);
+
+  return {
+    pause: () => { if (state === 'running') togglePause(); },
+    resume: () => {},
+    destroy: () => {
+      clearTimeout(timer);
+      ro.disconnect();
+      document.removeEventListener('keydown', onKey);
+    },
+  };
+};

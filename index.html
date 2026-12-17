@@ -301,6 +301,29 @@
     </div>
   </template>
 
+  <template id="tpl-snake">
+    <div class="game snake">
+      <div class="game-bar">
+        <span class="g-stat"><small class="mono">Score</small><b class="sn-score">0</b></span>
+        <span class="g-stat"><small class="mono">Best</small><b class="sn-best">0</b></span>
+        <span class="g-actions">
+          <button class="g-btn sn-pause">Pause</button>
+          <button class="g-btn sn-restart">Restart</button>
+        </span>
+      </div>
+      <div class="snake-stage">
+        <canvas class="snake-canvas" aria-label="Snake game board"></canvas>
+        <p class="sn-msg" role="status"></p>
+      </div>
+      <div class="dpad" aria-label="Direction controls">
+        <button data-dir="0,-1" class="up" aria-label="Up">▲</button>
+        <button data-dir="-1,0" class="left" aria-label="Left">◀</button>
+        <button data-dir="1,0" class="right" aria-label="Right">▶</button>
+        <button data-dir="0,1" class="down" aria-label="Down">▼</button>
+      </div>
+    </div>
+  </template>
+
   <script src="script.js"></script>
 </body>
 

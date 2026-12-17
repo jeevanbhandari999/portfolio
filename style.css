@@ -689,3 +689,80 @@ body[data-wall="rose"] .wallpaper svg { filter: hue-rotate(22deg) saturate(1.25)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ─────────────────────────────────────────
+   Games
+   ───────────────────────────────────────── */
+.game { height: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.g-stat { display: flex; flex-direction: column; line-height: 1.1; }
+.g-stat small { color: var(--muted); font-size: 0.62rem; }
+.g-stat b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.g-actions { margin-left: auto; display: flex; gap: 0.4rem; }
+.g-btn {
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.g-btn:hover { background: var(--card-hover); }
+.g-btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+
+/* Snake */
+.snake-stage {
+  flex: 1;
+  min-height: 0;
+  margin: 1rem;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.snake-canvas {
+  display: block;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, rgba(14, 165, 233, 0.08), transparent 60%), rgba(8, 7, 18, 0.55);
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+.sn-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  border-radius: 99px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sn-msg[hidden] { display: none; }
+.dpad { display: none; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .dpad {
+    display: grid;
+    grid-template-areas: ". up ." "left . right" ". down .";
+    grid-template-columns: repeat(3, 58px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 6px;
+    justify-content: center;
+    padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom));
+  }
+  .dpad button { border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 1rem; color: var(--muted); }
+  .dpad button:active { background: rgba(14, 165, 233, 0.25); color: var(--text); }
+  .dpad .up { grid-area: up; }
+  .dpad .left { grid-area: left; }
+  .dpad .right { grid-area: right; }
+  .dpad .down { grid-area: down; }
+}
