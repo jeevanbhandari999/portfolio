@@ -77,7 +77,7 @@ const APPS = {
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
-  site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
+  site: { title: 'About This Site', label: 'About This Site', w: 380, h: 510, hidden: true },
 };
 // Pinned to the dock. Any other app joins the dock while it's open (like macOS).
 // The last one sits after the divider.
