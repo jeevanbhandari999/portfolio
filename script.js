@@ -179,6 +179,7 @@ function syncDock() {
 
 function openApp(id) {
   if (!APPS[id]) return;
+  noteRecent(id);
   const existing = open.get(id);
   if (existing) {
     const wasMin = existing.classList.contains('minimized');
@@ -1051,7 +1052,24 @@ document.addEventListener('visibilitychange', () => {
 const LP_APPS = Object.keys(APPS)
   .filter((id) => id !== 'site')
   .sort((x, y) => APPS[x].label.localeCompare(APPS[y].label));
-const lpTile = (id) => `<button class="lp-app" data-open="${id}" data-keys="${esc(`${APPS[id].title} ${APPS[id].label} ${APPS[id].keys || ''}`.toLowerCase())}">
+const LP_CATS = {
+  Profile: ['readme', 'about', 'skills', 'contact'],
+  Work: ['experience', 'projects', 'resume', 'notes'],
+  Games: ['games', 'snake', 'memory', 'puzzle'],
+  Utilities: ['terminal', 'settings'],
+};
+const LP_SUGGESTED = ['readme', 'about', 'projects', 'experience', 'contact', 'skills', 'games'];
+const RECENT_KEY = 'jb-recent';
+const LP_RECENT_MAX = 7;
+function loadRecent() {
+  try { return JSON.parse(store.get(RECENT_KEY) || '[]').filter((id) => LP_APPS.includes(id)); } catch { return []; }
+}
+function noteRecent(id) {
+  if (id === 'site') return;
+  store.set(RECENT_KEY, JSON.stringify([id, ...loadRecent().filter((x) => x !== id)].slice(0, LP_RECENT_MAX)));
+}
+const lpCatOf = (id) => Object.keys(LP_CATS).find((c) => LP_CATS[c].includes(id)) || '';
+const lpTile = (id) => `<button class="lp-app" data-open="${id}" data-cat="${lpCatOf(id)}" data-keys="${esc(`${APPS[id].title} ${APPS[id].label} ${APPS[id].keys || ''}`.toLowerCase())}">
   <i class="app-ico">${appIcon(id)}</i><span>${APPS[id].label}</span></button>`;
 const lp = document.createElement('div');
 lp.className = 'launchpad';
@@ -1062,7 +1080,12 @@ lp.innerHTML = `
       <i class="lp-logo app-ico">${appIcon('launchpad')}</i>
       <input class="lp-search" type="search" placeholder="Applications" aria-label="Search applications" autocomplete="off" spellcheck="false">
     </header>
+    <div class="lp-cats" role="toolbar" aria-label="Categories">
+      ${Object.keys(LP_CATS).map((c) => `<button class="lp-cat" data-cat="${c}" aria-pressed="false">${c}</button>`).join('')}
+    </div>
     <div class="lp-scroll">
+      <div class="lp-grid lp-recent" aria-label="Recent"></div>
+      <hr class="lp-rule">
       <div class="lp-grid lp-all">${LP_APPS.map(lpTile).join('')}</div>
       <p class="lp-empty" hidden>No apps found</p>
     </div>
@@ -1076,6 +1099,9 @@ function openLaunchpad() {
   clearTimeout(lpCloseTimer);
   closeCtx();
   closeMbMenu();
+  const recent = loadRecent();
+  const row = [...recent, ...LP_SUGGESTED.filter((id) => !recent.includes(id))].slice(0, LP_RECENT_MAX);
+  $('.lp-recent', lp).innerHTML = row.map(lpTile).join('');
   lp.hidden = false;
   void lp.offsetWidth; // start the zoom-in from the hidden state
   lp.classList.add('open');
@@ -1091,19 +1117,22 @@ function closeLaunchpad() {
   lpCloseTimer = setTimeout(() => {
     lp.hidden = true;
     lpSearch.value = '';
+    lpCat = '';
     filterLaunchpad();
     $('.lp-scroll', lp).scrollTop = 0;
   }, reducedMotion() ? 0 : 220);
 }
 const toggleLaunchpad = () => (lp.classList.contains('open') ? closeLaunchpad() : openLaunchpad());
+let lpCat = '';
 function filterLaunchpad() {
   const q = lpSearch.value.trim().toLowerCase();
   let shown = 0;
   lp.querySelectorAll('.lp-all .lp-app').forEach((b) => {
-    b.hidden = !!q && !b.dataset.keys.includes(q);
+    b.hidden = (!!q && !b.dataset.keys.includes(q)) || (!!lpCat && b.dataset.cat !== lpCat);
     if (!b.hidden) shown++;
   });
-  lp.classList.toggle('searching', !!q);
+  lp.querySelectorAll('.lp-cat').forEach((c) => c.setAttribute('aria-pressed', c.dataset.cat === lpCat));
+  lp.classList.toggle('searching', !!q || !!lpCat); // recents step aside while filtering
   $('.lp-empty', lp).hidden = shown > 0;
 }
 lpSearch.addEventListener('input', filterLaunchpad);
@@ -1113,6 +1142,12 @@ lpSearch.addEventListener('keydown', (e) => {
   if (first) first.click();
 });
 lp.addEventListener('click', (e) => {
+  const cat = e.target.closest('.lp-cat');
+  if (cat) {
+    lpCat = lpCat === cat.dataset.cat ? '' : cat.dataset.cat; // click again to show all
+    filterLaunchpad();
+    return;
+  }
   if (e.target.closest('.lp-app')) closeLaunchpad(); // the app itself opens via data-open
   else if (!e.target.closest('.lp-panel')) closeLaunchpad(); // click outside the panel
 });
