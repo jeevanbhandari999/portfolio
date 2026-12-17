@@ -5,6 +5,7 @@
 // ── App icons (drawn in SVG, no external assets) ──
 let gradId = 0;
 const GLYPHS = {
+  launchpad: '<rect x="14" y="14" width="10" height="10" rx="3" fill="#f87171"/><rect x="27" y="14" width="10" height="10" rx="3" fill="#fbbf24"/><rect x="40" y="14" width="10" height="10" rx="3" fill="#34d399"/><rect x="14" y="27" width="10" height="10" rx="3" fill="#60a5fa"/><rect x="27" y="27" width="10" height="10" rx="3" fill="#fff"/><rect x="40" y="27" width="10" height="10" rx="3" fill="#a78bfa"/><rect x="14" y="40" width="10" height="10" rx="3" fill="#f472b6"/><rect x="27" y="40" width="10" height="10" rx="3" fill="#2dd4bf"/><rect x="40" y="40" width="10" height="10" rx="3" fill="#fb923c"/>',
   readme: '<path fill="#fff" d="M21 13h16l10 10v28a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z"/><path fill="none" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round" d="M24 30h16M24 37h16M24 44h10"/><path fill="#bae6fd" d="M37 13v8a2 2 0 0 0 2 2h8Z"/>',
   about: '<circle cx="32" cy="25" r="9" fill="#fff"/><path fill="#fff" d="M15 50c0-9.4 7.6-15 17-15s17 5.6 17 15v1H15Z"/>',
   experience: '<path fill="none" stroke="#fff" stroke-width="3.2" d="M25 23v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><rect x="13" y="23" width="38" height="26" rx="5" fill="#fff"/><path fill="#b45309" opacity=".35" d="M13 33h38v3H13z"/><rect x="29" y="31" width="6" height="7" rx="1.5" fill="#b45309"/>',
@@ -24,6 +25,7 @@ const GLYPHS = {
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
+  launchpad: ['#4b5563', '#111827'],
   readme: ['#38bdf8', '#0369a1'],
   about: ['#fb923c', '#db2777'],
   experience: ['#fbbf24', '#b45309'],
@@ -117,6 +119,7 @@ function dockButton(id) {
   b.innerHTML = `<i class="app-ico">${appIcon(id)}</i><span class="tip">${APPS[id].title}</span>`;
   return b;
 }
+dock.insertAdjacentHTML('beforeend', `<button class="dock-item mobile-hide" data-dock="launchpad" aria-label="Applications" aria-haspopup="dialog"><i class="app-ico">${appIcon('launchpad')}</i><span class="tip">Applications</span></button>`);
 DOCK_APPS.forEach((id, i) => {
   if (i === DOCK_APPS.length - 1) dock.insertAdjacentHTML('beforeend', '<span class="dock-sep"></span>');
   dock.appendChild(dockButton(id));
@@ -390,6 +393,7 @@ desktop.addEventListener('pointerdown', (e) => {
 dock.addEventListener('click', (e) => {
   const item = e.target.closest('.dock-item');
   if (!item || item.classList.contains('leaving')) return;
+  if (item.dataset.dock === 'launchpad') { toggleLaunchpad(); return; }
   const win = open.get(item.dataset.dock);
   if (win && win.classList.contains('focused') && !win.classList.contains('minimized') && !isPhone()) {
     minimizeApp(win);
@@ -458,7 +462,7 @@ document.addEventListener('click', (e) => {
 
 // Esc closes the focused window (overlays like Spotlight handle Esc themselves)
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.spotlight.open, .ctx.open')) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.spotlight.open, .ctx.open, .launchpad.open')) return;
   const win = topWindow();
   if (win) closeApp(win);
 });
@@ -1062,6 +1066,68 @@ document.addEventListener('visibilitychange', () => {
   });
 });
 
+// ── Applications (Launchpad) ─────────────
+// Every app in one full-screen grid, opened from the first dock icon or F4.
+const lp = document.createElement('div');
+lp.className = 'launchpad';
+lp.hidden = true;
+lp.setAttribute('role', 'dialog');
+lp.setAttribute('aria-modal', 'true');
+lp.setAttribute('aria-label', 'Applications');
+lp.innerHTML = `
+  <input class="lp-search" type="search" placeholder="Search" aria-label="Search applications" autocomplete="off" spellcheck="false">
+  <div class="lp-grid">${Object.entries(APPS).filter(([id]) => id !== 'site').map(([id, app]) => `
+    <button class="lp-app" data-open="${id}" data-keys="${esc(`${app.title} ${app.label} ${app.keys || ''}`.toLowerCase())}">
+      <i class="app-ico">${appIcon(id)}</i><span>${app.label}</span>
+    </button>`).join('')}
+  </div>`;
+document.body.appendChild(lp);
+const lpSearch = $('.lp-search', lp);
+let lpCloseTimer = 0;
+
+function openLaunchpad() {
+  if (isPhone() || lp.classList.contains('open')) return;
+  clearTimeout(lpCloseTimer);
+  closeCtx();
+  closeMbMenu();
+  lp.hidden = false;
+  void lp.offsetWidth; // start the zoom-in from the hidden state
+  lp.classList.add('open');
+  document.body.classList.add('lp-open');
+  if (dockAuto()) showDock();
+  lpSearch.focus({ preventScroll: true });
+}
+function closeLaunchpad() {
+  if (!lp.classList.contains('open')) return;
+  lp.classList.remove('open');
+  document.body.classList.remove('lp-open');
+  if (dockAuto()) hideDock(0);
+  lpCloseTimer = setTimeout(() => {
+    lp.hidden = true;
+    lpSearch.value = '';
+    filterLaunchpad();
+  }, reducedMotion() ? 0 : 260);
+}
+const toggleLaunchpad = () => (lp.classList.contains('open') ? closeLaunchpad() : openLaunchpad());
+function filterLaunchpad() {
+  const q = lpSearch.value.trim().toLowerCase();
+  lp.querySelectorAll('.lp-app').forEach((b) => { b.hidden = !!q && !b.dataset.keys.includes(q); });
+}
+lpSearch.addEventListener('input', filterLaunchpad);
+lpSearch.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const first = lp.querySelector('.lp-app:not([hidden])');
+  if (first) first.click();
+});
+lp.addEventListener('click', (e) => {
+  if (e.target.closest('.lp-app')) closeLaunchpad(); // the app itself opens via data-open
+  else if (!e.target.closest('.lp-search')) closeLaunchpad(); // click on empty space
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'F4') { e.preventDefault(); toggleLaunchpad(); return; }
+  if (e.key === 'Escape' && lp.classList.contains('open')) { e.preventDefault(); closeLaunchpad(); }
+});
+
 // ── Lock screen ──────────────────────────
 const lockEl = $('#lock');
 let lockTimer = null;
@@ -1082,6 +1148,7 @@ function showLock(then) {
   onUnlock = then || null;
   closeCtx();
   closeMbMenu();
+  closeLaunchpad();
   if (spotlightOpen()) closeSpotlight();
   lockTick();
   clearInterval(lockTimer);
@@ -1185,7 +1252,7 @@ document.addEventListener('pointerdown', (e) => {
 // ── Snake ────────────────────────────────
 // Grid snake on a canvas. Keys only steer while the Snake window is focused;
 // the loop stops when the window is minimised or closed.
-const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open') || !lockEl.hidden;
+const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open, .launchpad.open') || !lockEl.hidden;
 
 APP_INIT.snake = (win) => {
   const N = 18; // cells per side
