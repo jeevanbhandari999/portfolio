@@ -428,81 +428,157 @@
   </template>
 
   <template id="tpl-settings">
-    <div class="settings">
-      <section>
-        <h4 class="mono">Wallpaper</h4>
-        <div class="wp-card">
-          <button class="wp-preview" aria-label="Next wallpaper" title="Next wallpaper">
-            <img class="wp-preview-img" alt="">
-            <span class="tod wp-preview-hima"></span>
-            <svg class="wp-shuffle-badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="settings sys" data-view="list">
+      <aside class="sys-side">
+        <nav class="sys-nav" aria-label="Settings">
+          <button class="sys-me" data-pane="profile" data-keys="jeevan bhandari profile account me ios engineer resume contact github">
+            <img src="assets/jeevan.jpg" alt="" width="40" height="40">
+            <span><b>Jeevan Bhandari</b><small>iOS Engineer</small></span>
           </button>
-          <div class="wp-opts">
-            <div class="set-row">
-              <span>Show</span>
-              <div class="seg" role="radiogroup" aria-label="Wallpaper type">
-                <button role="radio" data-wp="photos">Photos</button>
-                <button role="radio" data-wp="himalaya">Himalaya</button>
+          <div class="sys-group">
+            <button data-pane="general" data-keys="general about site version restart reset defaults"><i class="sys-ico" style="--c:#8e8e93"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2.3 1.8"/><circle cx="12" cy="12" r="2.3" fill="#fff"/></svg></i>General</button>
+            <button data-pane="accessibility" data-keys="accessibility reduce motion animation"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.3" r="1.8" fill="#fff"/><path d="M6.5 9.4l5.5 1.2 5.5-1.2M12 10.6v3.8l-2.6 4.8M12 14.4l2.6 4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Accessibility</button>
+            <button data-pane="appearance" data-keys="appearance accent colour color theme window style macos windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 5.6a6.4 6.4 0 0 1 0 12.8z" fill="#fff"/></svg></i>Appearance</button>
+            <button data-pane="dock" data-keys="desktop dock hide show automatically magnification magnify"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
+            <button data-pane="wallpaper" data-keys="wallpaper background photo picture shuffle himalaya"><i class="sys-ico" style="--c:#30b0c7"><svg viewBox="0 0 24 24"><path d="M4 17.5l5-6 3.5 4 2.5-3 5 5z" fill="#fff"/><circle cx="16" cy="8" r="1.9" fill="#fff"/></svg></i>Wallpaper</button>
+          </div>
+        </nav>
+      </aside>
+      <main class="sys-main">
+        <header class="sys-head">
+          <div class="sys-arrows">
+            <button class="sys-back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="sys-fwd" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <h3 class="sys-title"></h3>
+        </header>
+        <div class="sys-body">
+
+          <section class="sys-pane" data-pane="profile" hidden>
+            <div class="sys-hero">
+              <img src="assets/jeevan.jpg" alt="Jeevan Bhandari" width="84" height="84">
+              <h2>Jeevan Bhandari</h2>
+              <p class="muted">iOS Engineer &amp; Flutter Developer · Kathmandu, Nepal</p>
+            </div>
+            <div class="sys-card">
+              <button class="set-row sys-link" data-open="about"><span>About me</span><span class="sys-chev">›</span></button>
+              <button class="set-row sys-link" data-open="experience"><span>Experience</span><span class="sys-chev">›</span></button>
+              <button class="set-row sys-link" data-open="projects"><span>Projects</span><span class="sys-chev">›</span></button>
+              <button class="set-row sys-link" data-open="contact"><span>Contact</span><span class="sys-chev">›</span></button>
+              <button class="set-row sys-link" data-open="resume"><span>Résumé</span><span class="sys-chev">›</span></button>
+              <a class="set-row sys-link" href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener"><span>GitHub</span><span class="sys-chev">↗</span></a>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="general" hidden>
+            <div class="sys-hero">
+              <img class="sys-hero-ico" src="assets/jeevan.jpg" alt="" width="64" height="64">
+              <h2>Jeevan OS</h2>
+              <p class="muted">A desktop-style portfolio, built by hand with HTML, CSS and JavaScript.</p>
+            </div>
+            <div class="sys-card">
+              <button class="set-row sys-link" data-open="site"><span>About This Site</span><span class="sys-chev">›</span></button>
+              <div class="set-row"><span>Restart</span><button class="g-btn sys-restart">Restart…</button></div>
+              <div class="set-row"><span>Put every setting back the way it started</span><button class="g-btn set-reset">Reset to defaults</button></div>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="accessibility" hidden>
+            <h4 class="sys-h">Display</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Reduce motion<small>Fewer animations when windows open, close and move.</small></span><input type="checkbox" class="switch" data-set="motion"></label>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="appearance" hidden>
+            <h4 class="sys-h">Theme</h4>
+            <div class="sys-card">
+              <div class="set-row">
+                <span>Colour</span>
+                <div class="swatches" role="radiogroup" aria-label="Accent colour">
+                  <button role="radio" data-accent="#0ea5e9" style="--sw:#0ea5e9" aria-label="Sky"></button>
+                  <button role="radio" data-accent="#8b5cf6" style="--sw:#8b5cf6" aria-label="Violet"></button>
+                  <button role="radio" data-accent="#ec4899" style="--sw:#ec4899" aria-label="Pink"></button>
+                  <button role="radio" data-accent="#ef4444" style="--sw:#ef4444" aria-label="Red"></button>
+                  <button role="radio" data-accent="#f97316" style="--sw:#f97316" aria-label="Orange"></button>
+                  <button role="radio" data-accent="#eab308" style="--sw:#eab308" aria-label="Yellow"></button>
+                  <button role="radio" data-accent="#10b981" style="--sw:#10b981" aria-label="Green"></button>
+                  <button role="radio" data-accent="#8e8e93" style="--sw:#8e8e93" aria-label="Graphite"></button>
+                </div>
               </div>
             </div>
-            <label class="set-row wp-only-photos"><span>Shuffle</span>
-              <select class="wp-select" data-set="shuffle" aria-label="Shuffle">
-                <option value="five-seconds">Every 5 Seconds</option>
-                <option value="fifteen-seconds">Every 15 Seconds</option>
-                <option value="thirty-seconds">Every 30 Seconds</option>
-                <option value="minute">Every Minute</option>
-                <option value="5min">Every 5 Minutes</option>
-                <option value="hour">Every Hour</option>
-                <option value="visit">Every Visit</option>
-                <option value="off">Off</option>
-              </select>
-            </label>
-            <label class="set-row wp-only-photos"><span>Randomly</span><input type="checkbox" class="switch" data-set="random" aria-label="Shuffle randomly"></label>
-            <p class="wp-now wp-only-photos"></p>
-          </div>
+            <h4 class="sys-h">Windows</h4>
+            <div class="sys-card">
+              <div class="set-row">
+                <span>Window style<small>Automatic follows your computer: Windows or macOS.</small></span>
+                <div class="seg" role="radiogroup" aria-label="Window style">
+                  <button role="radio" data-chrome="auto">Automatic</button>
+                  <button role="radio" data-chrome="mac">macOS</button>
+                  <button role="radio" data-chrome="windows">Windows</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="dock" hidden>
+            <h4 class="sys-h">Dock</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Magnification</span><input type="checkbox" class="switch" data-set="magnify"></label>
+              <label class="set-row"><span>Automatically hide and show the Dock</span><input type="checkbox" class="switch" data-set="autohide"></label>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="wallpaper" hidden>
+            <div class="wp-card">
+              <button class="wp-preview" aria-label="Next wallpaper" title="Next wallpaper">
+                <img class="wp-preview-img" alt="">
+                <span class="tod wp-preview-hima"></span>
+                <svg class="wp-shuffle-badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="wp-opts">
+                <div class="set-row">
+                  <span>Show</span>
+                  <div class="seg" role="radiogroup" aria-label="Wallpaper type">
+                    <button role="radio" data-wp="photos">Photos</button>
+                    <button role="radio" data-wp="himalaya">Himalaya</button>
+                  </div>
+                </div>
+                <label class="set-row wp-only-photos"><span>Shuffle</span>
+                  <select class="wp-select" data-set="shuffle" aria-label="Shuffle">
+                    <option value="five-seconds">Every 5 Seconds</option>
+                    <option value="fifteen-seconds">Every 15 Seconds</option>
+                    <option value="thirty-seconds">Every 30 Seconds</option>
+                    <option value="minute">Every Minute</option>
+                    <option value="5min">Every 5 Minutes</option>
+                    <option value="hour">Every Hour</option>
+                    <option value="visit">Every Visit</option>
+                    <option value="off">Off</option>
+                  </select>
+                </label>
+                <label class="set-row wp-only-photos"><span>Randomly</span><input type="checkbox" class="switch" data-set="random" aria-label="Shuffle randomly"></label>
+                <p class="wp-now wp-only-photos"></p>
+              </div>
+            </div>
+            <div class="wp-grid wp-only-photos" role="radiogroup" aria-label="Choose a wallpaper"></div>
+            <div class="wp-only-hima">
+              <div class="set-times" role="radiogroup" aria-label="Time of day">
+                <button role="radio" data-time="dawn"><span class="tod tod-dawn"></span>Dawn</button>
+                <button role="radio" data-time="dusk"><span class="tod tod-dusk"></span>Dusk</button>
+                <button role="radio" data-time="night"><span class="tod tod-night"></span>Night</button>
+              </div>
+              <div class="set-row">
+                <span>Tint</span>
+                <div class="seg" role="radiogroup" aria-label="Wallpaper tint">
+                  <button role="radio" data-wall="dusk">Original</button>
+                  <button role="radio" data-wall="twilight">Cool</button>
+                  <button role="radio" data-wall="rose">Rose</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
         </div>
-        <div class="wp-grid wp-only-photos" role="radiogroup" aria-label="Choose a wallpaper"></div>
-        <div class="wp-only-hima">
-        <div class="set-times" role="radiogroup" aria-label="Time of day">
-          <button role="radio" data-time="dawn"><span class="tod tod-dawn"></span>Dawn</button>
-          <button role="radio" data-time="dusk"><span class="tod tod-dusk"></span>Dusk</button>
-          <button role="radio" data-time="night"><span class="tod tod-night"></span>Night</button>
-        </div>
-        <div class="set-row">
-          <span>Tint</span>
-          <div class="seg" role="radiogroup" aria-label="Wallpaper tint">
-            <button role="radio" data-wall="dusk">Original</button>
-            <button role="radio" data-wall="twilight">Cool</button>
-            <button role="radio" data-wall="rose">Rose</button>
-          </div>
-        </div>
-        </div>
-      </section>
-      <section>
-        <h4 class="mono">Accent colour</h4>
-        <div class="swatches" role="radiogroup" aria-label="Accent colour">
-          <button role="radio" data-accent="#0ea5e9" style="--sw:#0ea5e9" aria-label="Sky"></button>
-          <button role="radio" data-accent="#8b5cf6" style="--sw:#8b5cf6" aria-label="Violet"></button>
-          <button role="radio" data-accent="#ec4899" style="--sw:#ec4899" aria-label="Pink"></button>
-          <button role="radio" data-accent="#f97316" style="--sw:#f97316" aria-label="Orange"></button>
-          <button role="radio" data-accent="#10b981" style="--sw:#10b981" aria-label="Green"></button>
-        </div>
-      </section>
-      <section>
-        <h4 class="mono">Desktop</h4>
-        <div class="set-row">
-          <span>Window style</span>
-          <div class="seg" role="radiogroup" aria-label="Window style">
-            <button role="radio" data-chrome="auto">Automatic</button>
-            <button role="radio" data-chrome="mac">macOS</button>
-            <button role="radio" data-chrome="windows">Windows</button>
-          </div>
-        </div>
-        <label class="set-row"><span>Automatically hide and show the dock</span><input type="checkbox" class="switch" data-set="autohide"></label>
-        <label class="set-row"><span>Magnify dock on hover</span><input type="checkbox" class="switch" data-set="magnify"></label>
-        <label class="set-row"><span>Reduce motion</span><input type="checkbox" class="switch" data-set="motion"></label>
-      </section>
-      <button class="g-btn set-reset">Reset to defaults</button>
+      </main>
     </div>
   </template>
 

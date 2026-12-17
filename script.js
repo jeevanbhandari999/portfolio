@@ -72,7 +72,7 @@ const APPS = {
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
   notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
-  settings: { title: 'Settings', label: 'Settings', w: 540, h: 640, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
+  settings: { title: 'Settings', label: 'Settings', w: 800, h: 600, keys: 'settings preferences system theme wallpaper accent colour color dark night dawn dock menu bar appearance' },
   games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
@@ -978,7 +978,7 @@ const CTX_ITEMS = [
     hint: () => (isPhotoWall() ? WP_TITLES[wp.cur - 1] : WALLS[wallIndex].name),
     run: () => (isPhotoWall() ? nextWallpaper() : cycleWallpaper()),
   },
-  { label: 'Wallpaper Settings…', run: () => openApp('settings') },
+  { label: 'Wallpaper Settings…', run: () => openSettings('wallpaper') },
   { label: 'Show Applications', hint: () => 'F4', run: openLaunchpad },
 ];
 
@@ -1677,6 +1677,54 @@ APP_INIT.settings = (win) => {
     $('[data-set="autohide"]', win).checked = st.autohide;
     $('[data-set="motion"]', win).checked = st.motion === 'reduce';
   };
+
+  // Panes, with back/forward history like System Settings. Phones show the list
+  // first and a pane with a back button, like iOS Settings.
+  const sys = $('.sys', win);
+  const backBtn = $('.sys-back', win);
+  const fwdBtn = $('.sys-fwd', win);
+  let hist = [];
+  let at = -1;
+  const arrows = () => {
+    backBtn.disabled = !isPhone() && at <= 0;
+    fwdBtn.disabled = at >= hist.length - 1;
+  };
+  const show = (pane, push = true) => {
+    let btn = win.querySelector(`.sys-nav [data-pane="${pane}"]`);
+    if (!btn) { pane = 'appearance'; btn = win.querySelector('.sys-nav [data-pane="appearance"]'); }
+    win.querySelectorAll('.sys-pane').forEach((p) => { p.hidden = p.dataset.pane !== pane; });
+    win.querySelectorAll('.sys-nav [data-pane]').forEach((b) => {
+      if (b === btn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('.sys-title', win).textContent = pane === 'profile' ? 'Jeevan Bhandari' : btn.textContent.trim();
+    if (push && hist[at] !== pane) {
+      hist = hist.slice(0, at + 1);
+      hist.push(pane);
+      at = hist.length - 1;
+    }
+    store.set('jb-settings-pane', pane);
+    $('.sys-body', win).scrollTop = 0;
+    arrows();
+  };
+  const go = (pane) => {
+    show(pane);
+    sys.dataset.view = 'pane';
+  };
+  win.addEventListener('click', (e) => {
+    const nav = e.target.closest('.sys-nav [data-pane]');
+    if (nav) { go(nav.dataset.pane); return; }
+    if (e.target.closest('.sys-back')) {
+      if (isPhone() && sys.dataset.view === 'pane') sys.dataset.view = 'list';
+      else if (at > 0) show(hist[--at], false);
+      arrows();
+      return;
+    }
+    if (e.target.closest('.sys-fwd') && at < hist.length - 1) { show(hist[++at], false); return; }
+    if (e.target.closest('.sys-restart')) { sessionStorage.removeItem('jb-booted'); location.reload(); }
+  });
+  show(store.get('jb-settings-pane') || 'appearance');
+  sys.dataset.view = isPhone() ? 'list' : 'pane';
+
   win.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -1722,8 +1770,13 @@ APP_INIT.settings = (win) => {
     saveSettings(st);
   });
   sync();
-  return { sync };
+  return { sync, go };
 };
+// open Settings at a given pane (from menus and Spotlight)
+function openSettings(pane) {
+  openApp('settings');
+  open.get('settings')?.api?.go?.(pane);
+}
 
 // ── Photo wallpaper (shuffle like macOS) ──
 // Images live in assets/wallpapers as wp-NN.webp (+ -md for phones, -thumb for Settings).
