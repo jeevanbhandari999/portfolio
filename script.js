@@ -750,6 +750,17 @@ const ACTIONS = [
     title: app.title, sub: 'Application', icon: id, keys: `open app ${id} ${app.label} ${app.keys || ''}`, run: () => openApp(id),
   })),
   {
+    title: 'Next Wallpaper', sub: 'Shuffle to another picture', icon: 'settings', keys: 'wallpaper background next shuffle change photo picture',
+    run: () => {
+      if (!isPhotoWall()) {
+        const st = loadSettings();
+        st.wp = 'photos';
+        saveSettings(st);
+      }
+      nextWallpaper();
+    },
+  },
+  {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',
     run: async () => toast(await copyText(EMAIL) ? 'Email copied to clipboard' : `Couldn't copy. Email: ${EMAIL}`),
   },
@@ -956,7 +967,12 @@ const CTX_ITEMS = [
   { label: 'Open Terminal', run: () => openApp('terminal') },
   { label: 'About This Site', run: () => openApp('site') },
   null,
-  { label: 'Change Wallpaper Tint', hint: () => WALLS[wallIndex].name, run: cycleWallpaper },
+  {
+    get label() { return isPhotoWall() ? 'Next Wallpaper' : 'Change Wallpaper Tint'; },
+    hint: () => (isPhotoWall() ? WP_TITLES[wp.cur - 1] : WALLS[wallIndex].name),
+    run: () => (isPhotoWall() ? nextWallpaper() : cycleWallpaper()),
+  },
+  { label: 'Wallpaper Settings…', run: () => openApp('settings') },
   { label: 'Clean Up Icons', run: cleanUpIcons },
 ];
 
