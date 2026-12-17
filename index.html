@@ -11,6 +11,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply saved Settings before first paint so the page never flashes the defaults.
+    (function () {
+      try {
+        var d = document.documentElement;
+        var s = JSON.parse(localStorage.getItem('jb-settings') || '{}');
+        if (s.time) d.dataset.time = s.time;
+        if (s.accent) d.style.setProperty('--accent', s.accent);
+        if (s.motion === 'reduce') d.dataset.motion = 'reduce';
+        if (s.magnify === false) d.dataset.magnify = 'off';
+        var w = localStorage.getItem('jb-wallpaper');
+        if (w && w !== 'dusk') d.dataset.wall = w;
+      } catch (e) { /* storage blocked: keep defaults */ }
+    })();
+  </script>
 </head>
 
 <body class="booting">
@@ -51,14 +66,14 @@
         </linearGradient>
       </defs>
       <rect width="1600" height="1000" fill="url(#sky)" />
-      <g class="stars" fill="#fff">
+      <g class="stars" id="stars" fill="#fff">
         <circle cx="120" cy="80" r="1.2" /><circle cx="300" cy="150" r="0.9" /><circle cx="460" cy="60" r="1.4" />
         <circle cx="620" cy="190" r="0.8" /><circle cx="780" cy="90" r="1.1" /><circle cx="960" cy="40" r="0.9" />
         <circle cx="1100" cy="170" r="1.3" /><circle cx="1260" cy="70" r="0.8" /><circle cx="1420" cy="140" r="1.2" />
         <circle cx="1540" cy="50" r="0.9" /><circle cx="200" cy="240" r="0.7" /><circle cx="1350" cy="260" r="0.7" />
         <circle cx="880" cy="250" r="0.6" /><circle cx="40" cy="190" r="0.9" /><circle cx="700" cy="30" r="0.7" />
       </g>
-      <circle cx="1060" cy="640" r="260" fill="url(#sun)" />
+      <circle class="sun" cx="1060" cy="640" r="260" fill="url(#sun)" />
       <path fill="url(#far)" d="M0 700 L120 610 L190 640 L300 520 L360 560 L430 470 L480 500 L560 400 L610 450 L680 380 L760 470 L820 430 L900 520 L980 450 L1040 500 L1120 420 L1180 470 L1260 390 L1330 460 L1420 520 L1500 470 L1600 540 L1600 1000 L0 1000 Z" />
       <path fill="#f6ecf6" opacity="0.85" d="M560 400 L585 425 L572 430 L598 445 L610 450 L596 432 Z M680 380 L700 400 L690 404 L712 418 L722 412 Z M1260 390 L1282 412 L1270 416 L1296 430 L1300 420 Z M430 470 L448 488 L440 492 L455 497 Z" />
       <path fill="url(#mid)" d="M0 780 L90 720 L200 760 L320 660 L420 720 L520 650 L640 740 L760 680 L860 750 L980 670 L1100 740 L1220 680 L1340 750 L1460 700 L1600 760 L1600 1000 L0 1000 Z" />
@@ -312,6 +327,43 @@
           <span class="file-ico app" data-icon="memory"></span><b>Memory Match</b><small>Flip &amp; match</small>
         </button>
       </div>
+    </div>
+  </template>
+
+  <template id="tpl-settings">
+    <div class="settings">
+      <section>
+        <h4 class="mono">Wallpaper</h4>
+        <div class="set-times" role="radiogroup" aria-label="Time of day">
+          <button role="radio" data-time="dawn"><span class="tod tod-dawn"></span>Dawn</button>
+          <button role="radio" data-time="dusk"><span class="tod tod-dusk"></span>Dusk</button>
+          <button role="radio" data-time="night"><span class="tod tod-night"></span>Night</button>
+        </div>
+        <div class="set-row">
+          <span>Tint</span>
+          <div class="seg" role="radiogroup" aria-label="Wallpaper tint">
+            <button role="radio" data-wall="dusk">Original</button>
+            <button role="radio" data-wall="twilight">Cool</button>
+            <button role="radio" data-wall="rose">Rose</button>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h4 class="mono">Accent colour</h4>
+        <div class="swatches" role="radiogroup" aria-label="Accent colour">
+          <button role="radio" data-accent="#0ea5e9" style="--sw:#0ea5e9" aria-label="Sky"></button>
+          <button role="radio" data-accent="#8b5cf6" style="--sw:#8b5cf6" aria-label="Violet"></button>
+          <button role="radio" data-accent="#ec4899" style="--sw:#ec4899" aria-label="Pink"></button>
+          <button role="radio" data-accent="#f97316" style="--sw:#f97316" aria-label="Orange"></button>
+          <button role="radio" data-accent="#10b981" style="--sw:#10b981" aria-label="Green"></button>
+        </div>
+      </section>
+      <section>
+        <h4 class="mono">Desktop</h4>
+        <label class="set-row"><span>Magnify dock on hover</span><input type="checkbox" class="switch" data-set="magnify"></label>
+        <label class="set-row"><span>Reduce motion</span><input type="checkbox" class="switch" data-set="motion"></label>
+      </section>
+      <button class="g-btn set-reset">Reset to defaults</button>
     </div>
   </template>
 

@@ -18,6 +18,7 @@ const GLYPHS = {
   snake: '<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M15 44h16a6 6 0 0 0 0-12h-6a6 6 0 0 1 0-12h20"/><circle cx="46" cy="20" r="2" fill="#065f46"/><circle cx="47" cy="44" r="4.5" fill="#f4a77c"/>',
   memory: '<rect x="13" y="17" width="24" height="32" rx="5" fill="#fff" opacity=".55" transform="rotate(-10 25 33)"/><rect x="27" y="15" width="24" height="32" rx="5" fill="#fff" transform="rotate(8 39 31)"/><path fill="#db2777" d="M39 25.5c-1.6-2.3-5.6-1.5-5.6 1.6 0 3 5.6 6.6 5.6 6.6s5.6-3.6 5.6-6.6c0-3.1-4-3.9-5.6-1.6Z" transform="rotate(8 39 31)"/>',
   games: '<path fill="#fff" d="M21 22h22c6.6 0 11 5.8 11 13.5 0 6.2-2.6 10.5-6.6 10.5-3 0-4.6-2.2-6.4-5H23c-1.8 2.8-3.4 5-6.4 5-4 0-6.6-4.3-6.6-10.5C10 27.8 14.4 22 21 22Z"/><path stroke="#4338ca" stroke-width="3" stroke-linecap="round" d="M21 29v8M17 33h8"/><circle cx="41" cy="30.5" r="2.3" fill="#f472b6"/><circle cx="45.5" cy="35" r="2.3" fill="#34d399"/>',
+  settings: '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5.2 4.2"/><circle cx="32" cy="32" r="11.5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#52525b"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
@@ -35,6 +36,7 @@ const TINTS = {
   snake: ['#34d399', '#0f766e'],
   memory: ['#f472b6', '#7c3aed'],
   games: ['#818cf8', '#312e81'],
+  settings: ['#a1a1aa', '#3f3f46'],
 };
 
 function appIcon(name) {
@@ -63,12 +65,13 @@ const APPS = {
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
+  settings: { title: 'Settings', label: 'Settings', w: 460, h: 600, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
   games: { title: 'Games', label: 'Games', w: 460, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
-const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'resume'];
+const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'settings', 'resume'];
 const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
 // It may return { pause, resume, destroy } so the app can stop work while
 // minimised and clean up when closed (games use this).
@@ -81,6 +84,7 @@ const iconsEl = $('#icons');
 const dock = $('#dock');
 const mbApp = $('#mbApp');
 const isPhone = () => matchMedia('(max-width: 760px)').matches;
+const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const open = new Map(); // id -> window element
 let zTop = 10;
@@ -289,7 +293,7 @@ dock.addEventListener('click', (e) => {
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const items = () => dock.querySelectorAll('.dock-item');
   dock.addEventListener('mousemove', (e) => {
-    if (isPhone()) return;
+    if (isPhone() || document.documentElement.dataset.magnify === 'off') return;
     items().forEach((it) => {
       const r = it.getBoundingClientRect();
       const d = Math.abs(e.clientX - (r.left + r.width / 2));
@@ -762,8 +766,8 @@ document.addEventListener('keydown', (e) => {
 
 // ── Wallpaper tint ───────────────────────
 const WALLS = [
-  { id: 'dusk', name: 'Dusk' },
-  { id: 'twilight', name: 'Twilight' },
+  { id: 'dusk', name: 'Original' },
+  { id: 'twilight', name: 'Cool' },
   { id: 'rose', name: 'Rose' },
 ];
 const store = {
@@ -773,14 +777,15 @@ const store = {
 let wallIndex = Math.max(0, WALLS.findIndex((w) => w.id === store.get('jb-wallpaper')));
 function applyWall() {
   const { id } = WALLS[wallIndex];
-  if (id === 'dusk') delete document.body.dataset.wall;
-  else document.body.dataset.wall = id;
+  if (id === 'dusk') delete document.documentElement.dataset.wall;
+  else document.documentElement.dataset.wall = id;
+  document.querySelectorAll('.win[data-app="settings"]').forEach((w) => w.api?.sync?.());
 }
 function cycleWallpaper() {
   wallIndex = (wallIndex + 1) % WALLS.length;
   applyWall();
   store.set('jb-wallpaper', WALLS[wallIndex].id);
-  toast(`Wallpaper: ${WALLS[wallIndex].name}`);
+  toast(`Wallpaper tint: ${WALLS[wallIndex].name}`);
 }
 applyWall();
 
@@ -890,7 +895,7 @@ setInterval(tick, 10000);
 (() => {
   const boot = $('#boot');
   const bar = $('#bootBar');
-  const quick = sessionStorage.getItem('jb-booted') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const quick = sessionStorage.getItem('jb-booted') || reducedMotion();
   const duration = quick ? 250 : 1600;
   const start = performance.now();
   const step = (now) => {
@@ -1247,4 +1252,67 @@ APP_INIT.memory = (win) => {
     resume: () => { if (moves || first) startClock(); },
     destroy: () => { clearInterval(ticker); clearTimeout(flipBack); },
   };
+};
+
+// ── Settings ─────────────────────────────
+// Saved as one JSON object; the inline <head> script applies it before paint.
+const SETTINGS_KEY = 'jb-settings';
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true };
+const loadSettings = () => {
+  try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
+};
+function applySettings(st) {
+  const d = document.documentElement;
+  if (st.time === 'dusk') delete d.dataset.time; else d.dataset.time = st.time;
+  if (st.accent === SETTINGS_DEFAULT.accent) d.style.removeProperty('--accent'); else d.style.setProperty('--accent', st.accent);
+  if (st.motion === 'reduce') d.dataset.motion = 'reduce'; else delete d.dataset.motion;
+  if (st.magnify) delete d.dataset.magnify; else d.dataset.magnify = 'off';
+  if (!st.magnify) dock.querySelectorAll('.dock-item').forEach((it) => it.style.setProperty('--s', 1));
+  const night = st.time === 'night';
+  document.querySelector('meta[name="theme-color"]').content = night ? '#04050d' : st.time === 'dawn' ? '#5d7fb9' : '#14122a';
+}
+function saveSettings(st) {
+  const diff = {};
+  Object.keys(st).forEach((k) => { if (st[k] !== SETTINGS_DEFAULT[k]) diff[k] = st[k]; });
+  store.set(SETTINGS_KEY, JSON.stringify(diff));
+  applySettings(st);
+}
+
+APP_INIT.settings = (win) => {
+  let st = loadSettings();
+  const check = (sel, attr, val) => win.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-checked', b.dataset[attr] === val));
+  const sync = () => {
+    check('[data-time]', 'time', st.time);
+    check('[data-accent]', 'accent', st.accent);
+    check('.seg [data-wall]', 'wall', WALLS[wallIndex].id);
+    $('[data-set="magnify"]', win).checked = st.magnify;
+    $('[data-set="motion"]', win).checked = st.motion === 'reduce';
+  };
+  win.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.time) st.time = b.dataset.time;
+    else if (b.dataset.accent) st.accent = b.dataset.accent;
+    else if (b.dataset.wall) {
+      wallIndex = WALLS.findIndex((w) => w.id === b.dataset.wall);
+      store.set('jb-wallpaper', b.dataset.wall);
+      applyWall();
+    } else if (b.classList.contains('set-reset')) {
+      st = { ...SETTINGS_DEFAULT };
+      wallIndex = 0;
+      store.set('jb-wallpaper', 'dusk');
+      applyWall();
+      toast('Settings reset');
+    } else return;
+    saveSettings(st);
+    sync();
+  });
+  win.addEventListener('change', (e) => {
+    const k = e.target.dataset.set;
+    if (k === 'magnify') st.magnify = e.target.checked;
+    if (k === 'motion') st.motion = e.target.checked ? 'reduce' : 'auto';
+    saveSettings(st);
+  });
+  sync();
+  return { sync };
 };
