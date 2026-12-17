@@ -82,10 +82,23 @@
     </svg>
   </div>
 
+  <!-- LOCK SCREEN -->
+  <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Lock screen" hidden>
+    <div class="lock-clock">
+      <time class="lock-date" id="lockDate"></time>
+      <time class="lock-time" id="lockTime"></time>
+    </div>
+    <div class="lock-user">
+      <div class="avatar-wrap lock-avatar"><img src="assets/jeevan.jpg" alt="" class="avatar"></div>
+      <b>Jeevan Bhandari</b>
+      <button class="lock-enter" id="lockEnter"><span class="lock-hint-desk">Click or press any key to enter</span><span class="lock-hint-phone">Tap to enter</span></button>
+    </div>
+  </div>
+
   <!-- MENU BAR -->
   <header class="menubar">
     <div class="mb-left">
-      <button class="mb-logo" data-open="readme" aria-label="Welcome">JB</button>
+      <button class="mb-logo" id="mbLogo" aria-haspopup="menu" aria-expanded="false" aria-label="JB menu">JB</button>
       <strong class="mb-app" id="mbApp">Desktop</strong>
       <button class="mb-item" data-open="about">About</button>
       <button class="mb-item" data-open="projects">Projects</button>

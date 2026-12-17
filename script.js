@@ -958,22 +958,121 @@ function tick() {
 tick();
 setInterval(tick, 10000);
 
+// ── Lock screen ──────────────────────────
+const lockEl = $('#lock');
+let lockTimer = null;
+let onUnlock = null;
+function lockTick() {
+  const now = new Date();
+  const tz = { timeZone: 'Asia/Kathmandu' };
+  $('#lockTime').textContent = now.toLocaleTimeString('en-US', { ...tz, hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, '');
+  $('#lockDate').textContent = now.toLocaleDateString('en-US', { ...tz, weekday: 'long', day: 'numeric', month: 'long' });
+}
+function lockKey(e) {
+  if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'].includes(e.key)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  unlock();
+}
+function showLock(then) {
+  onUnlock = then || null;
+  closeCtx();
+  closeMbMenu();
+  if (spotlightOpen()) closeSpotlight();
+  lockTick();
+  clearInterval(lockTimer);
+  lockTimer = setInterval(lockTick, 1000);
+  lockEl.hidden = false;
+  lockEl.classList.remove('unlocking');
+  document.body.classList.add('locked');
+  document.addEventListener('keydown', lockKey, true);
+  $('#lockEnter').focus({ preventScroll: true });
+}
+function unlock() {
+  if (lockEl.hidden || lockEl.classList.contains('unlocking')) return;
+  document.removeEventListener('keydown', lockKey, true);
+  lockEl.classList.add('unlocking');
+  document.body.classList.remove('locked');
+  setTimeout(() => {
+    lockEl.hidden = true;
+    clearInterval(lockTimer);
+    const next = onUnlock;
+    onUnlock = null;
+    if (next) next(); else focusWin(topWindow());
+  }, reducedMotion() ? 0 : 650);
+}
+lockEl.addEventListener('click', unlock);
+
+// ── JB menu (menu bar) ───────────────────
+const mbLogo = $('#mbLogo');
+const mbMenu = document.createElement('div');
+mbMenu.className = 'ctx mb-menu';
+mbMenu.setAttribute('role', 'menu');
+mbMenu.setAttribute('aria-label', 'JB');
+document.body.appendChild(mbMenu);
+const MB_ITEMS = [
+  { label: 'About This Site', run: () => openApp('site') },
+  { label: 'Settings…', run: () => openApp('settings') },
+  null,
+  { label: 'Lock Screen', run: () => showLock() },
+  { label: 'Restart…', run: () => { sessionStorage.removeItem('jb-booted'); location.reload(); } },
+];
+function openMbMenu() {
+  mbMenu.innerHTML = MB_ITEMS.map((it, i) => (it ? `<button role="menuitem" data-i="${i}"><span>${it.label}</span></button>` : '<hr>')).join('');
+  const r = mbLogo.getBoundingClientRect();
+  mbMenu.style.left = `${r.left}px`;
+  mbMenu.style.top = `${r.bottom + 4}px`;
+  mbMenu.classList.add('open');
+  mbLogo.setAttribute('aria-expanded', 'true');
+  mbMenu.querySelector('button').focus({ preventScroll: true });
+}
+function closeMbMenu() {
+  if (!mbMenu.classList.contains('open')) return;
+  mbMenu.classList.remove('open');
+  mbLogo.setAttribute('aria-expanded', 'false');
+}
+mbLogo.addEventListener('click', () => (mbMenu.classList.contains('open') ? closeMbMenu() : openMbMenu()));
+mbMenu.addEventListener('click', (e) => {
+  const b = e.target.closest('[role="menuitem"]');
+  if (!b) return;
+  closeMbMenu();
+  MB_ITEMS[b.dataset.i].run();
+});
+mbMenu.addEventListener('mousemove', (e) => {
+  const b = e.target.closest('[role="menuitem"]');
+  if (b && document.activeElement !== b) b.focus({ preventScroll: true });
+});
+mbMenu.addEventListener('keydown', (e) => {
+  const items = [...mbMenu.querySelectorAll('[role="menuitem"]')];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMbMenu(); mbLogo.focus(); }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (mbMenu.classList.contains('open') && !mbMenu.contains(e.target) && e.target !== mbLogo) closeMbMenu();
+}, true);
+
 // ── Boot ─────────────────────────────────
+// First visit in a session: boot bar → lock screen → desktop.
+// Later reloads in the same session go straight to the desktop.
 (() => {
   const boot = $('#boot');
   const bar = $('#bootBar');
-  const quick = sessionStorage.getItem('jb-booted') || reducedMotion();
-  const duration = quick ? 250 : 1600;
+  const firstVisit = !sessionStorage.getItem('jb-booted');
+  const duration = firstVisit && !reducedMotion() ? 1400 : 250;
   const start = performance.now();
+  const enter = () => { if (!isPhone()) openApp('readme'); };
   const step = (now) => {
     const t = Math.min((now - start) / duration, 1);
     bar.style.width = `${(1 - Math.pow(1 - t, 2)) * 100}%`;
     if (t < 1) return requestAnimationFrame(step);
     sessionStorage.setItem('jb-booted', '1');
+    if (firstVisit) showLock(enter);
     boot.classList.add('done');
     document.body.classList.remove('booting');
     setTimeout(() => boot.remove(), 800);
-    if (!isPhone()) openApp('readme');
+    if (!firstVisit) enter();
   };
   requestAnimationFrame(step);
 })();
@@ -981,7 +1080,7 @@ setInterval(tick, 10000);
 // ── Snake ────────────────────────────────
 // Grid snake on a canvas. Keys only steer while the Snake window is focused;
 // the loop stops when the window is minimised or closed.
-const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open');
+const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open') || !lockEl.hidden;
 
 APP_INIT.snake = (win) => {
   const N = 18; // cells per side
