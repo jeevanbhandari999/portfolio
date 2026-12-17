@@ -58,6 +58,8 @@
         if (s.motion === 'reduce') d.dataset.motion = 'reduce';
         if (s.magnify === false) d.dataset.magnify = 'off';
         if (s.autohide !== false) d.dataset.dock = 'auto';
+        if (s.dockSize) d.style.setProperty('--dock-icon', s.dockSize + 'px');
+        if (s.dots === false) d.dataset.dots = 'off';
         // Window style: Windows visitors get Windows-style title bars (buttons on the right)
         var os = s.chrome || 'auto';
         if (os === 'auto') os = /^win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') ? 'windows' : 'mac';
@@ -447,7 +449,7 @@
             <button data-pane="general" data-keys="general about site version restart reset defaults"><i class="sys-ico" style="--c:#8e8e93"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2.3 1.8"/><circle cx="12" cy="12" r="2.3" fill="#fff"/></svg></i>General</button>
             <button data-pane="accessibility" data-keys="accessibility reduce motion animation"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.3" r="1.8" fill="#fff"/><path d="M6.5 9.4l5.5 1.2 5.5-1.2M12 10.6v3.8l-2.6 4.8M12 14.4l2.6 4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Accessibility</button>
             <button data-pane="appearance" data-keys="appearance light dark mode auto accent colour color theme window style macos windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 5.6a6.4 6.4 0 0 1 0 12.8z" fill="#fff"/></svg></i>Appearance</button>
-            <button data-pane="dock" data-keys="desktop dock hide show automatically magnification magnify"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
+            <button data-pane="dock" data-keys="desktop dock size small large hide show automatically magnification magnify indicators open apps double-click title bar zoom minimise windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
             <button data-pane="wallpaper" data-keys="wallpaper background photo picture shuffle himalaya"><i class="sys-ico" style="--c:#30b0c7"><svg viewBox="0 0 24 24"><path d="M4 17.5l5-6 3.5 4 2.5-3 5 5z" fill="#fff"/><circle cx="16" cy="8" r="1.9" fill="#fff"/></svg></i>Wallpaper</button>
           </div>
           <p class="sys-none" hidden>No results</p>
@@ -542,8 +544,22 @@
           <section class="sys-pane" data-pane="dock" hidden>
             <h4 class="sys-h">Dock</h4>
             <div class="sys-card">
-              <label class="set-row"><span>Magnification</span><input type="checkbox" class="switch" data-set="magnify"></label>
+              <label class="set-row"><span>Size</span>
+                <span class="sys-slider"><small>Small</small><input type="range" class="sys-range" data-set="dockSize" min="38" max="76" step="2" aria-label="Dock size"><small>Large</small></span>
+              </label>
+              <label class="set-row"><span>Magnification<small>Icons grow as the pointer passes over them.</small></span><input type="checkbox" class="switch" data-set="magnify"></label>
               <label class="set-row"><span>Automatically hide and show the Dock</span><input type="checkbox" class="switch" data-set="autohide"></label>
+              <label class="set-row"><span>Show indicators for open apps</span><input type="checkbox" class="switch" data-set="dots"></label>
+            </div>
+            <h4 class="sys-h">Windows</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Double-click a window's title bar to</span>
+                <select class="wp-select" data-set="titleClick" aria-label="Double-click a window's title bar to">
+                  <option value="zoom">Zoom</option>
+                  <option value="minimise">Minimise</option>
+                  <option value="none">Do Nothing</option>
+                </select>
+              </label>
             </div>
           </section>
 

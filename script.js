@@ -284,7 +284,11 @@ winLayer.addEventListener('click', (e) => {
   else toggleMax(win);
 });
 winLayer.addEventListener('dblclick', (e) => {
-  if (e.target.closest('.win-bar') && !e.target.closest('.light')) toggleMax(e.target.closest('.win'));
+  if (!e.target.closest('.win-bar') || e.target.closest('.light')) return;
+  // Settings → Desktop & Dock → "Double-click a window's title bar to"
+  const act = loadSettings().titleClick;
+  if (act === 'zoom') toggleMax(e.target.closest('.win'));
+  else if (act === 'minimise') minimizeApp(e.target.closest('.win'));
 });
 
 // Resizing: drag any edge or corner (desktop only, like macOS)
@@ -1625,7 +1629,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
@@ -1645,6 +1649,8 @@ function applySettings(st) {
   // Appearance: 'auto' follows the device's light/dark setting (and keeps following it)
   const light = st.look === 'light' || (st.look === 'auto' && prefersLight.matches);
   if (light) d.dataset.theme = 'light'; else delete d.dataset.theme;
+  if (st.dockSize === SETTINGS_DEFAULT.dockSize) d.style.removeProperty('--dock-icon'); else d.style.setProperty('--dock-icon', `${st.dockSize}px`);
+  if (st.dots) delete d.dataset.dots; else d.dataset.dots = 'off';
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
   if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
@@ -1681,6 +1687,9 @@ APP_INIT.settings = (win) => {
     check('.seg [data-wall]', 'wall', WALLS[wallIndex].id);
     $('[data-set="magnify"]', win).checked = st.magnify;
     $('[data-set="autohide"]', win).checked = st.autohide;
+    $('[data-set="dockSize"]', win).value = st.dockSize;
+    $('[data-set="dots"]', win).checked = st.dots;
+    $('[data-set="titleClick"]', win).value = st.titleClick;
     $('[data-set="motion"]', win).checked = st.motion === 'reduce';
   };
 
@@ -1785,6 +1794,7 @@ APP_INIT.settings = (win) => {
     } else return;
     saveSettings(st);
     sync();
+    win.querySelectorAll('.sys-range').forEach((r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`));
   });
   win.addEventListener('change', (e) => {
     const k = e.target.dataset.set;
@@ -1793,10 +1803,23 @@ APP_INIT.settings = (win) => {
     if (k === 'random') { st.random = e.target.checked; wp.bag = []; }
     if (k === 'autohide') { st.autohide = e.target.checked; if (st.autohide) setTimeout(() => peekDock(900)); }
     if (k === 'motion') st.motion = e.target.checked ? 'reduce' : 'auto';
+    if (k === 'dockSize') st.dockSize = +e.target.value;
+    if (k === 'dots') st.dots = e.target.checked;
+    if (k === 'titleClick') st.titleClick = e.target.value;
     saveSettings(st);
   });
+  // sliders show their filled part in the accent colour
+  const paintRange = (r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  win.addEventListener('input', (e) => { if (e.target.matches('.sys-range')) paintRange(e.target); });
+  const syncRanges = () => win.querySelectorAll('.sys-range').forEach(paintRange);
+  // the dock resizes live while the slider moves (saved on release by 'change')
+  $('[data-set="dockSize"]', win).addEventListener('input', (e) => {
+    document.documentElement.style.setProperty('--dock-icon', `${e.target.value}px`);
+    peekDock(1500);
+  });
   sync();
-  return { sync, go };
+  syncRanges();
+  return { sync: () => { sync(); syncRanges(); }, go };
 };
 // open Settings at a given pane (from menus and Spotlight)
 function openSettings(pane) {

@@ -263,8 +263,8 @@ ul, ol { list-style: none; }
   align-items: flex-end;
   gap: 4px;
   padding: 6px 8px;
-  height: 70px;
-  border-radius: 22px;
+  height: calc(var(--dock-icon, 54px) + 16px);
+  border-radius: calc(var(--dock-icon, 54px) * 0.4);
   background: rgba(30, 27, 48, 0.4);
   backdrop-filter: blur(30px) saturate(170%);
   -webkit-backdrop-filter: blur(30px) saturate(170%);
@@ -274,8 +274,8 @@ ul, ol { list-style: none; }
 .dock-item {
   --s: 1;
   position: relative;
-  width: calc(54px * var(--s));
-  height: calc(54px * var(--s));
+  width: calc(var(--dock-icon, 54px) * var(--s));
+  height: calc(var(--dock-icon, 54px) * var(--s));
   margin-bottom: calc((var(--s) - 1) * 10px);
   transition: width 0.18s var(--ease), height 0.18s var(--ease), margin 0.18s var(--ease);
 }
@@ -295,6 +295,7 @@ ul, ol { list-style: none; }
   transition: opacity 0.3s;
 }
 .dock-item.running::after { opacity: 1; }
+html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 .dock-item .tip {
   position: absolute;
   bottom: calc(100% + 14px);
@@ -1534,3 +1535,10 @@ html[data-theme="light"] .win[data-app="terminal"] { --glass: rgba(24, 22, 36, 0
 .look-dark { --bg: linear-gradient(135deg, #2b2366, #14122a); --win: #2a2640; }
 .look-auto { --bg: linear-gradient(90deg, #9ec5f8 50%, #2b2366 50%); --win: linear-gradient(90deg, #f6f4fa 50%, #2a2640 50%); }
 html[data-theme="light"] .snake-canvas { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%), #1a1726; }
+
+/* sliders in Settings (dock size, brightness…) */
+.sys-slider { display: flex; align-items: center; gap: 0.55rem; flex: 0 1 260px; }
+.sys-slider small { flex: none; }
+.sys-range { flex: 1; min-width: 80px; height: 4px; appearance: none; -webkit-appearance: none; border-radius: 99px; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(127, 127, 127, 0.35); }
+.sys-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.sys-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
