@@ -426,6 +426,35 @@
     <div class="settings">
       <section>
         <h4 class="mono">Wallpaper</h4>
+        <div class="wp-card">
+          <button class="wp-preview" aria-label="Next wallpaper" title="Next wallpaper">
+            <img class="wp-preview-img" alt="">
+            <span class="tod wp-preview-hima"></span>
+            <svg class="wp-shuffle-badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="wp-opts">
+            <div class="set-row">
+              <span>Show</span>
+              <div class="seg" role="radiogroup" aria-label="Wallpaper type">
+                <button role="radio" data-wp="photos">Photos</button>
+                <button role="radio" data-wp="himalaya">Himalaya</button>
+              </div>
+            </div>
+            <label class="set-row wp-only-photos"><span>Shuffle</span>
+              <select class="wp-select" data-set="shuffle" aria-label="Shuffle">
+                <option value="minute">Every Minute</option>
+                <option value="5min">Every 5 Minutes</option>
+                <option value="hour">Every Hour</option>
+                <option value="visit">Every Visit</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <label class="set-row wp-only-photos"><span>Randomly</span><input type="checkbox" class="switch" data-set="random" aria-label="Shuffle randomly"></label>
+            <p class="wp-now wp-only-photos"></p>
+          </div>
+        </div>
+        <div class="wp-grid wp-only-photos" role="radiogroup" aria-label="Choose a wallpaper"></div>
+        <div class="wp-only-hima">
         <div class="set-times" role="radiogroup" aria-label="Time of day">
           <button role="radio" data-time="dawn"><span class="tod tod-dawn"></span>Dawn</button>
           <button role="radio" data-time="dusk"><span class="tod tod-dusk"></span>Dusk</button>
@@ -438,6 +467,7 @@
             <button role="radio" data-wall="twilight">Cool</button>
             <button role="radio" data-wall="rose">Rose</button>
           </div>
+        </div>
         </div>
       </section>
       <section>

@@ -1169,3 +1169,26 @@ html[data-wp="photos"] .wp-shade {
 [data-motion="reduce"] .wp-photo { transition: none; }
 html[data-wp="photos"] .d-icon span:not(.app-ico) { background: rgba(10, 9, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--accent); }
+
+/* Settings → Wallpaper */
+.wp-card { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: start; margin-bottom: 0.9rem; }
+.wp-preview { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.3); }
+.wp-preview img, .wp-preview .tod { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.settings[data-wp="photos"] .wp-preview .tod, .settings[data-wp="himalaya"] .wp-preview img { display: none; }
+.wp-shuffle-badge { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; padding: 9px; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s, transform 0.5s var(--ease); }
+.wp-preview.shuffling .wp-shuffle-badge, .wp-preview:hover .wp-shuffle-badge { opacity: 1; }
+.settings[data-wp="himalaya"] .wp-shuffle-badge { display: none; }
+.wp-preview:active .wp-shuffle-badge { transform: rotate(180deg); }
+.wp-opts { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.wp-opts .set-row { padding: 0.35rem 0; }
+.wp-select { font: inherit; font-size: 0.82rem; color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-radius: 7px; padding: 0.3rem 0.5rem; cursor: pointer; }
+.wp-select option { background: #1e1b30; }
+.wp-now { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings[data-wp="photos"] .wp-only-hima, .settings[data-wp="himalaya"] .wp-only-photos { display: none; }
+.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.5rem; }
+.wp-grid button { aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: transform 0.2s var(--ease), border-color 0.2s; background: rgba(255, 255, 255, 0.05); }
+.wp-grid button:hover { transform: scale(1.04); }
+.wp-grid button[aria-checked="true"] { border-color: var(--accent); }
+.wp-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@container (max-width: 420px) { .wp-card { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .wp-card { grid-template-columns: 1fr; } .wp-preview { max-width: 100%; } }

@@ -70,7 +70,7 @@ const APPS = {
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
   notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
-  settings: { title: 'Settings', label: 'Settings', w: 460, h: 600, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
+  settings: { title: 'Settings', label: 'Settings', w: 540, h: 640, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
   games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
@@ -1520,7 +1520,19 @@ function saveSettings(st) {
 APP_INIT.settings = (win) => {
   let st = loadSettings();
   const check = (sel, attr, val) => win.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-checked', b.dataset[attr] === val));
+  // wallpaper thumbnails (lazy, only fetched when Settings is open)
+  const grid = $('.wp-grid', win);
+  grid.innerHTML = WP_TITLES.map((t, i) => `<button role="radio" data-pick="${i + 1}" aria-label="${esc(t)}" title="${esc(t)}"><img src="${wpUrl(i + 1, '-thumb')}" alt="" loading="lazy" decoding="async"></button>`).join('');
   const sync = () => {
+    win.querySelector('.settings').dataset.wp = st.wp;
+    check('.seg [data-wp]', 'wp', st.wp);
+    check('[data-pick]', 'pick', st.wp === 'photos' ? String(wp.cur) : '');
+    $('.wp-preview-img', win).src = wpUrl(wp.cur, '-thumb');
+    $('.wp-preview-hima', win).className = `tod wp-preview-hima tod-${st.time}`;
+    $('.wp-preview', win).classList.toggle('shuffling', st.wp === 'photos' && st.shuffle !== 'off');
+    $('[data-set="shuffle"]', win).value = st.shuffle;
+    $('[data-set="random"]', win).checked = st.random;
+    $('.wp-now', win).textContent = `Now showing: ${WP_TITLES[wp.cur - 1]}`;
     check('[data-time]', 'time', st.time);
     check('[data-accent]', 'accent', st.accent);
     check('.seg [data-wall]', 'wall', WALLS[wallIndex].id);
@@ -1531,7 +1543,22 @@ APP_INIT.settings = (win) => {
   win.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.time) st.time = b.dataset.time;
+    if (b.dataset.pick) {
+      // choosing a picture yourself stops the shuffle, like macOS
+      st = loadSettings();
+      if (st.shuffle !== 'off') toast('Shuffle turned off');
+      st.shuffle = 'off';
+      saveSettings(st);
+      showWallpaper(+b.dataset.pick);
+      sync();
+      return;
+    }
+    if (b.classList.contains('wp-preview')) {
+      if (st.wp === 'photos') nextWallpaper();
+      return;
+    }
+    if (b.dataset.wp) st.wp = b.dataset.wp;
+    else if (b.dataset.time) st.time = b.dataset.time;
     else if (b.dataset.accent) st.accent = b.dataset.accent;
     else if (b.dataset.wall) {
       wallIndex = WALLS.findIndex((w) => w.id === b.dataset.wall);
@@ -1550,6 +1577,8 @@ APP_INIT.settings = (win) => {
   win.addEventListener('change', (e) => {
     const k = e.target.dataset.set;
     if (k === 'magnify') st.magnify = e.target.checked;
+    if (k === 'shuffle') st.shuffle = e.target.value;
+    if (k === 'random') { st.random = e.target.checked; wp.bag = []; }
     if (k === 'autohide') { st.autohide = e.target.checked; if (st.autohide) setTimeout(() => peekDock(900)); }
     if (k === 'motion') st.motion = e.target.checked ? 'reduce' : 'auto';
     saveSettings(st);
