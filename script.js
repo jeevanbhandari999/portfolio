@@ -1046,20 +1046,26 @@ document.addEventListener('visibilitychange', () => {
   });
 });
 
-// ── Applications (Launchpad) ─────────────
-// Every app in one full-screen grid, opened from the first dock icon or F4.
+// ── Applications ─────────────────────────
+// A floating panel of every app (like macOS), opened from the first dock icon or F4.
+const LP_APPS = Object.keys(APPS)
+  .filter((id) => id !== 'site')
+  .sort((x, y) => APPS[x].label.localeCompare(APPS[y].label));
+const lpTile = (id) => `<button class="lp-app" data-open="${id}" data-keys="${esc(`${APPS[id].title} ${APPS[id].label} ${APPS[id].keys || ''}`.toLowerCase())}">
+  <i class="app-ico">${appIcon(id)}</i><span>${APPS[id].label}</span></button>`;
 const lp = document.createElement('div');
 lp.className = 'launchpad';
 lp.hidden = true;
-lp.setAttribute('role', 'dialog');
-lp.setAttribute('aria-modal', 'true');
-lp.setAttribute('aria-label', 'Applications');
 lp.innerHTML = `
-  <input class="lp-search" type="search" placeholder="Search" aria-label="Search applications" autocomplete="off" spellcheck="false">
-  <div class="lp-grid">${Object.entries(APPS).filter(([id]) => id !== 'site').map(([id, app]) => `
-    <button class="lp-app" data-open="${id}" data-keys="${esc(`${app.title} ${app.label} ${app.keys || ''}`.toLowerCase())}">
-      <i class="app-ico">${appIcon(id)}</i><span>${app.label}</span>
-    </button>`).join('')}
+  <div class="lp-panel" role="dialog" aria-modal="true" aria-label="Applications">
+    <header class="lp-head">
+      <i class="lp-logo app-ico">${appIcon('launchpad')}</i>
+      <input class="lp-search" type="search" placeholder="Applications" aria-label="Search applications" autocomplete="off" spellcheck="false">
+    </header>
+    <div class="lp-scroll">
+      <div class="lp-grid lp-all">${LP_APPS.map(lpTile).join('')}</div>
+      <p class="lp-empty" hidden>No apps found</p>
+    </div>
   </div>`;
 document.body.appendChild(lp);
 const lpSearch = $('.lp-search', lp);
@@ -1086,22 +1092,29 @@ function closeLaunchpad() {
     lp.hidden = true;
     lpSearch.value = '';
     filterLaunchpad();
-  }, reducedMotion() ? 0 : 260);
+    $('.lp-scroll', lp).scrollTop = 0;
+  }, reducedMotion() ? 0 : 220);
 }
 const toggleLaunchpad = () => (lp.classList.contains('open') ? closeLaunchpad() : openLaunchpad());
 function filterLaunchpad() {
   const q = lpSearch.value.trim().toLowerCase();
-  lp.querySelectorAll('.lp-app').forEach((b) => { b.hidden = !!q && !b.dataset.keys.includes(q); });
+  let shown = 0;
+  lp.querySelectorAll('.lp-all .lp-app').forEach((b) => {
+    b.hidden = !!q && !b.dataset.keys.includes(q);
+    if (!b.hidden) shown++;
+  });
+  lp.classList.toggle('searching', !!q);
+  $('.lp-empty', lp).hidden = shown > 0;
 }
 lpSearch.addEventListener('input', filterLaunchpad);
 lpSearch.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
-  const first = lp.querySelector('.lp-app:not([hidden])');
+  const first = lp.querySelector('.lp-all .lp-app:not([hidden])');
   if (first) first.click();
 });
 lp.addEventListener('click', (e) => {
   if (e.target.closest('.lp-app')) closeLaunchpad(); // the app itself opens via data-open
-  else if (!e.target.closest('.lp-search')) closeLaunchpad(); // click on empty space
+  else if (!e.target.closest('.lp-panel')) closeLaunchpad(); // click outside the panel
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'F4') { e.preventDefault(); toggleLaunchpad(); return; }

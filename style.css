@@ -1200,58 +1200,70 @@ html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--a
 [data-motion="reduce"] .dock-item.transient, [data-motion="reduce"] .dock-item.leaving { animation: none; }
 
 /* ─────────────────────────────────────────
-   Applications (Launchpad)
+   Applications (floating panel, like macOS)
    ───────────────────────────────────────── */
 .launchpad {
   position: fixed;
   inset: 0;
   z-index: 600;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 7vh 2rem 140px;
-  overflow-y: auto;
-  background: rgba(12, 10, 26, 0.38);
-  backdrop-filter: blur(36px) saturate(150%);
-  -webkit-backdrop-filter: blur(36px) saturate(150%);
-  opacity: 0;
-  transition: opacity 0.25s var(--ease);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--menubar) + 16px) 24px 110px;
 }
 .launchpad[hidden] { display: none; }
-.launchpad.open { opacity: 1; }
+.lp-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 100%);
+  max-height: min(640px, 100%);
+  border-radius: 28px;
+  background: rgba(34, 31, 46, 0.6);
+  backdrop-filter: blur(40px) saturate(170%);
+  -webkit-backdrop-filter: blur(40px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.96) translateY(8px);
+  transition: opacity 0.2s var(--ease), transform 0.25s var(--ease);
+}
+.launchpad.open .lp-panel { opacity: 1; transform: none; }
+.lp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 1.4rem;
+  padding: 1.1rem 0.2rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.lp-logo { width: 34px; height: 34px; flex: none; }
 .lp-search {
-  width: min(260px, 80vw);
-  padding: 0.42rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.12);
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.88rem;
-  text-align: center;
-  outline: none;
+  font-size: 1.85rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
-.lp-search:focus { text-align: left; border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
-.lp-search::placeholder { color: rgba(255, 255, 255, 0.6); }
-.lp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 120px);
-  justify-content: center;
-  gap: 2.2rem 1.5rem;
-  width: min(940px, 100%);
-  margin-top: 6vh;
-  transform: scale(1.08);
-  transition: transform 0.3s var(--ease);
-}
-.launchpad.open .lp-grid { transform: none; }
-.lp-app { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; padding: 0.4rem; border-radius: 14px; }
+.lp-search::placeholder { color: rgba(255, 255, 255, 0.92); }
+.lp-search::-webkit-search-cancel-button { filter: invert(1); opacity: 0.6; }
+.lp-scroll { overflow-y: auto; padding: 1rem 1.4rem 1.4rem; scrollbar-width: thin; }
+.lp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem 0.4rem; }
+.lp-app { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.5rem 0.2rem; border-radius: 14px; min-width: 0; }
 .lp-app[hidden] { display: none; }
-.lp-app .app-ico { width: 76px; height: 76px; transition: transform 0.18s var(--ease), filter 0.18s; }
-.lp-app:hover .app-ico { transform: scale(1.06); }
-.lp-app:active .app-ico { filter: brightness(0.75); }
-.lp-app span { font-size: 0.84rem; font-weight: 500; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
+.lp-app:hover { background: rgba(255, 255, 255, 0.07); }
+.lp-app .app-ico { width: 62px; height: 62px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3)); transition: transform 0.18s var(--ease); }
+.lp-app:hover .app-ico { transform: scale(1.05); }
+.lp-app:active .app-ico { transform: scale(0.95); }
+.lp-app span { max-width: 100%; font-size: 0.84rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-empty { padding: 2.5rem 0; text-align: center; color: var(--muted); }
 body.lp-open .dock { z-index: 650; }
-[data-motion="reduce"] .launchpad, [data-motion="reduce"] .lp-grid { transition: none; }
+@media (max-width: 900px) { .lp-grid { grid-template-columns: repeat(5, 1fr); } }
+[data-motion="reduce"] .lp-panel { transition: none; }
 
 /* Clean desktop on computers: apps live in the dock and Applications.
    Phones keep the home-screen grid. */
