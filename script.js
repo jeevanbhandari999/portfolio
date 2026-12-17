@@ -208,6 +208,7 @@ function openApp(id) {
 
   const dockItem = dock.querySelector(`[data-dock="${id}"]`);
   if (dockItem && !isPhone()) {
+    if (dockAuto() && !document.body.classList.contains('dock-shown')) peekDock();
     dockItem.classList.remove('bounce');
     void dockItem.offsetWidth;
     dockItem.classList.add('bounce');
@@ -225,6 +226,7 @@ function closeApp(win) {
 }
 
 function minimizeApp(win) {
+  peekDock(1200);
   const target = dock.querySelector(`[data-dock="${win.dataset.app}"]`) || dock;
   const t = target.getBoundingClientRect();
   const r = win.getBoundingClientRect();
@@ -376,6 +378,44 @@ dock.addEventListener('click', (e) => {
     openApp(item.dataset.dock);
   }
 });
+
+// Dock auto-hide (desktop with a mouse/trackpad only, like macOS):
+// the dock slides away and comes back when the pointer reaches the bottom edge.
+const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+const dockAuto = () => document.documentElement.dataset.dock === 'auto' && canHover.matches && !isPhone();
+let dockHideTimer = 0;
+let dockPeekTimer = 0;
+function showDock() {
+  clearTimeout(dockHideTimer);
+  document.body.classList.add('dock-shown');
+}
+function hideDock(delay = 350) {
+  clearTimeout(dockHideTimer);
+  dockHideTimer = setTimeout(() => {
+    if (dock.matches(':hover, :focus-within')) return;
+    document.body.classList.remove('dock-shown');
+  }, delay);
+}
+// show it briefly (after unlocking, when an app opens or minimises)
+function peekDock(ms = 1400) {
+  if (!dockAuto()) return;
+  showDock();
+  clearTimeout(dockPeekTimer);
+  dockPeekTimer = setTimeout(() => hideDock(0), ms);
+}
+document.addEventListener('pointermove', (e) => {
+  if (!dockAuto() || e.pointerType === 'touch') return;
+  const shown = document.body.classList.contains('dock-shown');
+  if (e.clientY >= innerHeight - 6) {
+    clearTimeout(dockPeekTimer);
+    if (!shown) showDock();
+  } else if (shown && !dock.contains(e.target)) {
+    const top = dock.getBoundingClientRect().top;
+    if (e.clientY < top - 40) hideDock();
+  }
+}, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { if (dockAuto()) hideDock(600); });
+dock.addEventListener('focusout', () => { if (dockAuto()) hideDock(); });
 
 // Dock magnification
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -1028,6 +1068,7 @@ function unlock() {
     const next = onUnlock;
     onUnlock = null;
     if (next) next(); else focusWin(topWindow());
+    peekDock(2600); // show where the dock lives, then tuck it away
   }, reducedMotion() ? 0 : 650);
 }
 lockEl.addEventListener('click', unlock);
@@ -1452,7 +1493,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true };
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
 };
@@ -1463,6 +1504,7 @@ function applySettings(st) {
   if (st.motion === 'reduce') d.dataset.motion = 'reduce'; else delete d.dataset.motion;
   if (st.magnify) delete d.dataset.magnify; else d.dataset.magnify = 'off';
   if (!st.magnify) dock.querySelectorAll('.dock-item').forEach((it) => it.style.setProperty('--s', 1));
+  if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
   document.querySelector('meta[name="theme-color"]').content = night ? '#04050d' : st.time === 'dawn' ? '#5d7fb9' : '#14122a';
 }
@@ -1481,6 +1523,7 @@ APP_INIT.settings = (win) => {
     check('[data-accent]', 'accent', st.accent);
     check('.seg [data-wall]', 'wall', WALLS[wallIndex].id);
     $('[data-set="magnify"]', win).checked = st.magnify;
+    $('[data-set="autohide"]', win).checked = st.autohide;
     $('[data-set="motion"]', win).checked = st.motion === 'reduce';
   };
   win.addEventListener('click', (e) => {
@@ -1505,6 +1548,7 @@ APP_INIT.settings = (win) => {
   win.addEventListener('change', (e) => {
     const k = e.target.dataset.set;
     if (k === 'magnify') st.magnify = e.target.checked;
+    if (k === 'autohide') { st.autohide = e.target.checked; if (st.autohide) setTimeout(() => peekDock(900)); }
     if (k === 'motion') st.motion = e.target.checked ? 'reduce' : 'auto';
     saveSettings(st);
   });

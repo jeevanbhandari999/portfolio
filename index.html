@@ -56,6 +56,7 @@
         if (s.accent) d.style.setProperty('--accent', s.accent);
         if (s.motion === 'reduce') d.dataset.motion = 'reduce';
         if (s.magnify === false) d.dataset.magnify = 'off';
+        if (s.autohide !== false) d.dataset.dock = 'auto';
         var w = localStorage.getItem('jb-wallpaper');
         if (w && w !== 'dusk') d.dataset.wall = w;
       } catch (e) { /* storage blocked: keep defaults */ }
@@ -439,6 +440,7 @@
       </section>
       <section>
         <h4 class="mono">Desktop</h4>
+        <label class="set-row"><span>Automatically hide and show the dock</span><input type="checkbox" class="switch" data-set="autohide"></label>
         <label class="set-row"><span>Magnify dock on hover</span><input type="checkbox" class="switch" data-set="magnify"></label>
         <label class="set-row"><span>Reduce motion</span><input type="checkbox" class="switch" data-set="motion"></label>
       </section>
