@@ -224,28 +224,34 @@
     <div class="finder">
       <aside class="finder-side">
         <span class="mono">Favourites</span>
-        <a class="active">All projects</a>
+        <button class="active" data-filter="all">All projects</button>
+        <button data-filter="mobile">Mobile</button>
+        <button data-filter="web">Web</button>
+        <button data-filter="recent">Recently updated</button>
         <a href="https://github.com/jeevanbhandari999" target="_blank" rel="noopener">GitHub ↗</a>
       </aside>
-      <div class="finder-grid">
-        <a class="file" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Expense Tracker</b><small>Flutter · Firebase</small>
-        </a>
-        <a class="file" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Chat App</b><small>Flutter · Real-time</small>
-        </a>
-        <a class="file" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Music Player</b><small>Flutter · Local media</small>
-        </a>
-        <a class="file" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Flutter Todo</b><small>Flutter · Dart</small>
-        </a>
-        <a class="file" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Shop Circuit</b><small>JavaScript · Web</small>
-        </a>
-        <a class="file" href="https://github.com/jeevanbhandari999/recipe" target="_blank" rel="noopener">
-          <span class="file-ico" data-icon="folder"></span><b>Recipe</b><small>JavaScript · Web</small>
-        </a>
+      <div class="finder-main">
+        <div class="finder-grid">
+          <a class="file" data-repo="Expense_Tracker" data-cat="mobile" href="https://github.com/jeevanbhandari999/Expense_Tracker" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Expense Tracker</b><small>Flutter · Firebase</small>
+          </a>
+          <a class="file" data-repo="chat-app" data-cat="mobile" href="https://github.com/jeevanbhandari999/chat-app" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Chat App</b><small>Flutter · Real-time</small>
+          </a>
+          <a class="file" data-repo="MusicPlayer" data-cat="mobile" href="https://github.com/jeevanbhandari999/MusicPlayer" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Music Player</b><small>Flutter · Local media</small>
+          </a>
+          <a class="file" data-repo="Flutter_Todo" data-cat="mobile" href="https://github.com/jeevanbhandari999/Flutter_Todo" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Flutter Todo</b><small>Flutter · Dart</small>
+          </a>
+          <a class="file" data-repo="shop-circuit" data-cat="web" href="https://github.com/jeevanbhandari999/shop-circuit" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Shop Circuit</b><small>JavaScript · Web</small>
+          </a>
+          <a class="file" data-repo="recipe" data-cat="web" href="https://github.com/jeevanbhandari999/recipe" target="_blank" rel="noopener">
+            <span class="file-ico" data-icon="folder"></span><b>Recipe</b><small>JavaScript · Web</small>
+          </a>
+        </div>
+        <footer class="finder-status mono"><span class="fs-count"></span><span class="fs-src">Saved list</span></footer>
       </div>
     </div>
   </template>

@@ -414,9 +414,10 @@ ul, ol { list-style: none; }
 .finder { display: grid; grid-template-columns: 160px 1fr; min-height: 100%; }
 .finder-side { padding: 1rem 0.6rem; display: flex; flex-direction: column; gap: 0.15rem; background: rgba(255, 255, 255, 0.03); border-right: 1px solid var(--line); }
 .finder-side .mono { color: var(--muted); padding: 0 0.6rem 0.4rem; font-size: 0.65rem; }
-.finder-side a { padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
-.finder-side a:hover { background: var(--card); }
-.finder-side a.active { background: rgba(255, 255, 255, 0.12); }
+.finder-side a, .finder-side button { padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer; text-align: left; }
+.finder-side a:hover, .finder-side button:hover { background: var(--card); }
+.finder-side .active { background: rgba(255, 255, 255, 0.12); }
+.finder-side a { margin-top: auto; color: var(--muted); }
 .finder-grid { padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; align-content: start; }
 .file { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.2rem; padding: 0.75rem 0.5rem; border-radius: 10px; transition: background 0.2s; }
 .file:hover { background: var(--card-hover); }
@@ -960,4 +961,22 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
   .notes-list { display: flex; gap: 0.3rem; overflow-x: auto; }
   .notes-list button { white-space: nowrap; }
   .notes-list small { display: none; }
+}
+
+/* Projects: live GitHub */
+.finder-main { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.finder-main .finder-grid { flex: 1; overflow: auto; }
+.file { position: relative; }
+.file.hide { display: none; }
+.file-meta { font-style: normal; font-size: 0.68rem; color: var(--muted); opacity: 0.85; display: block; margin-top: 0.15rem; }
+.file-meta .lang-dot { margin-right: 0.3rem; vertical-align: 1px; }
+.lang-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--lc, #888); }
+.file-new { position: absolute; top: 6px; right: 6px; font-size: 0.58rem; padding: 0.1rem 0.35rem; border-radius: 4px; background: var(--accent); color: #fff; font-family: var(--mono); }
+.finder-status { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.64rem; }
+.fs-src.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.4rem; vertical-align: middle; }
+@media (max-width: 760px) {
+  .finder-side { display: flex; flex-direction: row; overflow-x: auto; gap: 0.3rem; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .finder-side > .mono, .finder-side a { display: none; }
+  .finder-side button { white-space: nowrap; }
+  .finder { grid-template-rows: auto 1fr; }
 }
