@@ -189,8 +189,9 @@ ul, ol { list-style: none; }
   top: 0 !important;
   left: 0 !important;
   width: 100% !important;
-  height: calc(100% - 92px) !important;
-  border-radius: 0 0 14px 14px;
+  height: 100% !important; /* full screen: the dock floats on top */
+  border-radius: 0;
+  border-width: 0;
 }
 .win.dragging { transition: none; }
 .win.animating { transition: transform 0.45s var(--ease), opacity 0.35s var(--ease), top 0.4s var(--ease), left 0.4s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease); }
