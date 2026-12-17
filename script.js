@@ -1638,7 +1638,7 @@ function applySettings(st) {
   if (!st.magnify) dock.querySelectorAll('.dock-item').forEach((it) => it.style.setProperty('--s', 1));
   if (st.wp === 'photos') d.dataset.wp = 'photos'; else delete d.dataset.wp;
   // Window style: 'auto' follows the visitor's OS
-  const winStyle = st.chrome === 'auto' ? (/win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
+  const winStyle = st.chrome === 'auto' ? (/^win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
   if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
   document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
