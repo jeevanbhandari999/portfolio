@@ -1314,8 +1314,13 @@ body.lp-open .dock { z-index: 650; }
     font-size: 0;
     transition: background 0.12s;
   }
+  html[data-os="windows"] .win .lights .light { position: relative; }
+  /* absolutely centred, so the hidden ×/−/+ text can't push the glyph off-centre */
   html[data-os="windows"] .win .lights .light::before {
     content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
     width: 10px;
     height: 10px;
     background: currentColor;
