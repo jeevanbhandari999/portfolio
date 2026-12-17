@@ -100,7 +100,8 @@ const open = new Map(); // id -> window element
 let zTop = 10;
 let cascade = 0;
 
-// Desktop icons (hidden apps only open from menus, Spotlight or the terminal)
+// Home-screen icons. Phones only: on computers the desktop stays clean and apps open
+// from the dock or the Applications grid. (Hidden apps open from menus, Spotlight or the terminal.)
 Object.entries(APPS).forEach(([id, app]) => {
   if (app.hidden) return;
   const b = document.createElement('button');
@@ -951,27 +952,6 @@ function cycleWallpaper() {
 }
 applyWall();
 
-// ── Clean up icons: arrange by name, animated (FLIP) ──
-function cleanUpIcons() {
-  const icons = [...iconsEl.children];
-  const before = new Map(icons.map((i) => [i, i.getBoundingClientRect()]));
-  icons
-    .sort((a, b) => a.querySelector('span').textContent.localeCompare(b.querySelector('span').textContent))
-    .forEach((i) => { i.classList.remove('selected'); iconsEl.appendChild(i); });
-  icons.forEach((i, n) => {
-    const a = before.get(i);
-    const b = i.getBoundingClientRect();
-    const dx = a.left - b.left;
-    const dy = a.top - b.top;
-    i.animate(
-      dx || dy
-        ? [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }]
-        : [{ transform: 'scale(1)' }, { transform: 'scale(0.92)' }, { transform: 'scale(1)' }],
-      { duration: dx || dy ? 520 : 300, delay: n * 18, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
-    );
-  });
-}
-
 // About This Site: speak the visitor's platform in the tip
 APP_INIT.site = (win) => {
   const tip = $('.site-tip', win);
@@ -996,7 +976,7 @@ const CTX_ITEMS = [
     run: () => (isPhotoWall() ? nextWallpaper() : cycleWallpaper()),
   },
   { label: 'Wallpaper Settings…', run: () => openApp('settings') },
-  { label: 'Clean Up Icons', run: cleanUpIcons },
+  { label: 'Show Applications', hint: () => 'F4', run: openLaunchpad },
 ];
 
 const ctxItems = () => [...ctx.querySelectorAll('[role="menuitem"]')];

@@ -10,7 +10,7 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 
 - **Boot and lock screen:** the Kathmandu time, my photo, and click or press any key to enter.
 - **Windows:** open, drag, resize from any edge or corner, minimise to the dock, or zoom. They work like macOS.
-- **Dock:** magnifies on hover and shows dots under open apps.
+- **Clean desktop and dock:** the main apps are pinned to the dock, and any other app joins it while open. The first dock icon (or <kbd>F4</kbd>) opens Applications, a full-screen grid of every app with search. The dock magnifies on hover and can hide itself.
 - **Spotlight:** press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to search every app and action.
 - **Terminal:** a working shell. Try `help`, `neofetch`, `experience` or `play snake`. <kbd>Tab</kbd> completes.
 - **Right-click menu and JB menu:** switch the wallpaper, open Settings, lock or restart.
@@ -28,7 +28,7 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 
 **Phone:** the same apps on an iOS-style home screen, with full-screen sheets and a d-pad for Snake.
 
-It also includes link-preview images, structured data, a JB favicon and home-screen icon, full keyboard support, `prefers-reduced-motion` support, and a plain-text fallback for visitors without JavaScript.
+It also includes link-preview images, structured data, a photo favicon and home-screen icon, full keyboard support, `prefers-reduced-motion` support, and a plain-text fallback for visitors without JavaScript.
 
 ## Tech
 
