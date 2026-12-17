@@ -17,6 +17,7 @@ const GLYPHS = {
   terminal: '<rect x="10" y="13" width="44" height="38" rx="6" fill="#0b0a14" stroke="#fff" stroke-opacity=".14"/><path fill="none" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="m18 25 8 7-8 7"/><path stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M31 40h13"/>',
   snake: '<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M15 44h16a6 6 0 0 0 0-12h-6a6 6 0 0 1 0-12h20"/><circle cx="46" cy="20" r="2" fill="#065f46"/><circle cx="47" cy="44" r="4.5" fill="#f4a77c"/>',
   memory: '<rect x="13" y="17" width="24" height="32" rx="5" fill="#fff" opacity=".55" transform="rotate(-10 25 33)"/><rect x="27" y="15" width="24" height="32" rx="5" fill="#fff" transform="rotate(8 39 31)"/><path fill="#db2777" d="M39 25.5c-1.6-2.3-5.6-1.5-5.6 1.6 0 3 5.6 6.6 5.6 6.6s5.6-3.6 5.6-6.6c0-3.1-4-3.9-5.6-1.6Z" transform="rotate(8 39 31)"/>',
+  games: '<path fill="#fff" d="M21 22h22c6.6 0 11 5.8 11 13.5 0 6.2-2.6 10.5-6.6 10.5-3 0-4.6-2.2-6.4-5H23c-1.8 2.8-3.4 5-6.4 5-4 0-6.6-4.3-6.6-10.5C10 27.8 14.4 22 21 22Z"/><path stroke="#4338ca" stroke-width="3" stroke-linecap="round" d="M21 29v8M17 33h8"/><circle cx="41" cy="30.5" r="2.3" fill="#f472b6"/><circle cx="45.5" cy="35" r="2.3" fill="#34d399"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
@@ -33,6 +34,7 @@ const TINTS = {
   site: ['#f4a77c', '#6d4c9f'],
   snake: ['#34d399', '#0f766e'],
   memory: ['#f472b6', '#7c3aed'],
+  games: ['#818cf8', '#312e81'],
 };
 
 function appIcon(name) {
@@ -61,8 +63,9 @@ const APPS = {
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
-  snake: { title: 'Snake', label: 'Snake', w: 460, h: 560 },
-  memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600 },
+  games: { title: 'Games', label: 'Games', w: 460, h: 300, keys: 'games play fun arcade folder' },
+  snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
+  memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
 const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'resume'];
@@ -331,6 +334,7 @@ const COMMANDS = {
   projects: "Things I've built, straight from GitHub.",
   contact: "Let's build something together.",
   open: 'open an app, e.g. open projects',
+  play: 'play a game: snake or memory',
   neofetch: 'system info, Jeevan edition',
   date: 'current time in Kathmandu',
   clear: 'clear the screen',
@@ -479,6 +483,16 @@ function initTerminal(win) {
       if (id !== 'terminal') openApp(id);
       return;
     }
+    if (name === 'play') {
+      const game = { snake: 'snake', memory: 'memory', match: 'memory' }[(args[0] || '').toLowerCase()];
+      if (!game) {
+        print(`usage: play &lt;game&gt;<div class="t-dim">games: snake, memory</div>`);
+        return;
+      }
+      print(`<span class="t-dim">Launching ${esc(APPS[game].title)}… have fun.</span>`);
+      openApp(game);
+      return;
+    }
     if (TERM_CMDS[name]) { print(TERM_CMDS[name](args)); return; }
 
     const guess = Object.keys(COMMANDS).find((c) => name.length > 1 && c.startsWith(name.slice(0, 2)));
@@ -490,8 +504,11 @@ function initTerminal(win) {
     let m = v.match(/^(\s*)(\S*)$/);
     let pool = Object.keys(COMMANDS);
     if (!m) {
-      m = v.match(/^(\s*open\s+)(\S*)$/i);
-      pool = visibleApps();
+      m = v.match(/^(\s*(open|play)\s+)(\S*)$/i);
+      if (m) {
+        pool = m[2].toLowerCase() === 'play' ? ['snake', 'memory'] : visibleApps();
+        m = [m[0], m[1], m[3]];
+      }
       if (!m) return;
     }
     const [, head, word] = m;
@@ -598,7 +615,7 @@ let slReturnFocus = null;
 
 const ACTIONS = [
   ...Object.entries(APPS).map(([id, app]) => ({
-    title: app.title, sub: 'Application', icon: id, keys: `open app ${id} ${app.label}`, run: () => openApp(id),
+    title: app.title, sub: 'Application', icon: id, keys: `open app ${id} ${app.label} ${app.keys || ''}`, run: () => openApp(id),
   })),
   {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',
