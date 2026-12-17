@@ -1542,3 +1542,16 @@ html[data-theme="light"] .snake-canvas { background: radial-gradient(circle at 5
 .sys-range { flex: 1; min-width: 80px; height: 4px; appearance: none; -webkit-appearance: none; border-radius: 99px; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(127, 127, 127, 0.35); }
 .sys-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
 .sys-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+
+/* ─────────────────────────────────────────
+   Menu bar options (Settings → Menu Bar)
+   ───────────────────────────────────────── */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  /* auto-hide: windows get the full height; point at the top edge to bring it back */
+  html[data-menubar="auto"] { --menubar: 0px; }
+  html[data-menubar="auto"] .menubar { height: 30px; transform: translateY(-100%); transition: transform 0.3s var(--ease); }
+  html[data-menubar="auto"] body.mb-shown .menubar,
+  html[data-menubar="auto"] .menubar:focus-within,
+  html[data-menubar="auto"] body:has(.mb-menu.open) .menubar { transform: none; }
+}
+html[data-mbstatus="off"] .mb-status, html[data-mbsearch="off"] .mb-search { display: none; }

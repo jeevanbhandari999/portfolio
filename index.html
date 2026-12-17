@@ -60,6 +60,9 @@
         if (s.autohide !== false) d.dataset.dock = 'auto';
         if (s.dockSize) d.style.setProperty('--dock-icon', s.dockSize + 'px');
         if (s.dots === false) d.dataset.dots = 'off';
+        if (s.menubar === 'auto') d.dataset.menubar = 'auto';
+        if (s.mbStatus === false) d.dataset.mbstatus = 'off';
+        if (s.mbSearch === false) d.dataset.mbsearch = 'off';
         // Window style: Windows visitors get Windows-style title bars (buttons on the right)
         var os = s.chrome || 'auto';
         if (os === 'auto') os = /^win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') ? 'windows' : 'mac';
@@ -450,6 +453,7 @@
             <button data-pane="accessibility" data-keys="accessibility reduce motion animation"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.3" r="1.8" fill="#fff"/><path d="M6.5 9.4l5.5 1.2 5.5-1.2M12 10.6v3.8l-2.6 4.8M12 14.4l2.6 4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Accessibility</button>
             <button data-pane="appearance" data-keys="appearance light dark mode auto accent colour color theme window style macos windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 5.6a6.4 6.4 0 0 1 0 12.8z" fill="#fff"/></svg></i>Appearance</button>
             <button data-pane="dock" data-keys="desktop dock size small large hide show automatically magnification magnify indicators open apps double-click title bar zoom minimise windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
+            <button data-pane="menubar" data-keys="menu bar top hide show automatically clock time date seconds 24-hour day status spotlight"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 9.2h14" stroke="#fff" stroke-width="2.6"/></svg></i>Menu Bar</button>
             <button data-pane="wallpaper" data-keys="wallpaper background photo picture shuffle himalaya"><i class="sys-ico" style="--c:#30b0c7"><svg viewBox="0 0 24 24"><path d="M4 17.5l5-6 3.5 4 2.5-3 5 5z" fill="#fff"/><circle cx="16" cy="8" r="1.9" fill="#fff"/></svg></i>Wallpaper</button>
           </div>
           <p class="sys-none" hidden>No results</p>
@@ -560,6 +564,29 @@
                   <option value="none">Do Nothing</option>
                 </select>
               </label>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="menubar" hidden>
+            <div class="sys-card">
+              <label class="set-row"><span>Automatically hide and show the menu bar<small>Point at the top of the screen to bring it back.</small></span>
+                <select class="wp-select" data-set="menubar" aria-label="Automatically hide and show the menu bar">
+                  <option value="never">Never</option>
+                  <option value="auto">Always</option>
+                </select>
+              </label>
+            </div>
+            <h4 class="sys-h">Menu Bar Controls</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Spotlight</span><input type="checkbox" class="switch" data-set="mbSearch"></label>
+              <label class="set-row"><span>Status text<small>"iOS Engineer · Kathmandu"</small></span><input type="checkbox" class="switch" data-set="mbStatus"></label>
+            </div>
+            <h4 class="sys-h">Clock</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Show the day of the week</span><input type="checkbox" class="switch" data-set="clockDay"></label>
+              <label class="set-row"><span>Show date</span><input type="checkbox" class="switch" data-set="clockDate"></label>
+              <label class="set-row"><span>Use a 24-hour clock</span><input type="checkbox" class="switch" data-set="clock24"></label>
+              <label class="set-row"><span>Display the time with seconds</span><input type="checkbox" class="switch" data-set="clockSecs"></label>
             </div>
           </section>
 

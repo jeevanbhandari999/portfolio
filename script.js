@@ -448,6 +448,16 @@ document.addEventListener('pointermove', (e) => {
 document.documentElement.addEventListener('mouseleave', () => { if (dockAuto()) hideDock(600); });
 dock.addEventListener('focusout', () => { if (dockAuto()) hideDock(); });
 
+// Menu bar auto-hide (Settings → Menu Bar): point at the top edge to bring it back
+const menubarEl = document.querySelector('.menubar');
+const mbAuto = () => document.documentElement.dataset.menubar === 'auto' && canHover.matches && !isPhone();
+document.addEventListener('pointermove', (e) => {
+  if (!mbAuto() || e.pointerType === 'touch') return;
+  const shown = document.body.classList.contains('mb-shown');
+  if (e.clientY <= 4) { if (!shown) document.body.classList.add('mb-shown'); }
+  else if (shown && e.clientY > 44 && !menubarEl.contains(e.target)) document.body.classList.remove('mb-shown');
+}, { passive: true });
+
 // Dock magnification
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const items = () => dock.querySelectorAll('.dock-item');
@@ -1034,16 +1044,26 @@ addEventListener('resize', closeCtx);
 
 // ── Clock (Kathmandu time) ───────────────
 const clock = $('#clock');
+// Settings → Menu Bar picks what the clock shows (read straight from storage:
+// this runs before the Settings code further down is defined)
 function tick() {
   const now = new Date();
-  const tz = { timeZone: 'Asia/Kathmandu' };
-  clock.textContent = isPhone()
-    ? now.toLocaleTimeString('en-US', { ...tz, hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/, '')
-    : now.toLocaleString('en-US', { ...tz, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).replace(/,/g, '');
+  let p = {};
+  try { p = JSON.parse(store.get('jb-settings') || '{}'); } catch { /* defaults */ }
+  const h24 = !!p.clock24;
+  const opts = { timeZone: 'Asia/Kathmandu', hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12' };
+  if (p.clockSecs) opts.second = '2-digit';
+  if (isPhone()) {
+    clock.textContent = now.toLocaleTimeString('en-US', { ...opts, second: undefined }).replace(/\s?[AP]M/, '');
+  } else {
+    if (p.clockDay !== false) opts.weekday = 'short';
+    if (p.clockDate !== false) { opts.day = 'numeric'; opts.month = 'short'; }
+    clock.textContent = now.toLocaleString('en-US', opts).replace(/,/g, '');
+  }
   clock.dateTime = now.toISOString();
 }
 tick();
-setInterval(tick, 10000);
+setInterval(tick, 1000);
 
 // Pause games while the browser tab is hidden (timers stop counting).
 document.addEventListener('visibilitychange', () => {
@@ -1629,7 +1649,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
@@ -1651,6 +1671,10 @@ function applySettings(st) {
   if (light) d.dataset.theme = 'light'; else delete d.dataset.theme;
   if (st.dockSize === SETTINGS_DEFAULT.dockSize) d.style.removeProperty('--dock-icon'); else d.style.setProperty('--dock-icon', `${st.dockSize}px`);
   if (st.dots) delete d.dataset.dots; else d.dataset.dots = 'off';
+  if (st.menubar === 'auto') d.dataset.menubar = 'auto'; else { delete d.dataset.menubar; document.body.classList.remove('mb-shown'); }
+  if (st.mbStatus) delete d.dataset.mbstatus; else d.dataset.mbstatus = 'off';
+  if (st.mbSearch) delete d.dataset.mbsearch; else d.dataset.mbsearch = 'off';
+  tick();
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
   if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
@@ -1690,6 +1714,8 @@ APP_INIT.settings = (win) => {
     $('[data-set="dockSize"]', win).value = st.dockSize;
     $('[data-set="dots"]', win).checked = st.dots;
     $('[data-set="titleClick"]', win).value = st.titleClick;
+    $('[data-set="menubar"]', win).value = st.menubar;
+    ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs'].forEach((k) => { $(`[data-set="${k}"]`, win).checked = st[k]; });
     $('[data-set="motion"]', win).checked = st.motion === 'reduce';
   };
 
@@ -1806,6 +1832,8 @@ APP_INIT.settings = (win) => {
     if (k === 'dockSize') st.dockSize = +e.target.value;
     if (k === 'dots') st.dots = e.target.checked;
     if (k === 'titleClick') st.titleClick = e.target.value;
+    if (k === 'menubar') st.menubar = e.target.value;
+    if (['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs'].includes(k)) st[k] = e.target.checked;
     saveSettings(st);
   });
   // sliders show their filled part in the accent colour
