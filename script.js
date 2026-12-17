@@ -126,6 +126,20 @@ function focusWin(win) {
   mbApp.textContent = APPS[win.dataset.app].title;
 }
 
+// Keyboard focus follows the windows: into a window when it opens, and back to
+// the next window (or whatever opened it) when it closes or minimises.
+function moveFocusIn(win) {
+  requestAnimationFrame(() => {
+    if (win.isConnected && !win.contains(document.activeElement) && lockEl.hidden) win.focus({ preventScroll: true });
+  });
+}
+function handFocusBack(win) {
+  if (!win.contains(document.activeElement)) return;
+  const next = topWindow();
+  const back = next || (win.opener?.isConnected && win.opener.offsetParent ? win.opener : dock.querySelector(`[data-dock="${win.dataset.app}"]`));
+  (back || document.body).focus({ preventScroll: true });
+}
+
 function topWindow() {
   let top = null;
   open.forEach((w) => {
@@ -148,6 +162,7 @@ function openApp(id) {
     existing.classList.remove('minimized');
     focusWin(existing);
     if (wasMin) existing.api?.resume?.();
+    moveFocusIn(existing);
     return;
   }
 
@@ -158,6 +173,9 @@ function openApp(id) {
   win.dataset.app = id;
   win.setAttribute('role', 'dialog');
   win.setAttribute('aria-label', app.title);
+  win.setAttribute('tabindex', '-1');
+  const from = document.activeElement;
+  win.opener = from && from !== document.body && !from.closest('.spotlight, .ctx') ? from : null;
   win.innerHTML = `
     <div class="win-bar">
       <div class="lights">
@@ -186,6 +204,7 @@ function openApp(id) {
   focusWin(win);
   syncDock();
   if (APP_INIT[id]) win.api = APP_INIT[id](win) || null;
+  moveFocusIn(win);
 
   const dockItem = dock.querySelector(`[data-dock="${id}"]`);
   if (dockItem && !isPhone()) {
@@ -202,6 +221,7 @@ function closeApp(win) {
   syncDock();
   setTimeout(() => win.remove(), 350);
   focusWin(topWindow());
+  handFocusBack(win);
 }
 
 function minimizeApp(win) {
@@ -213,6 +233,7 @@ function minimizeApp(win) {
   win.classList.add('minimized');
   win.api?.pause?.();
   focusWin(topWindow());
+  handFocusBack(win);
 }
 
 function toggleMax(win) {
@@ -957,6 +978,14 @@ function tick() {
 }
 tick();
 setInterval(tick, 10000);
+
+// Pause games while the browser tab is hidden (timers stop counting).
+document.addEventListener('visibilitychange', () => {
+  open.forEach((w) => {
+    if (w.classList.contains('minimized')) return;
+    if (document.hidden) w.api?.pause?.(); else w.api?.resume?.();
+  });
+});
 
 // ── Lock screen ──────────────────────────
 const lockEl = $('#lock');

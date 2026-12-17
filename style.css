@@ -1130,3 +1130,7 @@ body.locked .desktop { transform: scale(1.04); }
 /* JB menu */
 .mb-menu { position: fixed; min-width: 200px; }
 .mb-logo[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
+
+/* windows take keyboard focus; the traffic lights + title already show it */
+.win:focus { outline: none; }
+.win:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 0; }
