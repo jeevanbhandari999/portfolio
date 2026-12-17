@@ -60,13 +60,11 @@ ul, ol { list-style: none; }
 }
 .boot.done { opacity: 0; pointer-events: none; }
 .boot-logo {
-  font-size: 3.5rem;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  background: linear-gradient(135deg, #fff, var(--warm));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  display: block;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .boot-bar { width: 180px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
 .boot-bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: inherit; }
@@ -101,7 +99,8 @@ ul, ol { list-style: none; }
   -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 .mb-left, .mb-right { display: flex; align-items: center; gap: 0.25rem; }
-.mb-logo { font-weight: 800; letter-spacing: -0.06em; padding: 0.15rem 0.6rem; border-radius: 5px; }
+.mb-logo { display: flex; align-items: center; padding: 0.15rem 0.6rem; border-radius: 5px; }
+.mb-photo { display: block; width: 16px; height: 16px; border-radius: 50%; object-fit: cover; }
 .mb-app { font-weight: 600; padding: 0 0.6rem; }
 .mb-item { padding: 0.15rem 0.6rem; border-radius: 5px; }
 .mb-item:hover, .mb-logo:hover { background: rgba(255, 255, 255, 0.16); }
