@@ -1625,7 +1625,8 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
 };
@@ -1641,11 +1642,15 @@ function applySettings(st) {
   const winStyle = st.chrome === 'auto' ? (/^win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
   if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
   document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
+  // Appearance: 'auto' follows the device's light/dark setting (and keeps following it)
+  const light = st.look === 'light' || (st.look === 'auto' && prefersLight.matches);
+  if (light) d.dataset.theme = 'light'; else delete d.dataset.theme;
   if (typeof scheduleShuffle === 'function') scheduleShuffle(st);
   if (st.autohide) d.dataset.dock = 'auto'; else { delete d.dataset.dock; document.body.classList.remove('dock-shown'); }
   const night = st.time === 'night';
   document.querySelector('meta[name="theme-color"]').content = night ? '#04050d' : st.time === 'dawn' ? '#5d7fb9' : '#14122a';
 }
+prefersLight.addEventListener('change', () => { if (loadSettings().look === 'auto') applySettings(loadSettings()); });
 function saveSettings(st) {
   const diff = {};
   Object.keys(st).forEach((k) => { if (st[k] !== SETTINGS_DEFAULT[k]) diff[k] = st[k]; });
@@ -1663,6 +1668,7 @@ APP_INIT.settings = (win) => {
     win.querySelector('.settings').dataset.wp = st.wp;
     check('.seg [data-wp]', 'wp', st.wp);
     check('[data-chrome]', 'chrome', st.chrome);
+    check('[data-look]', 'look', st.look);
     check('[data-pick]', 'pick', st.wp === 'photos' ? String(wp.cur) : '');
     $('.wp-preview-img', win).src = wpUrl(wp.cur, '-thumb');
     $('.wp-preview-hima', win).className = `tod wp-preview-hima tod-${st.time}`;
@@ -1763,6 +1769,7 @@ APP_INIT.settings = (win) => {
     }
     if (b.dataset.wp) st.wp = b.dataset.wp;
     else if (b.dataset.chrome) st.chrome = b.dataset.chrome;
+    else if (b.dataset.look) st.look = b.dataset.look;
     else if (b.dataset.time) st.time = b.dataset.time;
     else if (b.dataset.accent) st.accent = b.dataset.accent;
     else if (b.dataset.wall) {

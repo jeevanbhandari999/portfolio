@@ -1451,3 +1451,86 @@ body.lp-open .dock { z-index: 650; }
   .sys-body { padding: 0.2rem 0.9rem 1.4rem; }
   .sys .wp-card { grid-template-columns: 1fr; }
 }
+
+/* ─────────────────────────────────────────
+   Light appearance (Settings → Appearance)
+   ───────────────────────────────────────── */
+html[data-theme="light"] {
+  --glass: rgba(246, 244, 250, 0.8);
+  --glass-strong: rgba(250, 249, 252, 0.94);
+  --card: rgba(0, 0, 0, 0.035);
+  --card-hover: rgba(0, 0, 0, 0.06);
+  --line: rgba(0, 0, 0, 0.1);
+  --text: #1d1b26;
+  --muted: #6b6680;
+  color-scheme: light;
+}
+html[data-theme="light"] .menubar { background: rgba(255, 255, 255, 0.5); }
+html[data-theme="light"] :is(.mb-item, .mb-logo, .mb-search):hover,
+html[data-theme="light"] .mb-logo[aria-expanded="true"] { background: rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] .win { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 30px 80px -10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+html[data-theme="light"] .win:not(.focused) { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 15px 40px -10px rgba(0, 0, 0, 0.25); }
+html[data-theme="light"] .win:not(.focused) .light { background: rgba(0, 0, 0, 0.12); }
+html[data-theme="light"] .win-body { scrollbar-color: rgba(0, 0, 0, 0.25) transparent; }
+html[data-theme="light"] .dock { background: rgba(255, 255, 255, 0.35); border-color: rgba(255, 255, 255, 0.55); }
+html[data-theme="light"] .dock-sep { background: rgba(0, 0, 0, 0.18); }
+html[data-theme="light"] .dock-item::after { background: rgba(0, 0, 0, 0.65); }
+html[data-theme="light"] .avatar { border-color: #f6f4fa; }
+html[data-theme="light"] :is(.finder-side, .notes-side) { background: rgba(0, 0, 0, 0.03); }
+html[data-theme="light"] .finder-side .active { background: rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] kbd { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .ctx { background: rgba(248, 246, 252, 0.85); border-color: rgba(0, 0, 0, 0.1); }
+html[data-theme="light"] .ctx hr, html[data-theme="light"] .lp-rule { background: rgba(0, 0, 0, 0.1); }
+html[data-theme="light"] .sl-panel { background: rgba(248, 246, 252, 0.85); border-color: rgba(0, 0, 0, 0.1); }
+html[data-theme="light"] .seg button[aria-checked="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+html[data-theme="light"] .swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px #f6f4fa, 0 0 0 4px var(--sw); }
+html[data-theme="light"] .switch { background: rgba(0, 0, 0, 0.15); }
+html[data-theme="light"] .switch:checked { background: var(--accent); }
+html[data-theme="light"] .wp-select { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .wp-select option { background: #fff; }
+html[data-theme="light"] .lp-panel { background: rgba(250, 248, 252, 0.72); border-color: rgba(255, 255, 255, 0.6); }
+html[data-theme="light"] .lp-head { border-bottom-color: rgba(0, 0, 0, 0.1); }
+html[data-theme="light"] .lp-search::placeholder { color: rgba(0, 0, 0, 0.55); }
+html[data-theme="light"] .lp-app:hover { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .lp-cat { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.06); color: var(--text); }
+html[data-theme="light"] .lp-cat:hover { background: rgba(0, 0, 0, 0.09); color: var(--text); }
+html[data-theme="light"] .sys-side { background: rgba(0, 0, 0, 0.03); }
+html[data-theme="light"] .sys-nav button:hover { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .sys-nav button[aria-current="page"] { background: var(--accent); }
+html[data-theme="light"] .sys-search { background: rgba(0, 0, 0, 0.05); }
+html[data-theme="light"] .sys-search input::-webkit-search-cancel-button { filter: none; }
+html[data-theme="light"] .d-icon span { color: #fff; }
+html[data-os="windows"][data-theme="light"] .win .lights .light:hover { background: rgba(0, 0, 0, 0.06); }
+/* the terminal stays dark, like a real one */
+html[data-theme="light"] .win[data-app="terminal"] { --glass: rgba(24, 22, 36, 0.9); --text: #f4f1fa; --muted: #a8a2bd; --line: rgba(255, 255, 255, 0.1); color: var(--text); }
+
+/* Appearance picker tiles */
+.look-picks { display: flex; gap: 0.9rem; }
+.look-picks button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+.look-picks button[aria-checked="true"] { color: var(--text); font-weight: 600; }
+.look-tile {
+  position: relative;
+  width: 68px;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.look-picks button[aria-checked="true"] .look-tile { box-shadow: 0 0 0 2px var(--accent); }
+.look-tile::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 0;
+  top: 12px;
+  bottom: 0;
+  border-radius: 5px 0 0 0;
+  background: var(--win);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.look-tile::after { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 4px; border-radius: 2px; background: var(--accent); }
+.look-light { --bg: linear-gradient(135deg, #9ec5f8, #d6c8f3); --win: #f6f4fa; }
+.look-dark { --bg: linear-gradient(135deg, #2b2366, #14122a); --win: #2a2640; }
+.look-auto { --bg: linear-gradient(90deg, #9ec5f8 50%, #2b2366 50%); --win: linear-gradient(90deg, #f6f4fa 50%, #2a2640 50%); }
+html[data-theme="light"] .snake-canvas { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%), #1a1726; }
