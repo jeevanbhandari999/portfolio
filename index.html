@@ -324,6 +324,28 @@
     </div>
   </template>
 
+  <template id="tpl-memory">
+    <div class="game memory">
+      <div class="game-bar">
+        <span class="g-stat"><small class="mono">Moves</small><b class="mm-moves">0</b></span>
+        <span class="g-stat"><small class="mono">Time</small><b class="mm-time">0:00</b></span>
+        <span class="g-stat"><small class="mono">Best</small><b class="mm-best">—</b></span>
+        <span class="g-actions"><button class="g-btn mm-new">New game</button></span>
+      </div>
+      <div class="mm-wrap">
+        <div class="mm-board" aria-label="Memory cards"></div>
+        <div class="mm-done" hidden role="dialog" aria-label="Puzzle solved">
+          <div class="mm-done-card">
+            <span class="mm-done-emoji" aria-hidden="true">✦</span>
+            <h3 class="mm-done-title">Solved!</h3>
+            <p class="mm-done-text muted"></p>
+            <button class="g-btn primary mm-again">Play again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
   <script src="script.js"></script>
 </body>
 
