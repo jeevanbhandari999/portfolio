@@ -19,6 +19,7 @@ const GLYPHS = {
   memory: '<rect x="13" y="17" width="24" height="32" rx="5" fill="#fff" opacity=".55" transform="rotate(-10 25 33)"/><rect x="27" y="15" width="24" height="32" rx="5" fill="#fff" transform="rotate(8 39 31)"/><path fill="#db2777" d="M39 25.5c-1.6-2.3-5.6-1.5-5.6 1.6 0 3 5.6 6.6 5.6 6.6s5.6-3.6 5.6-6.6c0-3.1-4-3.9-5.6-1.6Z" transform="rotate(8 39 31)"/>',
   games: '<path fill="#fff" d="M21 22h22c6.6 0 11 5.8 11 13.5 0 6.2-2.6 10.5-6.6 10.5-3 0-4.6-2.2-6.4-5H23c-1.8 2.8-3.4 5-6.4 5-4 0-6.6-4.3-6.6-10.5C10 27.8 14.4 22 21 22Z"/><path stroke="#4338ca" stroke-width="3" stroke-linecap="round" d="M21 29v8M17 33h8"/><circle cx="41" cy="30.5" r="2.3" fill="#f472b6"/><circle cx="45.5" cy="35" r="2.3" fill="#34d399"/>',
   settings: '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5.2 4.2"/><circle cx="32" cy="32" r="11.5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#52525b"/>',
+  notes: '<rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="14" y="11" width="36" height="10" rx="5" fill="#fde68a"/><path stroke="#a16207" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" d="M21 30h22M21 37h22M21 44h13"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
@@ -37,6 +38,7 @@ const TINTS = {
   memory: ['#f472b6', '#7c3aed'],
   games: ['#818cf8', '#312e81'],
   settings: ['#a1a1aa', '#3f3f46'],
+  notes: ['#fcd34d', '#d97706'],
 };
 
 function appIcon(name) {
@@ -65,6 +67,7 @@ const APPS = {
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
+  notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
   settings: { title: 'Settings', label: 'Settings', w: 460, h: 600, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
   games: { title: 'Games', label: 'Games', w: 460, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
@@ -1315,4 +1318,94 @@ APP_INIT.settings = (win) => {
   });
   sync();
   return { sync };
+};
+
+// ── Notes ────────────────────────────────
+// ✏️ Jeevan: edit your notes here. Each note has a title, a date (YYYY-MM-DD)
+// and a body. Body lines starting with "- " become bullet points; a line
+// starting with "## " becomes a small heading. Everything else is a paragraph.
+const NOTES = [
+  {
+    id: 'now',
+    title: 'Now',
+    date: '2026-12-17',
+    body: `What I'm focused on at the moment.
+## Work
+- Building native iOS apps with Swift and SwiftUI.
+- Still shipping cross-platform apps with Flutter when a project calls for it.
+## Learning
+- Exploring backend engineering with Go and PostgreSQL.
+- Reading up on software architecture, performance and scalable apps.
+## Studying
+- BCA at Aadim National College, Kathmandu.`,
+  },
+  {
+    id: 'uses',
+    title: 'Uses',
+    date: '2026-12-17',
+    body: `The tools on my desk every day.
+## Editors & IDEs
+- Xcode for Swift and SwiftUI
+- Android Studio and VS Code for Flutter
+## Design & APIs
+- Figma for UI work
+- Postman for testing APIs
+## Everyday
+- Git and GitHub
+- Docker for backend experiments`,
+  },
+  {
+    id: 'reading',
+    title: 'Reading list',
+    date: '2026-12-17',
+    body: `Books and articles that shaped how I build apps.
+Coming soon. I'm putting this list together.`,
+  },
+];
+
+function noteHTML(body) {
+  let html = '';
+  let list = false;
+  body.split('\n').forEach((raw) => {
+    const line = raw.trim();
+    if (!line) return;
+    if (line.startsWith('- ')) {
+      if (!list) { html += '<ul>'; list = true; }
+      html += `<li>${esc(line.slice(2))}</li>`;
+      return;
+    }
+    if (list) { html += '</ul>'; list = false; }
+    html += line.startsWith('## ') ? `<h4>${esc(line.slice(3))}</h4>` : `<p>${esc(line)}</p>`;
+  });
+  return list ? `${html}</ul>` : html;
+}
+
+APP_INIT.notes = (win) => {
+  const list = $('.notes-list', win);
+  const view = $('.note', win);
+  const fmtDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  list.innerHTML = NOTES.map((n) => {
+    const preview = n.body.split('\n').find((l) => l.trim()) || '';
+    return `<li><button role="option" data-note="${n.id}"><b>${esc(n.title)}</b><small><time>${esc(fmtDate(n.date).replace(/, \d{4}$/, ''))}</time> ${esc(preview)}</small></button></li>`;
+  }).join('');
+  const show = (id) => {
+    const n = NOTES.find((x) => x.id === id) || NOTES[0];
+    list.querySelectorAll('[data-note]').forEach((b) => b.setAttribute('aria-selected', b.dataset.note === n.id));
+    view.innerHTML = `<time class="note-date">${esc(fmtDate(n.date))}</time><h2>${esc(n.title)}</h2>${noteHTML(n.body)}`;
+    view.scrollTop = 0;
+  };
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-note]');
+    if (b) show(b.dataset.note);
+  });
+  list.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const btns = [...list.querySelectorAll('[data-note]')];
+    const i = btns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const next = btns[(i + (e.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length];
+    next.focus();
+    show(next.dataset.note);
+  });
+  show('now');
 };
