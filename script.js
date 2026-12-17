@@ -94,6 +94,7 @@ const iconsEl = $('#icons');
 const dock = $('#dock');
 const mbApp = $('#mbApp');
 const isPhone = () => matchMedia('(max-width: 760px)').matches;
+const isWinStyle = () => document.documentElement.dataset.os === 'windows';
 const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const open = new Map(); // id -> window element
@@ -205,8 +206,9 @@ function openApp(id) {
       <div class="lights">
         <button class="light close" aria-label="Close">×</button>
         <button class="light min" aria-label="Minimise">−</button>
-        <button class="light max" aria-label="Zoom">+</button>
+        <button class="light max" aria-label="${isWinStyle() ? 'Maximise' : 'Zoom'}">+</button>
       </div>
+      <i class="win-ico app-ico" aria-hidden="true">${appIcon(id)}</i>
       <span class="win-title">${app.title}</span>
     </div>
     <div class="win-body"></div>

@@ -1281,3 +1281,58 @@ body.lp-open .dock { z-index: 650; }
 /* Clean desktop on computers: apps live in the dock and Applications.
    Phones keep the home-screen grid. */
 @media (min-width: 761px) { .icons { display: none; } }
+
+/* ─────────────────────────────────────────
+   Windows-style windows (Windows visitors, or Settings → Window style)
+   Buttons on the right: minimise, maximise, close.
+   ───────────────────────────────────────── */
+.win-ico { display: none; }
+@media (min-width: 761px) {
+  html[data-os="windows"] .win { border-radius: 8px; }
+  html[data-os="windows"] .win.maximized { border-radius: 0; }
+  html[data-os="windows"] .win-bar { height: 34px; padding: 0 0 0 12px; cursor: default; }
+  html[data-os="windows"] .win-ico { display: block; flex: none; width: 16px; height: 16px; margin-right: 10px; }
+  html[data-os="windows"] .win-title {
+    position: static;
+    transform: none;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+  html[data-os="windows"] .win .lights { order: 3; align-self: stretch; gap: 0; margin-left: auto; }
+  html[data-os="windows"] .win .lights .light {
+    width: 46px;
+    height: 100%;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+    font-size: 0;
+    transition: background 0.12s;
+  }
+  html[data-os="windows"] .win .lights .light::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    -webkit-mask: var(--glyph) center / contain no-repeat;
+    mask: var(--glyph) center / contain no-repeat;
+  }
+  html[data-os="windows"] .win .lights .light.min { order: 1; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 5.5h10' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light.max { order: 2; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win.maximized .lights .light.max { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='2.5' width='7' height='7' rx='1' fill='none' stroke='%23000'/%3E%3Cpath d='M2.5 2.5V1.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light.close { order: 3; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.5.5l9 9M9.5.5l-9 9' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light:hover { background: rgba(255, 255, 255, 0.09); }
+  html[data-os="windows"] .win .lights .light:active { background: rgba(255, 255, 255, 0.05); }
+  html[data-os="windows"] .win .lights .light.close:hover { background: #c42b1c; color: #fff; }
+  html[data-os="windows"] .win .lights .light.close:active { background: #b22a1b; }
+  html[data-os="windows"] .win:not(.focused) .win-bar { opacity: 0.55; }
+  /* beat the macOS hover colours on unfocused windows */
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light { background: transparent; }
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light:hover { background: rgba(255, 255, 255, 0.09); }
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light.close:hover { background: #c42b1c; color: #fff; }
+}

@@ -58,6 +58,10 @@
         if (s.motion === 'reduce') d.dataset.motion = 'reduce';
         if (s.magnify === false) d.dataset.magnify = 'off';
         if (s.autohide !== false) d.dataset.dock = 'auto';
+        // Window style: Windows visitors get Windows-style title bars (buttons on the right)
+        var os = s.chrome || 'auto';
+        if (os === 'auto') os = /win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') ? 'windows' : 'mac';
+        if (os === 'windows') d.dataset.os = 'windows';
         // Photo wallpaper: show the current one at first paint (shuffle picks up from here)
         if ((s.wp || 'photos') === 'photos') {
           var N = 28, cur = parseInt(localStorage.getItem('jb-wp-current'), 10) || 14;
