@@ -788,7 +788,21 @@ let slReturnFocus = null;
 
 const ACTIONS = [
   ...Object.entries(APPS).map(([id, app]) => ({
-    title: app.title, sub: 'Application', icon: id, keys: `open app ${id} ${app.label} ${app.keys || ''}`, run: () => openApp(id),
+    title: app.title, sub: 'Application', icon: id, cat: 'app', keys: `open app ${id} ${app.label} ${app.keys || ''}`, run: () => openApp(id),
+  })),
+  // every Settings pane, so "night shift" or "dock size" jumps straight there
+  ...[
+    ['appearance', 'Appearance', 'light dark mode auto accent colour color theme window style'],
+    ['dock', 'Desktop & Dock', 'dock size magnification hide indicators title bar double-click'],
+    ['displays', 'Displays', 'brightness dim night shift warm screen'],
+    ['menubar', 'Menu Bar', 'menu bar hide clock 24-hour seconds date'],
+    ['wallpaper', 'Wallpaper', 'wallpaper background photo shuffle himalaya'],
+    ['accessibility', 'Accessibility', 'reduce motion transparency contrast text size larger'],
+    ['spotlight', 'Spotlight', 'spotlight search results shortcut'],
+    ['lock', 'Lock Screen', 'lock screen inactive idle password'],
+    ['general', 'General', 'about restart reset defaults'],
+  ].map(([pane, title, keys]) => ({
+    title, sub: 'Settings', icon: 'settings', cat: 'setting', keys: `settings preferences ${keys}`, run: () => openSettings(pane),
   })),
   {
     title: 'Next Wallpaper', sub: 'Shuffle to another picture', icon: 'settings', keys: 'wallpaper background next shuffle change photo picture',
@@ -863,12 +877,17 @@ function fuzzy(query, text) {
 
 function renderSpotlight() {
   const q = slInput.value.trim();
-  slItems = ACTIONS
+  // Settings → Spotlight chooses which kinds of result appear
+  let p = {};
+  try { p = JSON.parse(store.get('jb-settings') || '{}'); } catch { /* defaults */ }
+  const allowed = { app: p.spotApps !== false, action: p.spotActions !== false, setting: p.spotSettings !== false };
+  const pool = ACTIONS.filter((a) => allowed[a.cat || 'action']);
+  slItems = pool
     .map((a) => ({ a, s: Math.max(fuzzy(q, a.title), fuzzy(q, a.keys) * 0.7) }))
     .filter((r) => r.s > 0)
     .sort((x, y) => y.s - x.s)
     .map((r) => r.a);
-  if (!q) slItems = ACTIONS;
+  if (!q) slItems = pool.filter((a) => a.cat !== 'setting'); // keep the empty list short
   slIndex = Math.min(slIndex, Math.max(0, slItems.length - 1));
   slList.innerHTML = slItems.length
     ? slItems.map((a, i) => `<li role="option" id="sl-${i}" class="sl-item${i === slIndex ? ' active' : ''}" aria-selected="${i === slIndex}" data-i="${i}"><i class="app-ico">${appIcon(a.icon)}</i><span><b>${esc(a.title)}</b><small>${esc(a.sub)}</small></span><kbd>↵</kbd></li>`).join('')
@@ -1229,6 +1248,15 @@ function unlock() {
 }
 lockEl.addEventListener('click', unlock);
 
+// Settings → Lock Screen: lock after a few minutes without input
+let lastInput = Date.now();
+['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => document.addEventListener(t, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  let mins = 0;
+  try { mins = +(JSON.parse(store.get('jb-settings') || '{}').lockIdle || 0); } catch { /* never */ }
+  if (mins && lockEl.hidden && !document.body.classList.contains('booting') && Date.now() - lastInput > mins * 60e3) showLock();
+}, 5000);
+
 // ── JB menu (menu bar) ───────────────────
 const mbLogo = $('#mbLogo');
 const mbMenu = document.createElement('div');
@@ -1294,11 +1322,15 @@ document.addEventListener('pointerdown', (e) => {
     bar.style.width = `${(1 - Math.pow(1 - t, 2)) * 100}%`;
     if (t < 1) return requestAnimationFrame(step);
     sessionStorage.setItem('jb-booted', '1');
-    if (firstVisit) showLock(enter);
+    // Settings → Lock Screen can skip the lock screen on a new visit
+    let lockFirst = true;
+    try { lockFirst = JSON.parse(store.get('jb-settings') || '{}').lockOnStart !== false; } catch { /* default */ }
+    const locking = firstVisit && lockFirst;
+    if (locking) showLock(enter);
     boot.classList.add('done');
     document.body.classList.remove('booting');
     setTimeout(() => boot.remove(), 800);
-    if (!firstVisit) enter();
+    if (!locking) enter();
   };
   requestAnimationFrame(step);
 })();
@@ -1649,7 +1681,9 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+// on/off settings that map straight onto a switch in Settings
+const SWITCHES = ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast', 'spotApps', 'spotActions', 'spotSettings', 'lockOnStart'];
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
@@ -1722,7 +1756,8 @@ APP_INIT.settings = (win) => {
     $('[data-set="dots"]', win).checked = st.dots;
     $('[data-set="titleClick"]', win).value = st.titleClick;
     $('[data-set="menubar"]', win).value = st.menubar;
-    ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast'].forEach((k) => { $(`[data-set="${k}"]`, win).checked = st[k]; });
+    SWITCHES.forEach((k) => { $(`[data-set="${k}"]`, win).checked = st[k]; });
+    $('[data-set="lockIdle"]', win).value = st.lockIdle;
     $('[data-set="bright"]', win).value = st.bright;
     $('[data-set="warmth"]', win).value = st.warmth;
     check('[data-text]', 'text', st.text);
@@ -1772,7 +1807,11 @@ APP_INIT.settings = (win) => {
     }
     if (e.target.closest('.sys-fwd') && at < hist.length - 1) { show(hist[++at], false); return; }
     if (e.target.closest('.sys-restart')) { sessionStorage.removeItem('jb-booted'); location.reload(); }
+    if (e.target.closest('.sys-lock-now')) showLock();
+    if (e.target.closest('.sys-spot-now')) openSpotlight();
   });
+  // show the shortcut the visitor's keyboard actually has
+  if (!/mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '')) $('.sys-shortcut', win).textContent = 'Ctrl K';
   // Search: filters the sidebar by pane name and what's inside it; Enter opens the first match
   const search = $('.sys-search input', win);
   const filter = () => {
@@ -1844,7 +1883,8 @@ APP_INIT.settings = (win) => {
     if (k === 'dots') st.dots = e.target.checked;
     if (k === 'titleClick') st.titleClick = e.target.value;
     if (k === 'menubar') st.menubar = e.target.value;
-    if (['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast'].includes(k)) st[k] = e.target.checked;
+    if (SWITCHES.includes(k)) st[k] = e.target.checked;
+    if (k === 'lockIdle') st.lockIdle = e.target.value;
     if (k === 'bright' || k === 'warmth') st[k] = +e.target.value;
     // moving the warmth slider switches Night Shift on, like macOS
     if (k === 'warmth' && !st.night) { st.night = true; $('[data-set="night"]', win).checked = true; }

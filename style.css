@@ -1582,3 +1582,5 @@ html[data-contrast="more"] .win { border-width: 1.5px; }
 /* Text size */
 html[data-text="small"] { font-size: 93.75%; }
 html[data-text="large"] { font-size: 112.5%; }
+.sys-keys { display: flex; align-items: center; gap: 0.6rem; }
+.sys-keys kbd { font-size: 0.8rem; padding: 0.2rem 0.5rem; }

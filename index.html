@@ -464,7 +464,11 @@
             <button data-pane="dock" data-keys="desktop dock size small large hide show automatically magnification magnify indicators open apps double-click title bar zoom minimise windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
             <button data-pane="displays" data-keys="displays screen brightness dim night shift warm colour temperature blue light"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3" fill="#fff"/><path d="M12 4.5v2M12 17.5v2M4.5 12h2M17.5 12h2M6.7 6.7l1.4 1.4M15.9 15.9l1.4 1.4M6.7 17.3l1.4-1.4M15.9 8.1l1.4-1.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i>Displays</button>
             <button data-pane="menubar" data-keys="menu bar top hide show automatically clock time date seconds 24-hour day status spotlight"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 9.2h14" stroke="#fff" stroke-width="2.6"/></svg></i>Menu Bar</button>
+            <button data-pane="spotlight" data-keys="spotlight search results applications actions settings shortcut command k"><i class="sys-ico" style="--c:#8e8e93"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M10.5 16.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm4-1.5 4 4"/></svg></i>Spotlight</button>
             <button data-pane="wallpaper" data-keys="wallpaper background photo picture shuffle himalaya"><i class="sys-ico" style="--c:#30b0c7"><svg viewBox="0 0 24 24"><path d="M4 17.5l5-6 3.5 4 2.5-3 5 5z" fill="#fff"/><circle cx="16" cy="8" r="1.9" fill="#fff"/></svg></i>Wallpaper</button>
+          </div>
+          <div class="sys-group">
+            <button data-pane="lock" data-keys="lock screen inactive idle start visit password sleep"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="6.5" y="11" width="11" height="8" rx="1.8" fill="#fff"/><path d="M9 11V8.6a3 3 0 0 1 6 0V11" fill="none" stroke="#fff" stroke-width="1.8"/></svg></i>Lock Screen</button>
           </div>
           <p class="sys-none" hidden>No results</p>
         </nav>
@@ -622,6 +626,34 @@
               <label class="set-row"><span>Show date</span><input type="checkbox" class="switch" data-set="clockDate"></label>
               <label class="set-row"><span>Use a 24-hour clock</span><input type="checkbox" class="switch" data-set="clock24"></label>
               <label class="set-row"><span>Display the time with seconds</span><input type="checkbox" class="switch" data-set="clockSecs"></label>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="spotlight" hidden>
+            <div class="sys-card">
+              <div class="set-row"><span>Keyboard shortcut<small>Search apps, settings and actions from anywhere.</small></span><span class="sys-keys"><kbd class="sys-shortcut">⌘ K</kbd><button class="g-btn sys-spot-now">Open Spotlight</button></span></div>
+            </div>
+            <h4 class="sys-h">Search results</h4>
+            <div class="sys-card">
+              <label class="set-row"><span>Applications</span><input type="checkbox" class="switch" data-set="spotApps"></label>
+              <label class="set-row"><span>Settings<small>Panes like Night Shift or Dock size.</small></span><input type="checkbox" class="switch" data-set="spotSettings"></label>
+              <label class="set-row"><span>Actions<small>Copy email, open GitHub or LinkedIn, download résumé…</small></span><input type="checkbox" class="switch" data-set="spotActions"></label>
+            </div>
+          </section>
+
+          <section class="sys-pane" data-pane="lock" hidden>
+            <div class="sys-card">
+              <label class="set-row"><span>Start the lock screen when inactive</span>
+                <select class="wp-select" data-set="lockIdle" aria-label="Start the lock screen when inactive">
+                  <option value="0">Never</option>
+                  <option value="1">For 1 minute</option>
+                  <option value="5">For 5 minutes</option>
+                  <option value="15">For 15 minutes</option>
+                  <option value="30">For 30 minutes</option>
+                </select>
+              </label>
+              <label class="set-row"><span>Show the lock screen when the site opens</span><input type="checkbox" class="switch" data-set="lockOnStart"></label>
+              <div class="set-row"><span>Lock the screen now</span><button class="g-btn sys-lock-now">Lock Screen</button></div>
             </div>
           </section>
 
