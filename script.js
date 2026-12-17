@@ -15,6 +15,7 @@ const GLYPHS = {
   linkedin: '<text x="32" y="43" fill="#fff" font-family="Arial, sans-serif" font-size="27" font-weight="700" text-anchor="middle">in</text>',
   github: '<path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="m24 22-10 10 10 10M40 22l10 10-10 10M35 18l-6 28"/>',
   terminal: '<rect x="10" y="13" width="44" height="38" rx="6" fill="#0b0a14" stroke="#fff" stroke-opacity=".14"/><path fill="none" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="m18 25 8 7-8 7"/><path stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M31 40h13"/>',
+  site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
   readme: ['#38bdf8', '#0369a1'],
@@ -27,6 +28,7 @@ const TINTS = {
   linkedin: ['#3b82f6', '#0a4fa0'],
   github: ['#52525b', '#18181b'],
   terminal: ['#3f3f46', '#111018'],
+  site: ['#f4a77c', '#6d4c9f'],
 };
 
 function appIcon(name) {
@@ -55,6 +57,7 @@ const APPS = {
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
+  site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
 const DOCK_APPS = ['readme', 'about', 'experience', 'projects', 'skills', 'contact', 'terminal', 'resume'];
 const APP_INIT = {}; // id -> fn(win), runs when an app's window is created
@@ -72,8 +75,9 @@ const open = new Map(); // id -> window element
 let zTop = 10;
 let cascade = 0;
 
-// Desktop icons
+// Desktop icons (hidden apps only open from menus, Spotlight or the terminal)
 Object.entries(APPS).forEach(([id, app]) => {
+  if (app.hidden) return;
   const b = document.createElement('button');
   b.className = 'd-icon';
   b.dataset.app = id;
@@ -288,7 +292,7 @@ document.addEventListener('click', (e) => {
 
 // Esc closes the focused window (overlays like Spotlight handle Esc themselves)
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented || document.body.classList.contains('overlay-open')) return;
+  if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.spotlight.open, .ctx.open')) return;
   const win = topWindow();
   if (win) closeApp(win);
 });
@@ -679,14 +683,12 @@ function openSpotlight() {
   slIndex = 0;
   renderSpotlight();
   spotlight.classList.add('open');
-  document.body.classList.add('overlay-open');
   slInput.focus();
 }
 
 function closeSpotlight() {
   if (!spotlightOpen()) return;
   spotlight.classList.remove('open');
-  document.body.classList.remove('overlay-open');
   slInput.blur();
   if (slReturnFocus && document.contains(slReturnFocus)) slReturnFocus.focus({ preventScroll: true });
 }
@@ -728,6 +730,119 @@ document.addEventListener('keydown', (e) => {
     closeSpotlight();
   }
 });
+
+// ── Wallpaper tint ───────────────────────
+const WALLS = [
+  { id: 'dusk', name: 'Dusk' },
+  { id: 'twilight', name: 'Twilight' },
+  { id: 'rose', name: 'Rose' },
+];
+const store = {
+  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+let wallIndex = Math.max(0, WALLS.findIndex((w) => w.id === store.get('jb-wallpaper')));
+function applyWall() {
+  const { id } = WALLS[wallIndex];
+  if (id === 'dusk') delete document.body.dataset.wall;
+  else document.body.dataset.wall = id;
+}
+function cycleWallpaper() {
+  wallIndex = (wallIndex + 1) % WALLS.length;
+  applyWall();
+  store.set('jb-wallpaper', WALLS[wallIndex].id);
+  toast(`Wallpaper: ${WALLS[wallIndex].name}`);
+}
+applyWall();
+
+// ── Clean up icons: arrange by name, animated (FLIP) ──
+function cleanUpIcons() {
+  const icons = [...iconsEl.children];
+  const before = new Map(icons.map((i) => [i, i.getBoundingClientRect()]));
+  icons
+    .sort((a, b) => a.querySelector('span').textContent.localeCompare(b.querySelector('span').textContent))
+    .forEach((i) => { i.classList.remove('selected'); iconsEl.appendChild(i); });
+  icons.forEach((i, n) => {
+    const a = before.get(i);
+    const b = i.getBoundingClientRect();
+    const dx = a.left - b.left;
+    const dy = a.top - b.top;
+    i.animate(
+      dx || dy
+        ? [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }]
+        : [{ transform: 'scale(1)' }, { transform: 'scale(0.92)' }, { transform: 'scale(1)' }],
+      { duration: dx || dy ? 520 : 300, delay: n * 18, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' },
+    );
+  });
+}
+
+// About This Site: speak the visitor's platform in the tip
+APP_INIT.site = (win) => {
+  const tip = $('.site-tip', win);
+  if (isPhone()) tip.textContent = 'Tap the magnifier in the status bar to search.';
+  else if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('kbd', tip).textContent = 'Ctrl K';
+};
+
+// ── Desktop context menu (right-click, desktop only) ──
+const ctx = document.createElement('div');
+ctx.className = 'ctx';
+ctx.setAttribute('role', 'menu');
+ctx.setAttribute('aria-label', 'Desktop');
+document.body.appendChild(ctx);
+
+const CTX_ITEMS = [
+  { label: 'Open Terminal', run: () => openApp('terminal') },
+  { label: 'About This Site', run: () => openApp('site') },
+  null,
+  { label: 'Change Wallpaper Tint', hint: () => WALLS[wallIndex].name, run: cycleWallpaper },
+  { label: 'Clean Up Icons', run: cleanUpIcons },
+];
+
+const ctxItems = () => [...ctx.querySelectorAll('[role="menuitem"]')];
+
+function openCtx(x, y) {
+  ctx.innerHTML = CTX_ITEMS.map((it, i) => (it
+    ? `<button role="menuitem" data-i="${i}"><span>${it.label}</span>${it.hint ? `<small>${esc(it.hint())}</small>` : ''}</button>`
+    : '<hr>')).join('');
+  ctx.classList.add('open');
+  const { width, height } = ctx.getBoundingClientRect();
+  ctx.style.left = `${Math.min(x, innerWidth - width - 6)}px`;
+  ctx.style.top = `${Math.min(y, innerHeight - height - 6)}px`;
+  ctxItems()[0].focus({ preventScroll: true });
+}
+
+function closeCtx() {
+  ctx.classList.remove('open');
+}
+
+desktop.addEventListener('contextmenu', (e) => {
+  if (isPhone() || e.target.closest('.win')) return; // keep the native menu inside windows
+  e.preventDefault();
+  openCtx(e.clientX, e.clientY);
+});
+ctx.addEventListener('contextmenu', (e) => e.preventDefault());
+ctx.addEventListener('click', (e) => {
+  const btn = e.target.closest('[role="menuitem"]');
+  if (!btn) return;
+  closeCtx();
+  CTX_ITEMS[btn.dataset.i].run();
+});
+ctx.addEventListener('mousemove', (e) => {
+  const btn = e.target.closest('[role="menuitem"]');
+  if (btn && document.activeElement !== btn) btn.focus({ preventScroll: true });
+});
+ctx.addEventListener('keydown', (e) => {
+  const items = ctxItems();
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeCtx(); }
+});
+document.addEventListener('pointerdown', (e) => {
+  if (ctx.classList.contains('open') && !ctx.contains(e.target)) closeCtx();
+}, true);
+addEventListener('blur', closeCtx);
+addEventListener('resize', closeCtx);
 
 // ── Clock (Kathmandu time) ───────────────
 const clock = $('#clock');
