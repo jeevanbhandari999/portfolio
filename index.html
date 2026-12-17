@@ -78,6 +78,9 @@
     </div>
     <div class="mb-right">
       <span class="mb-status">iOS Engineer · Kathmandu</span>
+      <button class="mb-search" id="mbSearch" aria-label="Search (⌘K)" title="Search  ⌘K">
+        <svg class="mb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm4.7-1.8L20 20"/></svg>
+      </button>
       <svg class="mb-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 18.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm-4.24-2.83a6 6 0 0 1 8.48 0l-1.41 1.41a4 4 0 0 0-5.66 0l-1.41-1.41Zm-2.83-2.83a10 10 0 0 1 14.14 0l-1.41 1.42a8 8 0 0 0-11.32 0l-1.41-1.42ZM2.1 10a14 14 0 0 1 19.8 0l-1.42 1.41a12 12 0 0 0-16.96 0L2.1 10Z"/></svg>
       <svg class="mb-ico mb-batt" viewBox="0 0 28 14" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="13" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg>
       <time class="mb-clock" id="clock"></time>
@@ -93,6 +96,20 @@
 
   <!-- DOCK -->
   <nav class="dock" id="dock" aria-label="Dock"></nav>
+
+  <!-- SPOTLIGHT -->
+  <div class="spotlight" id="spotlight">
+    <div class="sl-panel" role="dialog" aria-modal="true" aria-label="Spotlight search">
+      <div class="sl-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm4.7-1.8L20 20"/></svg>
+        <input id="slInput" type="text" placeholder="Search apps and actions" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="slList" aria-autocomplete="list">
+        <kbd class="sl-kbd">esc</kbd>
+      </div>
+      <ul class="sl-list" id="slList" role="listbox"></ul>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- ─────────── APP CONTENT ─────────── -->
 
