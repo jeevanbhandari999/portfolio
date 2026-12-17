@@ -23,6 +23,8 @@ const GLYPHS = {
   notes: '<rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="14" y="11" width="36" height="10" rx="5" fill="#fde68a"/><path stroke="#a16207" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" d="M21 30h22M21 37h22M21 44h13"/>',
   puzzle: '<rect x="13" y="13" width="18" height="18" rx="4" fill="#fff"/><rect x="33" y="13" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="13" y="33" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="33" y="33" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
+  trash: '<path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff"/>',
+  trashfull: '<path fill="#fde68a" d="m21 21 9-9 6 6-7 5Z"/><path fill="#bae6fd" d="M30 20l9-7 5 7Z"/><path fill="#fff" d="M25 18h12v5H25z"/><path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="19" width="36" height="6" rx="3" fill="#fff"/>',
 };
 const TINTS = {
   launchpad: ['#4b5563', '#111827'],
@@ -43,6 +45,8 @@ const TINTS = {
   settings: ['#a1a1aa', '#3f3f46'],
   notes: ['#fcd34d', '#d97706'],
   puzzle: ['#fda4af', '#be185d'],
+  trash: ['#a1a1aa', '#3f3f46'],
+  trashfull: ['#a1a1aa', '#3f3f46'],
 };
 
 function appIcon(name) {
@@ -78,10 +82,11 @@ const APPS = {
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 510, hidden: true },
+  trash: { title: 'Trash', label: 'Trash', w: 640, h: 440, hidden: true, keys: 'trash bin deleted recycle empty delete' },
 };
 // Pinned to the dock. Any other app joins the dock while it's open (like macOS).
 // The last one sits after the divider.
-const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'settings', 'resume'];
+const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'settings', 'resume', 'trash'];
 const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
 // It may return { pause, resume, destroy } so the app can stop work while
 // minimised and clean up when closed (games use this).
@@ -2159,14 +2164,38 @@ APP_INIT.projects = (win) => {
     }
     let shown = 0;
     files.forEach((f) => {
+      const gone = !!f.dataset.repo && inTrash(f.dataset.repo);
       const hide = (filter === 'mobile' || filter === 'web') && f.dataset.cat !== filter;
       f.classList.toggle('hide', hide);
-      if (!hide) shown++;
+      f.classList.toggle('trashed', gone);
+      if (!hide && !gone) shown++;
     });
     count.textContent = `${shown} item${shown === 1 ? '' : 's'}`;
   };
 
-  [...grid.querySelectorAll('.file')].forEach((f, i) => { f.dataset.order = i; });
+  // Finder-style deleting: a trash button on hover, or Delete / ⌘⌫ on a focused folder
+  const DEL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>';
+  const addDel = (f) => {
+    if (!f.dataset.repo || f.querySelector('.file-del')) return;
+    f.insertAdjacentHTML('beforeend', `<span class="file-del" role="button" aria-label="Move ${esc(f.querySelector('b').textContent)} to Trash" title="Move to Trash">${DEL_ICON}</span>`);
+  };
+  const trashFile = (f) => moveToTrash({ repo: f.dataset.repo, name: f.querySelector('b').textContent, sub: f.querySelector('small')?.textContent || '' });
+  grid.addEventListener('click', (e) => {
+    const del = e.target.closest('.file-del');
+    if (!del) return;
+    e.preventDefault();
+    e.stopPropagation();
+    trashFile(del.closest('.file'));
+  });
+  grid.addEventListener('keydown', (e) => {
+    const f = e.target.closest('.file');
+    if (f?.dataset.repo && (e.key === 'Delete' || (e.key === 'Backspace' && (e.metaKey || e.ctrlKey)))) {
+      e.preventDefault();
+      trashFile(f);
+    }
+  });
+
+  [...grid.querySelectorAll('.file')].forEach((f, i) => { f.dataset.order = i; addDel(f); });
   side.addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
@@ -2200,11 +2229,13 @@ APP_INIT.projects = (win) => {
         a.target = '_blank';
         a.rel = 'noopener';
         a.dataset.order = order++;
+        a.dataset.repo = r.name;
         a.dataset.pushed = r.pushed;
         a.dataset.cat = MOBILE_LANGS.has(r.lang) ? 'mobile' : 'web';
         const nice = r.name.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
         const fresh = Date.now() - new Date(r.pushed) < 30 * 864e5;
         a.innerHTML = `${fresh ? '<span class="file-new">NEW</span>' : ''}<span class="file-ico">${folderIcon()}</span><b>${esc(nice)}</b><small>${esc(r.desc || r.lang || 'Repository')}</small>${meta(r)}`;
+        addDel(a);
         grid.appendChild(a);
       });
     src.textContent = 'Live from GitHub';
@@ -2214,7 +2245,7 @@ APP_INIT.projects = (win) => {
     if (alive) src.textContent = 'Offline · showing saved list';
   });
 
-  return { destroy: () => { alive = false; } };
+  return { destroy: () => { alive = false; }, sync: applyFilter };
 };
 
 // ── Sliding Puzzle (15-puzzle) ───────────
@@ -2369,3 +2400,111 @@ APP_INIT.puzzle = (win) => {
 
   return { destroy: () => document.removeEventListener('keydown', onKey) };
 };
+
+// ── Trash ────────────────────────────────
+// Some old files and pictures to clear out, plus anything moved here from
+// Projects. Nothing is really deleted: it all lives in memory, so a reload
+// brings every file and project back.
+const TRASH_SAMPLES = [
+  { id: 's1', kind: 'pic', name: 'Screenshot 2025-03-14 at 9.41 PM.png', pic: 8 },
+  { id: 's2', kind: 'pic', name: 'IMG_2041.jpg', pic: 17 },
+  { id: 's3', kind: 'zip', name: 'portfolio-v1.zip' },
+  { id: 's4', kind: 'txt', name: 'todo-old.txt' },
+  { id: 's5', kind: 'pic', name: 'wallpaper-draft.webp', pic: 26 },
+  { id: 's6', kind: 'txt', name: 'flutter_build.log' },
+  { id: 's7', kind: 'zip', name: 'expense-tracker-apk.zip' },
+];
+const trash = { gone: new Set(), projects: [] }; // projects: { repo, name, sub }
+const trashList = () => [
+  ...TRASH_SAMPLES.filter((f) => !trash.gone.has(f.id)),
+  ...trash.projects.map((p) => ({ id: `p:${p.repo}`, kind: 'project', name: p.name, sub: p.sub, repo: p.repo })),
+];
+const inTrash = (repo) => trash.projects.some((p) => p.repo.toLowerCase() === repo.toLowerCase());
+
+const TRASH_ICONS = {
+  txt: '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f4f4f5" d="M16 6h22l12 12v38a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path fill="#d4d4d8" d="M38 6v10a2 2 0 0 0 2 2h10Z"/><path stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" d="M21 28h22M21 35h22M21 42h22M21 49h13"/></svg>',
+  zip: '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cbd5e1" d="M16 6h22l12 12v38a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path fill="#94a3b8" d="M38 6v10a2 2 0 0 0 2 2h10Z"/><path stroke="#475569" stroke-width="3" stroke-dasharray="3 3" d="M29 9v26"/><rect x="25" y="35" width="8" height="10" rx="2" fill="#475569"/></svg>',
+};
+function trashIcon(f) {
+  if (f.kind === 'pic') return `<img class="t-pic" src="${wpUrl(f.pic, '-thumb')}" alt="" loading="lazy">`;
+  if (f.kind === 'project') return folderIcon();
+  return TRASH_ICONS[f.kind];
+}
+
+// tell the dock icon, the Trash window and Projects that something moved
+function syncTrash() {
+  const full = trashList().length > 0;
+  const ico = dock.querySelector('[data-dock="trash"] .app-ico');
+  if (ico) ico.innerHTML = appIcon(full ? 'trashfull' : 'trash');
+  open.get('trash')?.api?.sync?.();
+  open.get('projects')?.api?.sync?.();
+}
+function moveToTrash(p) {
+  if (inTrash(p.repo)) return;
+  trash.projects.push(p);
+  syncTrash();
+  toast(`Moved “${p.name}” to the Trash`);
+}
+
+APP_INIT.trash = (win) => {
+  const grid = $('.trash-grid', win);
+  const none = $('.trash-none', win);
+  const count = $('.trash-count', win);
+  const backBtn = $('.trash-back', win);
+  const delBtn = $('.trash-del', win);
+  const emptyBtn = $('.trash-empty', win);
+  let sel = null;
+
+  const render = () => {
+    const list = trashList();
+    if (sel && !list.some((f) => f.id === sel)) sel = null;
+    grid.innerHTML = list.map((f) => `<button class="file t-file" role="option" data-id="${f.id}" aria-selected="${f.id === sel}" title="${esc(f.name)}"><span class="file-ico">${trashIcon(f)}</span><b>${esc(f.name)}</b>${f.sub ? `<small>${esc(f.sub)}</small>` : ''}</button>`).join('');
+    none.hidden = list.length > 0;
+    grid.hidden = !list.length;
+    count.textContent = list.length ? `${list.length} item${list.length === 1 ? '' : 's'}` : '';
+    emptyBtn.disabled = !list.length;
+    delBtn.hidden = !sel;
+    backBtn.hidden = !sel || !sel.startsWith('p:');
+  };
+  // remove with a little shrink, then forget it
+  const remove = (ids) => {
+    ids.forEach((id) => grid.querySelector(`[data-id="${CSS.escape(id)}"]`)?.classList.add('poof'));
+    setTimeout(() => {
+      ids.forEach((id) => {
+        if (id.startsWith('p:')) trash.projects = trash.projects.filter((p) => `p:${p.repo}` !== id);
+        else trash.gone.add(id);
+      });
+      sel = null;
+      syncTrash();
+    }, reducedMotion() ? 0 : 220);
+  };
+
+  grid.addEventListener('click', (e) => {
+    const f = e.target.closest('.t-file');
+    sel = f ? f.dataset.id : null;
+    render();
+    if (sel) grid.querySelector(`[data-id="${CSS.escape(sel)}"]`)?.focus();
+  });
+  delBtn.addEventListener('click', () => { if (sel) { remove([sel]); toast('Deleted (it comes back when you reload)'); } });
+  backBtn.addEventListener('click', () => {
+    if (!sel?.startsWith('p:')) return;
+    const p = trash.projects.find((x) => `p:${x.repo}` === sel);
+    trash.projects = trash.projects.filter((x) => x !== p);
+    sel = null;
+    syncTrash();
+    toast(`Put “${p.name}” back in Projects`);
+  });
+  emptyBtn.addEventListener('click', () => {
+    const ids = trashList().map((f) => f.id);
+    if (!ids.length) return;
+    remove(ids);
+    toast('Trash emptied');
+  });
+  $('.trash-restore', win).addEventListener('click', () => { trash.gone.clear(); syncTrash(); });
+  win.addEventListener('keydown', (e) => {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); remove([sel]); }
+  });
+  render();
+  return { sync: render };
+};
+syncTrash();

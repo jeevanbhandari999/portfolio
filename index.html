@@ -316,6 +316,26 @@
     </div>
   </template>
 
+  <template id="tpl-trash">
+    <div class="trash">
+      <header class="trash-bar">
+        <div class="trash-name"><b>Trash</b><small class="trash-count muted"></small></div>
+        <div class="trash-actions">
+          <button class="g-btn trash-back" hidden>Put Back</button>
+          <button class="g-btn trash-del" hidden>Delete Immediately</button>
+          <button class="g-btn trash-empty">Empty</button>
+        </div>
+      </header>
+      <div class="finder-grid trash-grid" role="listbox" aria-label="Items in the Trash"></div>
+      <div class="trash-none" hidden>
+        <span class="trash-none-ico" data-icon="trash"></span>
+        <b>Trash is empty</b>
+        <p class="muted">Everything comes back when the page reloads.</p>
+        <button class="g-btn trash-restore">Restore sample files</button>
+      </div>
+    </div>
+  </template>
+
   <template id="tpl-projects">
     <div class="finder">
       <aside class="finder-side">
