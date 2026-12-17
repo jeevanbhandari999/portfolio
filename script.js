@@ -1722,6 +1722,25 @@ APP_INIT.settings = (win) => {
     if (e.target.closest('.sys-fwd') && at < hist.length - 1) { show(hist[++at], false); return; }
     if (e.target.closest('.sys-restart')) { sessionStorage.removeItem('jb-booted'); location.reload(); }
   });
+  // Search: filters the sidebar by pane name and what's inside it; Enter opens the first match
+  const search = $('.sys-search input', win);
+  const filter = () => {
+    const q = search.value.trim();
+    let first = null;
+    win.querySelectorAll('.sys-nav [data-pane]').forEach((b) => {
+      const hit = !q || fuzzy(q, b.textContent) > 0 || fuzzy(q, b.dataset.keys || '') > 0;
+      b.classList.toggle('sys-miss', !hit);
+      if (hit && !first) first = b;
+    });
+    win.querySelectorAll('.sys-group').forEach((g) => g.classList.toggle('sys-empty', !g.querySelector('[data-pane]:not(.sys-miss)')));
+    $('.sys-none', win).hidden = !!first;
+    return first;
+  };
+  search.addEventListener('input', filter);
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const b = filter(); if (b) go(b.dataset.pane); }
+    if (e.key === 'Escape' && search.value) { e.preventDefault(); e.stopPropagation(); search.value = ''; filter(); }
+  });
   show(store.get('jb-settings-pane') || 'appearance');
   sys.dataset.view = isPhone() ? 'list' : 'pane';
 

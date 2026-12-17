@@ -1428,6 +1428,13 @@ body.lp-open .dock { z-index: 650; }
 .sys .swatches { flex-wrap: wrap; justify-content: flex-end; gap: 0.55rem; }
 .sys .swatches button { width: 24px; height: 24px; }
 .sys .wp-card { margin-bottom: 0.4rem; }
+.sys-search { flex: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.6rem; border-radius: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); color: var(--muted); cursor: text; }
+.sys-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.sys-search svg { width: 14px; height: 14px; flex: none; }
+.sys-search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 0.86rem; color: var(--text); }
+.sys-search input::-webkit-search-cancel-button { filter: invert(1) opacity(0.5); }
+.sys-nav button.sys-miss, .sys-group.sys-empty { display: none; }
+.sys-none[hidden] { display: none; }
 .sys-none { font-size: 0.82rem; color: var(--muted); text-align: center; padding: 1rem 0; }
 
 /* phones: the list first, then a pane with a back button (like iOS Settings) */
