@@ -1,74 +1,76 @@
-# Jeevan Bhandari - Portfolio
+# Jeevan OS: the portfolio of Jeevan Bhandari
 
-A modern, responsive personal portfolio for Flutter Developer and Full-Stack Developer.
+My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** (Swift, SwiftUI) and Flutter developer from Kathmandu, Nepal.
 
-## About
+![Jeevan OS preview](assets/og-image.png)
 
-This portfolio showcases the work, skills, and experience of Jeevan Bhandari - a mobile app and full-stack developer based in Kathmandu, Nepal.
+## What's inside
 
-## Features
+**Desktop (laptops and big screens)**
 
-- **Modern Design** - Dark theme with glassmorphism effects
-- **Responsive Layout** - Works on desktop, tablet, and mobile
-- **Smooth Animations** - Scroll-triggered reveals and hover effects
-- **Custom Cursor** - Interactive cursor with tracking
-- **Interactive Nav** - Sticky navigation with mobile menu
+- **Boot and lock screen:** the Kathmandu time, my photo, and click or press any key to enter.
+- **Windows:** open, drag, resize from any edge or corner, minimise to the dock, or zoom. They work like macOS.
+- **Dock:** magnifies on hover and shows dots under open apps.
+- **Spotlight:** press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to search every app and action.
+- **Terminal:** a working shell. Try `help`, `neofetch`, `experience` or `play snake`. <kbd>Tab</kbd> completes.
+- **Right-click menu and JB menu:** switch the wallpaper, open Settings, lock or restart.
 
-## Tech Stack
+**Apps**
 
-### Skills Highlighted
-- **Mobile**: Flutter (92%), Dart (90%), BLoC (88%)
-- **Frontend**: React (78%), HTML/CSS/JS (85%), Tailwind CSS (82%)
-- **Backend**: Node.js/Express (75%), REST APIs (80%)
-- **Database & Cloud**: Firebase (88%), Supabase (80%), MongoDB/MySQL (72%)
+| App | What it does |
+| --- | --- |
+| Welcome, About Me, Experience, Skills, Contact | Who I am and where I've worked |
+| Projects | My public GitHub repos, loaded live, with language, last update and filters for Mobile, Web or Recent |
+| Notes | Now, Uses and Reading list |
+| Settings | Wallpaper time of day (Dawn, Dusk, Night), tint, accent colour, dock magnification, reduced motion |
+| Games | Snake, Memory Match and a Sliding Puzzle cut from the wallpaper. Best scores are saved |
+| Resume.pdf | Preview and download my résumé |
 
-### Projects
-- Smart Expense Tracker - Flutter, Firebase, Firestore
-- Music Player - Flutter, Dart, Local Storage
-- E-Commerce App - Flutter, BLoC, REST API
+**Phone:** the same apps on an iOS-style home screen, with full-screen sheets and a d-pad for Snake.
 
-## Experience
+It also includes link-preview images, structured data, a JB favicon and home-screen icon, full keyboard support, `prefers-reduced-motion` support, and a plain-text fallback for visitors without JavaScript.
 
-- **IOXET LABS** (Dec 2025 - Present) - Flutter Developer, Kathmandu
-- **ShopOnlineNewYork** (Aug 2025 - Nov 2025) - Flutter Developer Intern, Remote
-- **WabuTech** (Jul 2025 - Oct 2025) - Flutter Developer Intern, Remote
+## Tech
 
-## Education
-
-- **Bachelor of Computer Application (BCA)** - Aadim National College, Kathmandu (2022 - Present)
-- **+2 Science** - Shree Amar Secondary School (2019 - 2021)
-
-## Contact
-
-- **Email**: bhandarijeevan320@gmail.com
-- **Phone**: +977 9746369139
-- **Location**: Kathmandu, Nepal
-- **LinkedIn**: [linkedin.com/in/jeevan-bhandari](https://linkedin.com/in/jeevan-bhandari)
-- **GitHub**: [github.com/jeevanbhandari999](https://github.com/jeevanbhandari999)
-
-## How to Run
-
-1. Open `index.html` in your browser, or
-2. Serve the folder locally:
-
-```bash
-cd /Users/jeevanbhandari/Documents/portfolio
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`
-
-## File Structure
+Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead.
 
 ```
 portfolio/
-├── index.html     # Main HTML file
-├── style.css      # Stylesheet
-├── script.js      # JavaScript for interactions
-└── README.md      # This file
+├── index.html      # desktop shell + one <template> per app
+├── style.css       # theme, windows, dock, apps, games
+├── script.js       # window manager, apps, terminal, games
+├── robots.txt
+└── assets/         # photo, résumé, link-preview image, icons
 ```
 
-## License
+## Editing
+
+- **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
+- **Experience, About and Skills:** edit their `<template>` in `index.html`.
+- **Projects:** the curated cards are in `tpl-projects` in `index.html`. New public repos appear on their own.
+- **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Experience
+
+- **iOS Engineer**, Present. Native iOS with Swift and SwiftUI.
+- **Flutter Developer**, IOXET LABS, Kathmandu (Dec 2025)
+- **Flutter Developer Intern**, ShopOnlineNewYork, Remote (Aug – Nov 2025)
+- **Flutter Developer Intern**, WabuTech, Remote (Jul – Oct 2025)
+
+**Education:** BCA, Aadim National College, Kathmandu (2022 – present)
+
+## Contact
+
+- **Email:** bhandarijeevan320@gmail.com
+- **LinkedIn:** [linkedin.com/in/jeevan-bhandari](https://linkedin.com/in/jeevan-bhandari)
+- **GitHub:** [github.com/jeevanbhandari999](https://github.com/jeevanbhandari999)
 
 © 2026 Jeevan Bhandari. All rights reserved.
-# portfolio
