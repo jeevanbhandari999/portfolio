@@ -1615,7 +1615,14 @@ const WP_TITLES = [
 ];
 const WP_COUNT = WP_TITLES.length;
 const WP_POS = { 9: '50% 30%', 10: '50% 30%', 19: '50% 45%', 27: '50% 35%' }; // square art: keep faces in frame
-const WP_EVERY = { minute: 60e3, '5min': 5 * 60e3, hour: 60 * 60e3 };
+const WP_EVERY = {
+  'five-seconds': 5e3,
+  'fifteen-seconds': 15e3,
+  'thirty-seconds': 30e3,
+  minute: 60e3,
+  '5min': 5 * 60e3,
+  hour: 60 * 60e3,
+};
 const wpPad = (n) => String(n).padStart(2, '0');
 const wpSize = () => (Math.max(screen.width, screen.height) * (devicePixelRatio || 1) > 1700 ? '' : '-md');
 const wpUrl = (n, size = wpSize()) => `assets/wallpapers/wp-${wpPad(n)}${size}.webp`;
