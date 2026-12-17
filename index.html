@@ -57,6 +57,15 @@
         if (s.motion === 'reduce') d.dataset.motion = 'reduce';
         if (s.magnify === false) d.dataset.magnify = 'off';
         if (s.autohide !== false) d.dataset.dock = 'auto';
+        // Photo wallpaper: show the current one at first paint (shuffle picks up from here)
+        if ((s.wp || 'photos') === 'photos') {
+          var N = 28, cur = parseInt(localStorage.getItem('jb-wp-current'), 10) || 14;
+          if (s.shuffle === 'visit') { var r = 1 + Math.floor(Math.random() * (N - 1)); cur = r >= cur ? r + 1 : r; }
+          localStorage.setItem('jb-wp-current', cur);
+          var big = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) > 1700 ? '' : '-md';
+          d.dataset.wp = 'photos';
+          d.style.setProperty('--wp-first', 'url(assets/wallpapers/wp-' + (cur < 10 ? '0' : '') + cur + big + '.webp)');
+        }
         var w = localStorage.getItem('jb-wallpaper');
         if (w && w !== 'dusk') d.dataset.wall = w;
       } catch (e) { /* storage blocked: keep defaults */ }
@@ -84,7 +93,7 @@
     <div class="boot-bar"><i id="bootBar"></i></div>
   </div>
 
-  <!-- WALLPAPER: Himalayan dusk -->
+  <!-- WALLPAPER: photo slideshow (two layers crossfade) over the Himalayan dusk SVG -->
   <div class="wallpaper" aria-hidden="true">
     <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
       <defs>
@@ -128,6 +137,9 @@
       <rect y="760" width="1600" height="80" fill="#f4a77c" opacity="0.08" />
       <path fill="url(#near)" d="M0 860 C 200 800, 380 830, 520 860 S 860 820, 1040 850 S 1400 810, 1600 850 L1600 1000 L0 1000 Z" />
     </svg>
+    <div class="wp-photo on"></div>
+    <div class="wp-photo"></div>
+    <div class="wp-shade"></div>
   </div>
 
   <!-- LOCK SCREEN -->
@@ -372,7 +384,7 @@
         <div><dt>Built with</dt><dd>HTML, CSS &amp; JavaScript</dd></div>
         <div><dt>Frameworks</dt><dd>None</dd></div>
         <div><dt>Typefaces</dt><dd>Inter, JetBrains Mono</dd></div>
-        <div><dt>Wallpaper</dt><dd>Himalayan dusk, drawn in SVG</dd></div>
+        <div><dt>Wallpaper</dt><dd>Shuffling photos, or a Himalayan dusk drawn in SVG</dd></div>
         <div><dt>Made in</dt><dd>Kathmandu, Nepal</dd></div>
       </dl>
       <p class="site-tip muted">Press <kbd>⌘K</kbd> to search, or right-click the desktop.</p>
@@ -394,7 +406,7 @@
           <span class="file-ico app" data-icon="memory"></span><b>Memory Match</b><small>Flip &amp; match</small>
         </button>
         <button class="file" data-open="puzzle">
-          <span class="file-ico app" data-icon="puzzle"></span><b>Sliding Puzzle</b><small>Rebuild the Himalayas</small>
+          <span class="file-ico app" data-icon="puzzle"></span><b>Sliding Puzzle</b><small>Rebuild the wallpaper</small>
         </button>
       </div>
     </div>

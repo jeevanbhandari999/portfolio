@@ -1149,3 +1149,23 @@ body.locked .desktop { transform: scale(1.04); }
     transition-duration: 0.28s;
   }
 }
+
+/* ─────────────────────────────────────────
+   Photo wallpaper (Settings → Wallpaper)
+   ───────────────────────────────────────── */
+.wp-photo, .wp-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.wp-photo { background: var(--wp-first) center / cover no-repeat; transition: opacity 1.2s var(--ease); }
+html[data-wp="photos"] .wp-photo.on { opacity: 1; }
+html[data-wp="photos"] .wallpaper svg { visibility: hidden; }
+html[data-wp="photos"] .wallpaper { background: #0b0a14; }
+/* keep the menu bar, icon labels and dock readable on bright pictures */
+html[data-wp="photos"] .wp-shade {
+  opacity: 1;
+  z-index: 3;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.38), transparent 14%, transparent 72%, rgba(0, 0, 0, 0.38)),
+    linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, 0.22));
+}
+[data-motion="reduce"] .wp-photo { transition: none; }
+html[data-wp="photos"] .d-icon span:not(.app-ico) { background: rgba(10, 9, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--accent); }
