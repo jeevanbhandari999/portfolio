@@ -20,6 +20,7 @@ const GLYPHS = {
   games: '<path fill="#fff" d="M21 22h22c6.6 0 11 5.8 11 13.5 0 6.2-2.6 10.5-6.6 10.5-3 0-4.6-2.2-6.4-5H23c-1.8 2.8-3.4 5-6.4 5-4 0-6.6-4.3-6.6-10.5C10 27.8 14.4 22 21 22Z"/><path stroke="#4338ca" stroke-width="3" stroke-linecap="round" d="M21 29v8M17 33h8"/><circle cx="41" cy="30.5" r="2.3" fill="#f472b6"/><circle cx="45.5" cy="35" r="2.3" fill="#34d399"/>',
   settings: '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5.2 4.2"/><circle cx="32" cy="32" r="11.5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#52525b"/>',
   notes: '<rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="14" y="11" width="36" height="10" rx="5" fill="#fde68a"/><path stroke="#a16207" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" d="M21 30h22M21 37h22M21 44h13"/>',
+  puzzle: '<rect x="13" y="13" width="18" height="18" rx="4" fill="#fff"/><rect x="33" y="13" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="13" y="33" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="33" y="33" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>',
   site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
 };
 const TINTS = {
@@ -39,6 +40,7 @@ const TINTS = {
   games: ['#818cf8', '#312e81'],
   settings: ['#a1a1aa', '#3f3f46'],
   notes: ['#fcd34d', '#d97706'],
+  puzzle: ['#fda4af', '#be185d'],
 };
 
 function appIcon(name) {
@@ -69,8 +71,9 @@ const APPS = {
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
   notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
   settings: { title: 'Settings', label: 'Settings', w: 460, h: 600, keys: 'settings preferences theme wallpaper accent colour color dark night dawn' },
-  games: { title: 'Games', label: 'Games', w: 460, h: 300, keys: 'games play fun arcade folder' },
+  games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
+  puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 470, hidden: true },
 };
@@ -341,7 +344,7 @@ const COMMANDS = {
   projects: "Things I've built, straight from GitHub.",
   contact: "Let's build something together.",
   open: 'open an app, e.g. open projects',
-  play: 'play a game: snake or memory',
+  play: 'play a game: snake, memory or puzzle',
   neofetch: 'system info, Jeevan edition',
   date: 'current time in Kathmandu',
   clear: 'clear the screen',
@@ -491,9 +494,9 @@ function initTerminal(win) {
       return;
     }
     if (name === 'play') {
-      const game = { snake: 'snake', memory: 'memory', match: 'memory' }[(args[0] || '').toLowerCase()];
+      const game = { snake: 'snake', memory: 'memory', match: 'memory', puzzle: 'puzzle', slide: 'puzzle' }[(args[0] || '').toLowerCase()];
       if (!game) {
-        print(`usage: play &lt;game&gt;<div class="t-dim">games: snake, memory</div>`);
+        print(`usage: play &lt;game&gt;<div class="t-dim">games: snake, memory, puzzle</div>`);
         return;
       }
       print(`<span class="t-dim">Launching ${esc(APPS[game].title)}… have fun.</span>`);
@@ -513,7 +516,7 @@ function initTerminal(win) {
     if (!m) {
       m = v.match(/^(\s*(open|play)\s+)(\S*)$/i);
       if (m) {
-        pool = m[2].toLowerCase() === 'play' ? ['snake', 'memory'] : visibleApps();
+        pool = m[2].toLowerCase() === 'play' ? ['snake', 'memory', 'puzzle'] : visibleApps();
         m = [m[0], m[1], m[3]];
       }
       if (!m) return;
@@ -1527,4 +1530,149 @@ APP_INIT.projects = (win) => {
   });
 
   return { destroy: () => { alive = false; } };
+};
+
+// ── Sliding Puzzle (15-puzzle) ───────────
+// Tiles are cut from the live wallpaper, in whatever time of day is set.
+function wallpaperImage() {
+  const svg = $('.wallpaper svg').cloneNode(true);
+  const live = $('.wallpaper svg');
+  // bake the current (CSS-driven) colours into the copy
+  const src = live.querySelectorAll('stop, .stars, .sun');
+  svg.querySelectorAll('stop, .stars, .sun').forEach((el, i) => {
+    const cs = getComputedStyle(src[i]);
+    if (el.tagName === 'stop') el.setAttribute('stop-color', cs.stopColor);
+    else {
+      el.setAttribute('opacity', cs.opacity);
+      if (cs.transform && cs.transform !== 'none' && el.classList.contains('sun')) el.setAttribute('transform', 'translate(0 -260) translate(1060 640) scale(0.35) translate(-1060 -640)');
+    }
+  });
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  svg.setAttribute('width', '1000');
+  svg.setAttribute('height', '1000');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+  const tint = { twilight: 'hue-rotate(-38deg) saturate(1.1)', rose: 'hue-rotate(22deg) saturate(1.25)' }[document.documentElement.dataset.wall];
+  return { url: `url("data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}")`, tint };
+}
+
+APP_INIT.puzzle = (win) => {
+  const N = 4;
+  const BLANK = N * N - 1;
+  const board = $('.pz-board', win);
+  const movesEl = $('.pz-moves', win);
+  const bestEl = $('.pz-best', win);
+  const done = $('.mm-done', win);
+  const numsBtn = $('.pz-nums', win);
+  const BEST_KEY = 'jb-puzzle-best';
+  let best = +(store.get(BEST_KEY) || 0);
+  let cells; // cells[position] = tile id
+  let moves = 0;
+  let solved = false;
+
+  const img = wallpaperImage();
+  board.style.setProperty('--img', img.url);
+  if (img.tint) board.style.setProperty('--tint', img.tint);
+
+  // one element per tile; position is driven by CSS vars so moves animate
+  const tiles = Array.from({ length: N * N }, (_, id) => {
+    const b = document.createElement('button');
+    b.className = `pz-tile${id === BLANK ? ' blank' : ''}`;
+    b.dataset.id = id;
+    b.style.setProperty('--bx', `${(id % N) / (N - 1) * 100}%`);
+    b.style.setProperty('--by', `${Math.floor(id / N) / (N - 1) * 100}%`);
+    b.innerHTML = `<span>${id + 1}</span>`;
+    if (id === BLANK) b.tabIndex = -1;
+    board.appendChild(b);
+    return b;
+  });
+
+  const blankPos = () => cells.indexOf(BLANK);
+  const place = () => {
+    cells.forEach((id, pos) => {
+      tiles[id].style.setProperty('--x', pos % N);
+      tiles[id].style.setProperty('--y', Math.floor(pos / N));
+      tiles[id].setAttribute('aria-label', `Tile ${id + 1}`);
+    });
+  };
+  const neighbours = (pos) => {
+    const r = Math.floor(pos / N);
+    const c = pos % N;
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]
+      .filter(([y, x]) => y >= 0 && x >= 0 && y < N && x < N).map(([y, x]) => y * N + x);
+  };
+
+  function shuffle() {
+    cells = Array.from({ length: N * N }, (_, i) => i);
+    // random legal moves from the solved state: always solvable
+    let prev = -1;
+    for (let i = 0; i < 160; i++) {
+      const b = blankPos();
+      const opts = neighbours(b).filter((p) => p !== prev);
+      const pick = opts[Math.floor(Math.random() * opts.length)];
+      [cells[b], cells[pick]] = [cells[pick], cells[b]];
+      prev = b;
+    }
+    if (cells.every((id, pos) => id === pos)) return shuffle();
+    moves = 0;
+    solved = false;
+    movesEl.textContent = '0';
+    bestEl.textContent = best || '—';
+    done.hidden = true;
+    board.classList.remove('solved');
+    place();
+  }
+
+  // slide the tile at pos (and any tiles between it and the gap)
+  function slide(pos) {
+    if (solved) return;
+    const b = blankPos();
+    const [br, bc, pr, pc] = [Math.floor(b / N), b % N, Math.floor(pos / N), pos % N];
+    if (pos === b || (br !== pr && bc !== pc)) return;
+    const step = br === pr ? (pc > bc ? 1 : -1) : (pr > br ? N : -N);
+    for (let p = b; p !== pos; p += step) {
+      [cells[p], cells[p + step]] = [cells[p + step], cells[p]];
+    }
+    moves++;
+    movesEl.textContent = moves;
+    place();
+    if (cells.every((id, i) => id === i)) finish();
+  }
+
+  function finish() {
+    solved = true;
+    const record = !best || moves < best;
+    if (record) { best = moves; store.set(BEST_KEY, best); }
+    bestEl.textContent = best;
+    board.classList.add('solved');
+    $('.mm-done-title', win).textContent = record ? 'New record!' : 'Solved!';
+    $('.mm-done-text', win).textContent = `${moves} moves${record ? '' : ` · best ${best}`}`;
+    setTimeout(() => { done.hidden = false; $('.pz-again', win).focus({ preventScroll: true }); }, 900);
+  }
+
+  board.addEventListener('click', (e) => {
+    const t = e.target.closest('.pz-tile');
+    if (t && !t.classList.contains('blank')) slide(cells.indexOf(+t.dataset.id));
+  });
+  const onKey = (e) => {
+    if (!win.classList.contains('focused') || win.classList.contains('minimized') || anyOverlayOpen()) return;
+    if (e.target.closest('input, textarea')) return;
+    const b = blankPos();
+    const r = Math.floor(b / N);
+    const c = b % N;
+    // arrow = direction the tile moves (into the gap)
+    const from = { ArrowLeft: c < N - 1 && b + 1, ArrowRight: c > 0 && b - 1, ArrowUp: r < N - 1 && b + N, ArrowDown: r > 0 && b - N }[e.key];
+    if (from === undefined) return;
+    e.preventDefault();
+    if (from !== false) slide(from);
+  };
+  document.addEventListener('keydown', onKey);
+  numsBtn.addEventListener('click', () => {
+    const on = board.classList.toggle('no-nums');
+    numsBtn.setAttribute('aria-pressed', !on);
+  });
+  $('.pz-shuffle', win).addEventListener('click', shuffle);
+  $('.pz-again', win).addEventListener('click', shuffle);
+  shuffle();
+
+  return { destroy: () => document.removeEventListener('keydown', onKey) };
 };

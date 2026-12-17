@@ -332,6 +332,9 @@
         <button class="file" data-open="memory">
           <span class="file-ico app" data-icon="memory"></span><b>Memory Match</b><small>Flip &amp; match</small>
         </button>
+        <button class="file" data-open="puzzle">
+          <span class="file-ico app" data-icon="puzzle"></span><b>Sliding Puzzle</b><small>Rebuild the Himalayas</small>
+        </button>
       </div>
     </div>
   </template>
@@ -380,6 +383,31 @@
         <label class="set-row"><span>Reduce motion</span><input type="checkbox" class="switch" data-set="motion"></label>
       </section>
       <button class="g-btn set-reset">Reset to defaults</button>
+    </div>
+  </template>
+
+  <template id="tpl-puzzle">
+    <div class="game puzzle">
+      <div class="game-bar">
+        <span class="g-stat"><small class="mono">Moves</small><b class="pz-moves">0</b></span>
+        <span class="g-stat"><small class="mono">Best</small><b class="pz-best">—</b></span>
+        <span class="g-actions">
+          <button class="g-btn pz-nums" aria-pressed="true">Numbers</button>
+          <button class="g-btn pz-shuffle">Shuffle</button>
+        </span>
+      </div>
+      <div class="mm-wrap">
+        <div class="pz-board" aria-label="Sliding puzzle"></div>
+        <div class="mm-done" hidden role="dialog" aria-label="Puzzle solved">
+          <div class="mm-done-card">
+            <span class="mm-done-emoji" aria-hidden="true">✦</span>
+            <h3 class="mm-done-title">Solved!</h3>
+            <p class="mm-done-text muted"></p>
+            <button class="g-btn primary pz-again">Play again</button>
+          </div>
+        </div>
+      </div>
+      <p class="pz-hint muted">Click a tile next to the gap, or use the arrow keys.</p>
     </div>
   </template>
 
