@@ -1667,3 +1667,9 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
 .info-card p { font-size: 0.86rem; color: var(--muted); }
 .info-card ul { display: grid; gap: 0.45rem; padding-left: 1.1rem; text-align: left; font-size: 0.85rem; color: var(--muted); list-style: disc; }
 .info-card .g-btn { min-width: 110px; margin-top: 0.5rem; }
+
+/* what the app menus switch on */
+.skills section[hidden] { display: none; }
+.xp.brief .timeline ul { display: none; }
+.timeline > li.spot { animation: spot 1.4s var(--ease); }
+@keyframes spot { 0%, 60% { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; } }
