@@ -33,7 +33,7 @@ setInterval(phNow, 5000);
 let tapX = innerWidth / 2;
 let tapY = innerHeight / 2;
 document.addEventListener('pointerdown', (e) => {
-  const icon = e.target.closest?.('.d-icon, .dock-item, .ph-card');
+  const icon = e.target.closest?.('.d-icon, .dock-item, .ph-card, .lp-app');
   if (!icon) return;
   const r = icon.getBoundingClientRect();
   tapX = r.left + r.width / 2;
@@ -44,6 +44,12 @@ const themeMeta = document.querySelector('meta[name="theme-color"]');
 let homeTint = themeMeta.content;
 let holding = !!history.state?.ph; // one history entry stands for "an app is open"
 
+function holdBack() {
+  if (holding || inPreview) return;
+  history.pushState({ ph: 1 }, '');
+  holding = true;
+}
+
 new MutationObserver((changes) => {
   if (!isPhone()) return;
   changes.flatMap((c) => [...c.addedNodes]).forEach((win) => {
@@ -51,7 +57,7 @@ new MutationObserver((changes) => {
     win.style.transformOrigin = `${tapX}px ${tapY}px`;
     $('.light.close', win).setAttribute('aria-label', 'Back');
   });
-  if (open.size && !holding && !inPreview) { history.pushState({ ph: 1 }, ''); holding = true; }
+  if (open.size) holdBack();
 }).observe(winLayer, { childList: true });
 
 // the browser's own bars match whatever is on screen
@@ -65,13 +71,16 @@ new MutationObserver(() => {
 
 // ── Going back ───────────────────────────
 const settingsPane = (win) => win?.dataset.app === 'settings' && $('.sys', win).dataset.view === 'pane';
+const drawerOpen = () => lp.classList.contains('open');
 function phoneBack() {
   const win = topWindow();
   if (spotlightOpen()) closeSpotlight();
+  else if (drawerOpen()) closeLaunchpad();
   else if (settingsPane(win)) $('.sys-back', win).click();
   else if (win) closeApp(win);
 }
 function goHome() {
+  closeLaunchpad();
   const top = topWindow();
   [...open.values()].forEach((w) => {
     if (w !== top) w.style.display = 'none';
@@ -90,9 +99,9 @@ document.addEventListener('click', (e) => {
 addEventListener('popstate', () => {
   if (!isPhone() || inPreview) return;
   holding = false;
-  if (!open.size) { history.back(); return; } // everything was closed already: really leave
+  if (!open.size && !drawerOpen()) { history.back(); return; } // everything was closed already: really leave
   phoneBack();
-  if (open.size) { history.pushState({ ph: 1 }, ''); holding = true; }
+  if (open.size) holdBack();
 });
 
 // ── Gestures ─────────────────────────────
@@ -104,7 +113,8 @@ homeBar.addEventListener('click', goHome);
 function onSwipe(el, fn) {
   let from = null;
   el.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY }; });
-  el.addEventListener('pointerup', (e) => {
+  window.addEventListener('pointercancel', () => { from = null; });
+  window.addEventListener('pointerup', (e) => { // a mouse can let go outside the element
     if (!from) return;
     const dx = e.clientX - from.x;
     const dy = e.clientY - from.y;
@@ -115,9 +125,28 @@ function onSwipe(el, fn) {
 homeBar.addEventListener('pointerdown', (e) => homeBar.setPointerCapture(e.pointerId));
 onSwipe(homeBar, (dy) => { if (dy < 0) goHome(); });
 onSwipe(lockEl, (dy) => { if (dy < 0) unlock(); });
-// home screen: pull down on iOS, swipe up on Android, for search
-onSwipe(desktop, (dy) => {
-  if (open.size) return;
-  const android = document.documentElement.dataset.phone === 'android';
-  if (android ? dy < 0 : dy > 0) openSpotlight();
-});
+
+// ── App drawer ───────────────────────────
+// Swipe up on the home screen (or dock) for every app; swipe down to close it.
+// Search has its own button, so no swipe opens it.
+lpSearch.placeholder = isPhone() ? 'Search apps' : lpSearch.placeholder;
+let swiped = false;
+const drawerSwipe = (dy) => {
+  if (dy > 0 || open.size) return;
+  swiped = true; // the finger may have started on an icon: that isn't a tap
+  setTimeout(() => { swiped = false; }, 60);
+  openLaunchpad();
+  holdBack();
+};
+onSwipe(desktop, drawerSwipe);
+onSwipe(dock, drawerSwipe);
+document.addEventListener('click', (e) => { if (swiped) { e.preventDefault(); e.stopPropagation(); } }, true);
+[desktop, dock, lp].forEach((el) => el.addEventListener('dragstart', (e) => { if (isPhone()) e.preventDefault(); }));
+
+let pull = null;
+const pullStart = (y) => { pull = $('.lp-scroll', lp).scrollTop <= 0 ? y : null; };
+const pullEnd = (y) => { if (isPhone() && pull !== null && y - pull > 60) closeLaunchpad(); pull = null; };
+lp.addEventListener('touchstart', (e) => pullStart(e.touches[0].clientY), { passive: true });
+lp.addEventListener('touchend', (e) => pullEnd(e.changedTouches[0].clientY));
+lp.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') pullStart(e.clientY); });
+lp.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') pullEnd(e.clientY); });

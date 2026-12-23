@@ -1198,7 +1198,7 @@ const lpSearch = $('.lp-search', lp);
 let lpCloseTimer = 0;
 
 function openLaunchpad() {
-  if (isPhone() || lp.classList.contains('open')) return;
+  if (lp.classList.contains('open')) return;
   clearTimeout(lpCloseTimer);
   closeCtx();
   closeMbMenu();
@@ -1210,7 +1210,7 @@ function openLaunchpad() {
   lp.classList.add('open');
   document.body.classList.add('lp-open');
   if (dockAuto()) showDock();
-  lpSearch.focus({ preventScroll: true });
+  if (!isPhone()) lpSearch.focus({ preventScroll: true }); // on phones this would pop up the keyboard
 }
 function closeLaunchpad() {
   if (!lp.classList.contains('open')) return;
