@@ -131,6 +131,16 @@ DOCK_APPS.forEach((id, i) => {
   if (i === DOCK_APPS.length - 1) dock.insertAdjacentHTML('beforeend', '<span class="dock-sep"></span>');
   dock.appendChild(dockButton(id));
 });
+// Windows style turns the dock into a taskbar: Start replaces the Applications
+// icon and a search button sits next to it (both hidden in the macOS style)
+const startBtn = dock.querySelector('[data-dock="launchpad"]');
+startBtn.insertAdjacentHTML('beforeend', '<i class="tb-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9.3" height="9.3" rx="1.6"/><rect x="12.7" y="2" width="9.3" height="9.3" rx="1.6"/><rect x="2" y="12.7" width="9.3" height="9.3" rx="1.6"/><rect x="12.7" y="12.7" width="9.3" height="9.3" rx="1.6"/></svg></i>');
+startBtn.insertAdjacentHTML('afterend', '<button class="dock-item tb-only" data-dock="search" aria-label="Search"><i class="tb-glyph tb-find" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.8 15.8 5 5"/></svg></i><span class="tip">Search</span></button>');
+// the app in front gets the highlighted taskbar button
+function markFront() {
+  const front = topWindow()?.dataset.app;
+  dock.querySelectorAll('.dock-item').forEach((d) => d.classList.toggle('front', !!front && d.dataset.dock === front));
+}
 
 // ── Window manager ───────────────────────
 function focusWin(win) {
@@ -140,6 +150,7 @@ function focusWin(win) {
     win.style.zIndex = ++zTop;
     win.classList.add('focused');
   }
+  markFront();
   if (typeof renderMenuBar === 'function') renderMenuBar(); // menus.js: the bar follows the app in front
 }
 
@@ -183,6 +194,7 @@ function syncDock() {
     setTimeout(() => d.remove(), reducedMotion() ? 0 : 320);
   });
   dock.querySelectorAll('.dock-item').forEach((d) => d.classList.toggle('running', open.has(d.dataset.dock)));
+  markFront();
 }
 
 function openApp(id) {
@@ -409,6 +421,7 @@ dock.addEventListener('click', (e) => {
   const item = e.target.closest('.dock-item');
   if (!item || item.classList.contains('leaving')) return;
   if (item.dataset.dock === 'launchpad') { toggleLaunchpad(); return; }
+  if (item.dataset.dock === 'search') { closeLaunchpad(); openSpotlight(); return; }
   const win = open.get(item.dataset.dock);
   if (win && win.classList.contains('focused') && !win.classList.contains('minimized') && !isPhone()) {
     minimizeApp(win);
@@ -1659,6 +1672,10 @@ function applySettings(st) {
   const winStyle = st.chrome === 'auto' ? (/^win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
   if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
   document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
+  dock.setAttribute('aria-label', winStyle === 'windows' ? 'Taskbar' : 'Dock');
+  const startName = winStyle === 'windows' ? 'Start' : 'Applications';
+  startBtn.setAttribute('aria-label', startName);
+  $('.tip', startBtn).textContent = startName;
   // Appearance: 'auto' follows the device's light/dark setting (and keeps following it)
   const light = st.look === 'light' || (st.look === 'auto' && prefersLight.matches);
   if (light) d.dataset.theme = 'light'; else delete d.dataset.theme;
