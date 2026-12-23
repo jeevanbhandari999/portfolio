@@ -178,10 +178,8 @@
   <header class="menubar">
     <div class="mb-left">
       <button class="mb-logo" id="mbLogo" aria-haspopup="menu" aria-expanded="false" aria-label="JB menu"><img class="mb-photo" src="assets/jeevan.jpg" alt="" width="16" height="16"></button>
-      <strong class="mb-app" id="mbApp">Desktop</strong>
-      <button class="mb-item" data-open="about">About</button>
-      <button class="mb-item" data-open="projects">Projects</button>
-      <button class="mb-item" data-open="contact">Contact</button>
+      <button class="mb-app" id="mbApp" aria-haspopup="menu" aria-expanded="false">Desktop</button>
+      <nav class="mb-menus" id="mbMenus" aria-label="App menus"></nav>
     </div>
     <div class="mb-right">
       <span class="mb-status">iOS Engineer · Kathmandu</span>
@@ -802,6 +800,8 @@
   </template>
 
   <script src="script.js"></script>
+  <script src="menus.js"></script>
+  <script src="app-menus.js"></script>
 </body>
 
 </html>

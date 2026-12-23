@@ -135,10 +135,12 @@ DOCK_APPS.forEach((id, i) => {
 // ── Window manager ───────────────────────
 function focusWin(win) {
   open.forEach((w) => w.classList.remove('focused'));
-  if (!win) { mbApp.textContent = 'Desktop'; return; }
-  win.style.zIndex = ++zTop;
-  win.classList.add('focused');
-  mbApp.textContent = APPS[win.dataset.app].title;
+  mbApp.textContent = win ? APPS[win.dataset.app].title : 'Desktop';
+  if (win) {
+    win.style.zIndex = ++zTop;
+    win.classList.add('focused');
+  }
+  if (typeof renderMenuBar === 'function') renderMenuBar(); // menus.js: the bar follows the app in front
 }
 
 // Keyboard focus follows the windows: into a window when it opens, and back to
@@ -1225,7 +1227,7 @@ function lockKey(e) {
 function showLock(then) {
   onUnlock = then || null;
   closeCtx();
-  closeMbMenu();
+  if (typeof closeMbMenu === 'function') closeMbMenu();
   closeLaunchpad();
   if (spotlightOpen()) closeSpotlight();
   lockTick();
@@ -1261,56 +1263,6 @@ setInterval(() => {
   try { mins = +(JSON.parse(store.get('jb-settings') || '{}').lockIdle || 0); } catch { /* never */ }
   if (mins && lockEl.hidden && !document.body.classList.contains('booting') && Date.now() - lastInput > mins * 60e3) showLock();
 }, 5000);
-
-// ── JB menu (menu bar) ───────────────────
-const mbLogo = $('#mbLogo');
-const mbMenu = document.createElement('div');
-mbMenu.className = 'ctx mb-menu';
-mbMenu.setAttribute('role', 'menu');
-mbMenu.setAttribute('aria-label', 'JB');
-document.body.appendChild(mbMenu);
-const MB_ITEMS = [
-  { label: 'About This Site', run: () => openApp('site') },
-  { label: 'Settings…', run: () => openApp('settings') },
-  null,
-  { label: 'Lock Screen', run: () => showLock() },
-  { label: 'Restart…', run: () => { sessionStorage.removeItem('jb-booted'); location.reload(); } },
-];
-function openMbMenu() {
-  mbMenu.innerHTML = MB_ITEMS.map((it, i) => (it ? `<button role="menuitem" data-i="${i}"><span>${it.label}</span></button>` : '<hr>')).join('');
-  const r = mbLogo.getBoundingClientRect();
-  mbMenu.style.left = `${r.left}px`;
-  mbMenu.style.top = `${r.bottom + 4}px`;
-  mbMenu.classList.add('open');
-  mbLogo.setAttribute('aria-expanded', 'true');
-  mbMenu.querySelector('button').focus({ preventScroll: true });
-}
-function closeMbMenu() {
-  if (!mbMenu.classList.contains('open')) return;
-  mbMenu.classList.remove('open');
-  mbLogo.setAttribute('aria-expanded', 'false');
-}
-mbLogo.addEventListener('click', () => (mbMenu.classList.contains('open') ? closeMbMenu() : openMbMenu()));
-mbMenu.addEventListener('click', (e) => {
-  const b = e.target.closest('[role="menuitem"]');
-  if (!b) return;
-  closeMbMenu();
-  MB_ITEMS[b.dataset.i].run();
-});
-mbMenu.addEventListener('mousemove', (e) => {
-  const b = e.target.closest('[role="menuitem"]');
-  if (b && document.activeElement !== b) b.focus({ preventScroll: true });
-});
-mbMenu.addEventListener('keydown', (e) => {
-  const items = [...mbMenu.querySelectorAll('[role="menuitem"]')];
-  const i = items.indexOf(document.activeElement);
-  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
-  else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeMbMenu(); mbLogo.focus(); }
-});
-document.addEventListener('pointerdown', (e) => {
-  if (mbMenu.classList.contains('open') && !mbMenu.contains(e.target) && e.target !== mbLogo) closeMbMenu();
-}, true);
 
 // ── Boot ─────────────────────────────────
 // First visit in a session: boot bar → lock screen → desktop.
