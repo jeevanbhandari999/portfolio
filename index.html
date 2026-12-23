@@ -47,6 +47,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="phone.css" media="(max-width: 760px), (max-height: 500px) and (hover: none)">
   <script>
     // Apply saved Settings before first paint so the page never flashes the defaults.
     (function () {
@@ -72,6 +73,9 @@
         var os = s.chrome || 'auto';
         if (os === 'auto') os = /^win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '') ? 'windows' : 'mac';
         if (os === 'windows') d.dataset.os = 'windows';
+        // Phone style: iOS or Android
+        d.dataset.phone = s.phone && s.phone !== 'auto' ? s.phone : /android/i.test(navigator.userAgent) ? 'android' : 'ios';
+        if (/[?&]preview/.test(location.search) && window !== parent) d.dataset.preview = '';
         // Appearance: light, dark, or auto (follows the device)
         var look = s.look || 'dark';
         if (look === 'auto') look = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
@@ -170,7 +174,7 @@
     <div class="lock-user">
       <div class="avatar-wrap lock-avatar"><img src="assets/jeevan.jpg" alt="" class="avatar"></div>
       <b>Jeevan Bhandari</b>
-      <button class="lock-enter" id="lockEnter"><span class="lock-hint-desk">Click or press any key to enter</span><span class="lock-hint-phone">Tap to enter</span></button>
+      <button class="lock-enter" id="lockEnter"><span class="lock-hint-desk">Click or press any key to enter</span><span class="lock-hint-phone">Swipe up or tap to open</span></button>
     </div>
   </div>
 
@@ -399,6 +403,13 @@
         <span class="mono">Jeevan_Bhandari_Resume.pdf</span>
         <a class="btn" href="assets/Jeevan_Bhandari_Resume.pdf" download>Download</a>
       </div>
+      <div class="resume-phone">
+        <i class="app-ico" data-icon="resume"></i>
+        <h2>Résumé</h2>
+        <p class="muted">Jeevan Bhandari · PDF</p>
+        <a class="btn" href="assets/Jeevan_Bhandari_Resume.pdf" target="_blank" rel="noopener">Open</a>
+        <a class="btn btn-ghost" href="assets/Jeevan_Bhandari_Resume.pdf" download>Download</a>
+      </div>
       <object data="assets/Jeevan_Bhandari_Resume.pdf#view=FitH" type="application/pdf" class="resume-pdf">
         <p class="pad">Your browser can't preview PDFs here. <a href="assets/Jeevan_Bhandari_Resume.pdf">Open the résumé</a>.</p>
       </object>
@@ -416,6 +427,15 @@
     </div>
   </template>
 
+  <template id="tpl-phone">
+    <div class="pv">
+      <div class="seg" role="radiogroup" aria-label="Phone style">
+        <button role="radio" data-pv="ios">iOS</button>
+        <button role="radio" data-pv="android">Android</button>
+      </div>
+      <iframe class="pv-screen" src="./?preview" title="This site on a phone"></iframe>
+    </div>
+  </template>
   <template id="tpl-site">
     <div class="site">
       <img class="site-logo" src="assets/jeevan.jpg" alt="Jeevan Bhandari" width="60" height="60">
@@ -478,7 +498,7 @@
           <div class="sys-group">
             <button data-pane="general" data-keys="general about site version restart reset defaults"><i class="sys-ico" style="--c:#8e8e93"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2.3 1.8"/><circle cx="12" cy="12" r="2.3" fill="#fff"/></svg></i>General</button>
             <button data-pane="accessibility" data-keys="accessibility reduce motion animation transparency contrast text size larger bigger font"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.3" r="1.8" fill="#fff"/><path d="M6.5 9.4l5.5 1.2 5.5-1.2M12 10.6v3.8l-2.6 4.8M12 14.4l2.6 4.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Accessibility</button>
-            <button data-pane="appearance" data-keys="appearance light dark mode auto accent colour color theme window style macos windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 5.6a6.4 6.4 0 0 1 0 12.8z" fill="#fff"/></svg></i>Appearance</button>
+            <button data-pane="appearance" data-keys="appearance light dark mode auto accent colour color theme window style macos windows phone mobile ios android"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 5.6a6.4 6.4 0 0 1 0 12.8z" fill="#fff"/></svg></i>Appearance</button>
             <button data-pane="dock" data-keys="desktop dock size small large hide show automatically magnification magnify indicators open apps double-click title bar zoom minimise windows"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 15h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></i>Desktop &amp; Dock</button>
             <button data-pane="displays" data-keys="displays screen brightness dim night shift warm colour temperature blue light"><i class="sys-ico" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3" fill="#fff"/><path d="M12 4.5v2M12 17.5v2M4.5 12h2M17.5 12h2M6.7 6.7l1.4 1.4M15.9 15.9l1.4 1.4M6.7 17.3l1.4-1.4M15.9 8.1l1.4-1.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></i>Displays</button>
             <button data-pane="menubar" data-keys="menu bar top hide show automatically clock time date seconds 24-hour day status spotlight"><i class="sys-ico" style="--c:#2c2c2e"><svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M5 9.2h14" stroke="#fff" stroke-width="2.6"/></svg></i>Menu Bar</button>
@@ -574,8 +594,20 @@
                 </div>
               </div>
             </div>
-            <h4 class="sys-h">Windows</h4>
+            <h4 class="sys-h">Phone</h4>
             <div class="sys-card">
+              <div class="set-row">
+                <span>Phone style<small>Automatic follows your phone: iOS or Android.</small></span>
+                <div class="seg" role="radiogroup" aria-label="Phone style">
+                  <button role="radio" data-phone="auto">Automatic</button>
+                  <button role="radio" data-phone="ios">iOS</button>
+                  <button role="radio" data-phone="android">Android</button>
+                </div>
+              </div>
+              <div class="set-row desk-only"><span>See how this site looks on a phone</span><button class="g-btn" data-open="phone">Open Phone Preview</button></div>
+            </div>
+            <h4 class="sys-h desk-only">Windows</h4>
+            <div class="sys-card desk-only">
               <div class="set-row">
                 <span>Window style<small>Automatic follows your computer: Windows or macOS.</small></span>
                 <div class="seg" role="radiogroup" aria-label="Window style">
@@ -802,6 +834,7 @@
   <script src="script.js"></script>
   <script src="menus.js"></script>
   <script src="app-menus.js"></script>
+  <script src="phone.js"></script>
 </body>
 
 </html>

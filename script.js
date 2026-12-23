@@ -26,7 +26,9 @@ const GLYPHS = {
   trash: '<path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff"/>',
   trashfull: '<path fill="#fde68a" d="m21 21 9-9 6 6-7 5Z"/><path fill="#bae6fd" d="M30 20l9-7 5 7Z"/><path fill="#fff" d="M25 18h12v5H25z"/><path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="19" width="36" height="6" rx="3" fill="#fff"/>',
 };
+GLYPHS.phone = '<rect x="20" y="10" width="24" height="44" rx="6" fill="#fff"/><rect x="23" y="14" width="18" height="34" rx="2.5" fill="#0f766e"/><rect x="28" y="50" width="8" height="1.8" rx=".9" fill="#94a3b8"/>';
 const TINTS = {
+  phone: ['#5eead4', '#0f766e'],
   launchpad: ['#4b5563', '#111827'],
   readme: ['#38bdf8', '#0369a1'],
   about: ['#fb923c', '#db2777'],
@@ -83,6 +85,7 @@ const APPS = {
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 510, hidden: true },
   trash: { title: 'Trash', label: 'Trash', w: 640, h: 440, hidden: true, keys: 'trash bin deleted recycle empty delete' },
+  phone: { title: 'Phone Preview', label: 'Phone Preview', w: 392, h: 820, hidden: true, keys: 'phone mobile ios iphone android preview' },
 };
 // Pinned to the dock. Any other app joins the dock while it's open (like macOS).
 // The last one sits after the divider.
@@ -98,7 +101,10 @@ const winLayer = $('#windows');
 const iconsEl = $('#icons');
 const dock = $('#dock');
 const mbApp = $('#mbApp');
-const isPhone = () => matchMedia('(max-width: 760px)').matches;
+// phones, held upright or sideways (keep in step with the @media rules and phone.css)
+const phoneMedia = matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none)');
+const isPhone = () => phoneMedia.matches;
+if (isPhone()) delete APPS.phone; // no phone inside the phone
 const isWinStyle = () => document.documentElement.dataset.os === 'windows';
 const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -1153,7 +1159,7 @@ const LP_CATS = {
   Profile: ['readme', 'about', 'skills', 'contact'],
   Work: ['experience', 'projects', 'resume', 'notes'],
   Games: ['games', 'snake', 'memory', 'puzzle'],
-  Utilities: ['terminal', 'settings'],
+  Utilities: ['terminal', 'settings', 'phone'],
 };
 const LP_SUGGESTED = ['readme', 'about', 'projects', 'experience', 'contact', 'skills', 'games'];
 const RECENT_KEY = 'jb-recent';
@@ -1358,8 +1364,9 @@ APP_INIT.snake = (win) => {
   const WARM = css.getPropertyValue('--warm').trim() || '#f4a77c';
 
   function fit() {
-    const box = canvas.parentElement.getBoundingClientRect();
-    const px = Math.floor(Math.min(box.width, box.height));
+    // clientWidth, not getBoundingClientRect: that one shrinks while the window zooms open
+    const box = canvas.parentElement;
+    const px = Math.floor(Math.min(box.clientWidth, box.clientHeight));
     if (!px) return;
     const dpr = devicePixelRatio || 1;
     canvas.style.width = canvas.style.height = `${px}px`;
@@ -1397,7 +1404,7 @@ APP_INIT.snake = (win) => {
     state = s;
     const text = {
       ready: isPhone() ? 'Swipe or use the arrows to start' : 'Press an arrow key or WASD to start',
-      paused: 'Paused · press Space to resume',
+      paused: isPhone() ? 'Paused · tap Resume to carry on' : 'Paused · press Space to resume',
       over: `Game over · ${score} point${score === 1 ? '' : 's'}`,
       running: '',
     }[s];
@@ -1685,7 +1692,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', phone: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 // on/off settings that map straight onto a switch in Settings
 const SWITCHES = ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast', 'spotApps', 'spotActions', 'spotSettings', 'lockOnStart'];
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
@@ -1704,6 +1711,8 @@ function applySettings(st) {
   const winStyle = st.chrome === 'auto' ? (/^win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
   if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
   document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
+  // Phone style: 'auto' follows the visitor's phone (phone.css does the rest)
+  d.dataset.phone = st.phone === 'auto' ? (/android/i.test(navigator.userAgent) ? 'android' : 'ios') : st.phone;
   dock.setAttribute('aria-label', winStyle === 'windows' ? 'Taskbar' : 'Dock');
   const startName = winStyle === 'windows' ? 'Start' : 'Applications';
   startBtn.setAttribute('aria-label', startName);
@@ -1737,6 +1746,25 @@ function saveSettings(st) {
   applySettings(st);
 }
 
+// Phone Preview is this same site in a phone-sized frame, so a change on either
+// side (they share saved settings) shows up on the other straight away
+addEventListener('storage', (e) => {
+  if (e.key !== SETTINGS_KEY) return;
+  applySettings(loadSettings());
+  open.forEach((w) => w.api?.reload?.());
+});
+APP_INIT.phone = (win) => {
+  const mark = () => win.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-checked', b.dataset.pv === document.documentElement.dataset.phone));
+  win.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pv]');
+    if (!b) return;
+    saveSettings({ ...loadSettings(), phone: b.dataset.pv });
+    open.forEach((w) => w.api?.reload?.());
+  });
+  mark();
+  return { reload: mark };
+};
+
 APP_INIT.settings = (win) => {
   let st = loadSettings();
   const check = (sel, attr, val) => win.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-checked', b.dataset[attr] === val));
@@ -1747,6 +1775,7 @@ APP_INIT.settings = (win) => {
     win.querySelector('.settings').dataset.wp = st.wp;
     check('.seg [data-wp]', 'wp', st.wp);
     check('[data-chrome]', 'chrome', st.chrome);
+    check('[data-phone]', 'phone', st.phone);
     check('[data-look]', 'look', st.look);
     check('[data-pick]', 'pick', st.wp === 'photos' ? String(wp.cur) : '');
     $('.wp-preview-img', win).src = wpUrl(wp.cur, '-thumb');
@@ -1861,6 +1890,7 @@ APP_INIT.settings = (win) => {
     }
     if (b.dataset.wp) st.wp = b.dataset.wp;
     else if (b.dataset.chrome) st.chrome = b.dataset.chrome;
+    else if (b.dataset.phone) st.phone = b.dataset.phone;
     else if (b.dataset.look) st.look = b.dataset.look;
     else if (b.dataset.text) st.text = b.dataset.text;
     else if (b.dataset.time) st.time = b.dataset.time;
@@ -1878,6 +1908,7 @@ APP_INIT.settings = (win) => {
     } else return;
     saveSettings(st);
     sync();
+    open.get('phone')?.api?.reload?.();
     win.querySelectorAll('.sys-range').forEach((r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`));
   });
   win.addEventListener('change', (e) => {
@@ -1916,7 +1947,7 @@ APP_INIT.settings = (win) => {
   });
   sync();
   syncRanges();
-  return { sync: () => { sync(); syncRanges(); }, go };
+  return { sync: () => { sync(); syncRanges(); }, reload: () => { st = loadSettings(); sync(); syncRanges(); }, go };
 };
 // open Settings at a given pane (from menus and Spotlight)
 function openSettings(pane) {

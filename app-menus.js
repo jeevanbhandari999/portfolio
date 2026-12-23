@@ -180,6 +180,17 @@ APP_MENUS.site = [
   },
 ];
 
+APP_MENUS.phone = [
+  {
+    title: 'View',
+    items: (win) => [
+      ...['ios', 'android'].map((id) => ({ label: id === 'ios' ? 'iOS' : 'Android', checked: document.documentElement.dataset.phone === id, run: () => press(win, `[data-pv="${id}"]`) })),
+      null,
+      { label: 'Restart Phone', run: () => $('iframe', win).contentWindow.location.reload() },
+    ],
+  },
+];
+
 // ── Tools ────────────────────────────────
 // type a command into the terminal, just like the visitor would
 function termRun(win, cmd) {

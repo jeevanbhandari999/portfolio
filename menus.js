@@ -31,6 +31,7 @@ const APP_INFO = {
   memory: { about: 'Match the tools I work with, two cards at a time.', tips: ['Click two cards to flip them.', 'The clock starts on your first card.', 'Your best time is saved in your browser.'] },
   puzzle: { about: 'A sliding puzzle cut from the current wallpaper.', tips: ['Click a tile next to the gap, or use the arrow keys.', 'Game → Show Numbers makes it easier.'] },
   trash: { about: 'Old files, and any projects you moved here.', tips: ['Click a file, then use the File menu or press Delete.', 'Put Back returns a project to Projects.', 'Nothing is really deleted: a reload brings it all back.'] },
+  phone: { about: 'The phone version of this site, running in a small frame.', tips: ['Switch between iOS and Android at the top or in the View menu.', 'It is live: tap an app to open it.'] },
   site: { about: 'What this site is made of.', tips: ['File → View Source opens the code on GitHub.'] },
 };
 const isMacKeyboard = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '');

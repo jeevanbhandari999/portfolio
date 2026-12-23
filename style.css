@@ -628,7 +628,7 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 /* ─────────────────────────────────────────
    Phone: iOS home screen
    ───────────────────────────────────────── */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
   :root { --menubar: 44px; }
   .menubar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 1.5rem; font-size: 0.95rem; }
   .mb-left > *:not(.mb-clock), .mb-status { display: none; }
@@ -952,7 +952,7 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .note li { margin: 0.2rem 0; }
 .note li::marker { color: #f5b942; }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
   .notes { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .notes-side { border-right: 0; border-bottom: 1px solid var(--line); }
   .notes-list { display: flex; gap: 0.3rem; overflow-x: auto; }
@@ -971,7 +971,7 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .file-new { position: absolute; top: 6px; right: 6px; font-size: 0.58rem; padding: 0.1rem 0.35rem; border-radius: 4px; background: var(--accent); color: #fff; font-family: var(--mono); }
 .finder-status { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.64rem; }
 .fs-src.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.4rem; vertical-align: middle; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
   .finder-side { display: flex; flex-direction: row; overflow-x: auto; gap: 0.3rem; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .finder-side > .mono, .finder-side a { display: none; }
   .finder-side button { white-space: nowrap; }
@@ -1056,7 +1056,7 @@ body[data-resize="n"], body[data-resize="s"] { cursor: ns-resize; }
 body[data-resize="e"], body[data-resize="w"] { cursor: ew-resize; }
 body[data-resize="ne"], body[data-resize="sw"] { cursor: nesw-resize; }
 body[data-resize="nw"], body[data-resize="se"] { cursor: nwse-resize; }
-@media (max-width: 760px) { .rz { display: none; } .win > .win-bar, .win > .win-body { border-radius: 0; } }
+@media (max-width: 760px), (max-height: 500px) and (hover: none) { .rz { display: none; } .win > .win-bar, .win > .win-body { border-radius: 0; } }
 
 /* ─────────────────────────────────────────
    Lock screen
@@ -1188,7 +1188,7 @@ html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--a
 .wp-grid button[aria-checked="true"] { border-color: var(--accent); }
 .wp-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @container (max-width: 420px) { .wp-card { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .wp-card { grid-template-columns: 1fr; } .wp-preview { max-width: 100%; } }
+@media (max-width: 760px), (max-height: 500px) and (hover: none) { .wp-card { grid-template-columns: 1fr; } .wp-preview { max-width: 100%; } }
 
 /* Open apps join the dock (and leave it on close), like macOS */
 .dock-item.transient { animation: dockIn 0.32s var(--ease); }
@@ -1280,14 +1280,14 @@ body.lp-open .dock { z-index: 650; }
 
 /* Clean desktop on computers: apps live in the dock and Applications.
    Phones keep the home-screen grid. */
-@media (min-width: 761px) { .icons { display: none; } }
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) { .icons { display: none; } }
 
 /* ─────────────────────────────────────────
    Windows-style windows (Windows visitors, or Settings → Window style)
    Buttons on the right: minimise, maximise, close.
    ───────────────────────────────────────── */
 .win-ico { display: none; }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
   html[data-os="windows"] .win { border-radius: 8px; }
   html[data-os="windows"] .win.maximized { border-radius: 0; }
   html[data-os="windows"] .win-bar { height: 34px; padding: 0 0 0 12px; cursor: default; }
@@ -1343,7 +1343,7 @@ body.lp-open .dock { z-index: 650; }
 }
 
 /* Windows-style motion: quicker and snappier than the macOS genie */
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
   html[data-os="windows"] .win {
     animation: winInWindows 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
     transition: transform 0.22s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.18s ease-out, box-shadow 0.3s;
@@ -1439,7 +1439,7 @@ body.lp-open .dock { z-index: 650; }
 .sys-none { font-size: 0.82rem; color: var(--muted); text-align: center; padding: 1rem 0; }
 
 /* phones: the list first, then a pane with a back button (like iOS Settings) */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
   .sys { grid-template-columns: 1fr; }
   .sys-side { background: none; border: 0; padding: 0.75rem; }
   .sys-nav button { padding: 0.55rem 0.6rem; font-size: 0.95rem; }
@@ -1679,7 +1679,7 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
    Its height follows Settings → Dock size.
    ───────────────────────────────────────── */
 .tb-only, .tb-glyph, .tb-tray { display: none; }
-@media (min-width: 761px) {
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
   html[data-os="windows"] {
     --tb: calc(var(--dock-icon, 54px) * 0.89);
     --tb-tile: calc(var(--tb) - 8px);
@@ -1771,3 +1771,13 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
   html[data-os="windows"][data-dock="auto"] body.dock-shown .dock,
   html[data-os="windows"][data-dock="auto"] .dock:focus-within { transform: none; }
 }
+
+/* ─────────────────────────────────────────
+   Phone Preview: the phone version of this site in a window
+   ───────────────────────────────────────── */
+.resume-phone, .ph-card, .ph-search, .ph-home { display: none; } /* phone.css shows these */
+.pv { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem 0.8rem; }
+.pv .seg button { padding: 0.3rem 1.4rem; }
+.win[data-app="phone"] .win-body { overflow: hidden; }
+.pv-screen { flex: 1; min-height: 0; width: 100%; max-width: 430px; border: 7px solid #08080b; border-radius: 40px; background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
+.win.dragging iframe, .win.resizing iframe { pointer-events: none; }
