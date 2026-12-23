@@ -1505,6 +1505,7 @@ APP_INIT.snake = (win) => {
   return {
     pause: () => { if (state === 'running') togglePause(); },
     resume: () => {},
+    resetBest: () => { best = 0; store.set(BEST_KEY, 0); updateScore(); },
     destroy: () => {
       clearTimeout(timer);
       ro.disconnect();
@@ -1631,6 +1632,7 @@ APP_INIT.memory = (win) => {
   return {
     pause: stopClock,
     resume: () => { if (moves || first) startClock(); },
+    resetBest: () => { best = 0; store.set(BEST_KEY, 0); bestEl.textContent = '—'; },
     destroy: () => { clearInterval(ticker); clearTimeout(flipBack); },
   };
 };
@@ -2350,7 +2352,10 @@ APP_INIT.puzzle = (win) => {
   $('.pz-again', win).addEventListener('click', shuffle);
   shuffle();
 
-  return { destroy: () => document.removeEventListener('keydown', onKey) };
+  return {
+    resetBest: () => { best = 0; store.set(BEST_KEY, 0); bestEl.textContent = '—'; },
+    destroy: () => document.removeEventListener('keydown', onKey),
+  };
 };
 
 // ── Trash ────────────────────────────────
