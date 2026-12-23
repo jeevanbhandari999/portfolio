@@ -136,6 +136,34 @@ DOCK_APPS.forEach((id, i) => {
 const startBtn = dock.querySelector('[data-dock="launchpad"]');
 startBtn.insertAdjacentHTML('beforeend', '<i class="tb-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="9.3" height="9.3" rx="1.6"/><rect x="12.7" y="2" width="9.3" height="9.3" rx="1.6"/><rect x="2" y="12.7" width="9.3" height="9.3" rx="1.6"/><rect x="12.7" y="12.7" width="9.3" height="9.3" rx="1.6"/></svg></i>');
 startBtn.insertAdjacentHTML('afterend', '<button class="dock-item tb-only" data-dock="search" aria-label="Search"><i class="tb-glyph tb-find" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.8 15.8 5 5"/></svg></i><span class="tip">Search</span></button>');
+// Right corner of the taskbar: status (opens Displays), clock (opens the clock
+// options) and the thin "show desktop" strip
+dock.insertAdjacentHTML('beforeend', `<div class="tb-tray">
+  <button class="tb-btn tb-status" aria-label="Display settings" title="Display settings"></button>
+  <button class="tb-btn tb-clock" title="Clock settings"><span class="tb-time"></span><span class="tb-date"></span></button>
+  <button class="tb-desk" aria-label="Show desktop" title="Show desktop"></button>
+</div>`);
+document.querySelectorAll('.mb-right > svg.mb-ico').forEach((i) => $('.tb-status', dock).appendChild(i.cloneNode(true)));
+$('.tb-status', dock).addEventListener('click', () => openSettings('displays'));
+$('.tb-clock', dock).addEventListener('click', () => openSettings('menubar'));
+// click once to clear the screen, again to bring the same windows back
+let sentAway = [];
+$('.tb-desk', dock).addEventListener('click', (e) => {
+  const byZ = (a, b) => a.style.zIndex - b.style.zIndex;
+  const showing = [...open.values()].filter((w) => !w.classList.contains('minimized')).sort(byZ);
+  if (showing.length) {
+    sentAway = showing;
+    [...showing].reverse().forEach(minimizeApp);
+  } else {
+    sentAway.filter((w) => open.get(w.dataset.app) === w).forEach((w) => {
+      w.classList.remove('minimized');
+      w.api?.resume?.();
+      focusWin(w);
+    });
+    sentAway = [];
+  }
+  if (e.detail) e.currentTarget.blur(); // a mouse click shouldn't hold an auto-hiding taskbar open
+});
 // the app in front gets the highlighted taskbar button
 function markFront() {
   const front = topWindow()?.dataset.app;
@@ -1100,6 +1128,10 @@ function tick() {
     clock.textContent = now.toLocaleString('en-US', opts).replace(/,/g, '');
   }
   clock.dateTime = now.toISOString();
+  // the taskbar clock (Windows style) follows the same options, on two lines
+  const { weekday, day, month, ...time } = opts;
+  $('.tb-time', dock).textContent = now.toLocaleTimeString('en-US', time);
+  $('.tb-date', dock).textContent = weekday || day ? now.toLocaleDateString('en-US', { timeZone: opts.timeZone, weekday, day, month }) : '';
 }
 tick();
 setInterval(tick, 1000);

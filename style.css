@@ -1678,7 +1678,7 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
    Taskbar: the dock in the Windows style (computers only)
    Its height follows Settings → Dock size.
    ───────────────────────────────────────── */
-.tb-only, .tb-glyph { display: none; }
+.tb-only, .tb-glyph, .tb-tray { display: none; }
 @media (min-width: 761px) {
   html[data-os="windows"] {
     --tb: calc(var(--dock-icon, 54px) * 0.89);
@@ -1707,7 +1707,16 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
   }
   html[data-os="windows"][data-theme="light"] .dock { border-top-color: rgba(0, 0, 0, 0.1); }
   /* equal room on both sides keeps the icons centred */
-  html[data-os="windows"] .dock::before, html[data-os="windows"] .dock::after { content: ""; flex: 1 1 0; }
+  html[data-os="windows"] .dock::before { content: ""; flex: 1 1 0; }
+  html[data-os="windows"] .tb-tray { flex: 1 1 0; min-width: max-content; display: flex; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+  .tb-btn { display: flex; align-items: center; height: var(--tb-tile); padding: 0 8px; border-radius: 5px; font-size: 0.74rem; line-height: 1.35; }
+  .tb-btn:hover { background: var(--tb-hover); }
+  .tb-status { gap: 8px; }
+  .tb-clock { flex-direction: column; align-items: flex-end; justify-content: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tb-desk { width: 12px; height: 100%; margin-left: 2px; border-left: 1px solid transparent; }
+  .tb-desk:hover { background: var(--tb-hover); border-left-color: rgba(127, 127, 127, 0.5); }
+  /* taskbar always showing: its clock and status replace the ones in the menu bar */
+  html[data-os="windows"]:not([data-dock="auto"]) :is(.mb-clock, .mb-right > svg.mb-ico) { display: none; }
 
   html[data-os="windows"] .dock-item {
     display: grid;
