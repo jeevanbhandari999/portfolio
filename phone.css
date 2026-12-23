@@ -1,0 +1,282 @@
+/* ─────────────────────────────────────────
+   Phone version. Loaded only on phones (see the media attribute in index.html).
+   html[data-phone] is "ios" or "android": both share the layout here and
+   differ in colours, shapes, type and motion.
+   ───────────────────────────────────────── */
+html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body, button, a { -webkit-tap-highlight-color: transparent; }
+button, a, .dock-item { touch-action: manipulation; }
+
+/* ── Colours and shapes ── */
+html[data-phone="ios"] {
+  --font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --ph-bg: #000;
+  --card: #1c1c1e;
+  --card-hover: #2c2c2e;
+  --line: rgba(120, 120, 128, 0.32);
+  --muted: #98989f;
+  --ph-r: 14px;
+}
+html[data-phone="ios"][data-theme="light"] { --ph-bg: #f2f2f7; --card: #fff; --card-hover: #e5e5ea; --line: rgba(60, 60, 67, 0.18); --muted: #6c6c72; }
+html[data-phone="android"] {
+  --font: Roboto, "Google Sans", system-ui, "Inter", sans-serif;
+  --ph-bg: #141218;
+  --card: #26232c;
+  --card-hover: #36343b;
+  --line: rgba(202, 196, 208, 0.16);
+  --muted: #cac4d0;
+  --ph-r: 22px;
+}
+html[data-phone="android"][data-theme="light"] { --ph-bg: #fdf7ff; --card: #f0eaf5; --card-hover: #e6e0e9; --line: rgba(73, 69, 79, 0.16); --muted: #5a5560; }
+html[data-phone][data-contrast="more"] { --muted: #d6d6dc; --line: rgba(255, 255, 255, 0.4); }
+html[data-phone][data-contrast="more"][data-theme="light"] { --muted: #3a3a3f; --line: rgba(0, 0, 0, 0.4); }
+html[data-phone] { --glass: var(--card); --glass-strong: var(--ph-bg); --menubar: env(safe-area-inset-top, 0px); --ph-foot: calc(22px + env(safe-area-inset-bottom, 0px)); }
+
+/* A real phone already shows its own clock and battery; only the preview draws them */
+.menubar { display: none; }
+html[data-preview] { --menubar: 40px; }
+html[data-preview] .menubar { display: flex; z-index: 720; height: 40px; padding: 0 1.4rem; font-size: 0.88rem; }
+html[data-preview] :is(.mb-search, .tb-tray) { display: none; }
+html[data-preview][data-theme="light"] body:not(.app-open) .menubar { color: #fff; }
+.desk-only { display: none !important; }
+
+/* ── Home screen ── */
+.desktop { display: flex; flex-direction: column; gap: 1.7rem; padding: 1rem 1.15rem 0; touch-action: none; }
+html[data-wp="photos"] .wp-shade { background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.5)); }
+.ph-card {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  width: 100%;
+  padding: 1rem;
+  text-align: left;
+  color: #fff;
+  background: rgba(24, 22, 32, 0.5);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 26px;
+  transition: transform 0.2s var(--ease);
+}
+.ph-card:active { transform: scale(0.97); }
+.ph-card img { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; }
+.ph-card > span { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+.ph-card b { font-size: 1.16rem; font-weight: 700; letter-spacing: -0.01em; }
+.ph-role { font-size: 0.86rem; opacity: 0.85; }
+.ph-card small { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem; font-size: 0.76rem; opacity: 0.8; }
+
+.icons { position: static; grid-template-columns: repeat(4, 1fr); gap: 1.35rem 0.4rem; }
+/* these four live in the dock, and the card above does Welcome's job */
+.d-icon:is([data-app="readme"], [data-app="about"], [data-app="experience"], [data-app="projects"], [data-app="contact"]) { display: none; }
+.d-icon { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; border: 0; }
+.d-icon .app-ico { width: 60px; height: 60px; filter: none; transition: filter 0.15s; }
+.d-icon:active .app-ico, .dock-item:active .app-ico { filter: brightness(0.7); }
+.d-icon:hover .app-ico { transform: none; }
+html[data-wp] .d-icon span, .d-icon span, .d-icon.selected span {
+  padding: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: #fff;
+  background: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.ph-search { position: absolute; display: flex; align-items: center; color: #fff; }
+.ph-search svg { flex: none; }
+.dock { transition: transform 0.35s var(--ease), opacity 0.3s; }
+body.app-open .dock { opacity: 0; }
+
+/* iOS: glass dock, small search pill above it */
+html[data-phone="ios"] .dock { width: calc(100% - 22px); height: 88px; padding: 0 0.9rem; align-items: center; border-radius: 32px; bottom: calc(11px + env(safe-area-inset-bottom, 0px)); background: rgba(60, 56, 72, 0.38); border: 0.5px solid rgba(255, 255, 255, 0.18); box-shadow: none; }
+html[data-phone="ios"] .ph-search { left: 50%; bottom: calc(113px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 0.3rem; padding: 0.42rem 0.85rem; border-radius: 99px; font-size: 0.8rem; font-weight: 500; background: rgba(60, 56, 72, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html[data-phone="ios"] .ph-search svg { width: 13px; height: 13px; }
+
+/* Android: round icons, no dock tray, a full search bar at the bottom */
+html[data-phone="android"] .ph-card { border: 0; border-radius: 30px; background: rgba(38, 35, 44, 0.82); }
+html[data-phone="android"] :is(.d-icon, .dock-item, .lp-app, .sl-item) .app-ico { border-radius: 50%; overflow: hidden; }
+html[data-phone="android"] :is(.d-icon, .dock-item, .sl-item) .app-ico svg { display: block; transform: scale(1.06); }
+html[data-phone="android"] .dock { width: 100%; height: 64px; padding: 0 1.15rem; align-items: center; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="android"] .ph-search { left: 1.15rem; right: 1.15rem; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); height: 52px; gap: 0.75rem; padding: 0 1.2rem; border-radius: 99px; font-size: 1rem; color: var(--text); background: var(--card); }
+html[data-phone="android"] .ph-search svg { width: 20px; height: 20px; color: var(--accent); }
+.dock-item::after { display: none; }
+
+/* ── Apps ── */
+.win, .win.maximized {
+  background: var(--ph-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+.win:focus-visible { outline: none; }
+.win[data-app="terminal"] { background: #0c0b12; --text: #f4f1fa; --muted: #a8a2bd; }
+.win-bar, html[data-theme="light"] .win-bar { flex: none; height: calc(54px + var(--menubar)); padding: var(--menubar) 0.75rem 0; background: none; border: 0; }
+.win > .win-body { padding-bottom: var(--ph-foot); overscroll-behavior: contain; scrollbar-width: none; }
+.win-body::-webkit-scrollbar { display: none; }
+.win-ico { display: none !important; }
+.win-title { position: static; order: 1; flex: 1; transform: none; font-size: 1.06rem; font-weight: 600; color: var(--text); }
+.win .lights { order: 0; margin: 0; }
+.win .lights .light.close { position: relative; width: 38px; height: 38px; border-radius: 50%; font-size: 0; box-shadow: none; }
+.win .lights .light.close::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--text);
+  -webkit-mask: var(--back) center / 22px no-repeat;
+  mask: var(--back) center / 22px no-repeat;
+}
+.light.close:active { opacity: 0.55; }
+
+html[data-phone="ios"] {
+  --back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.5 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-phone="ios"] .light.close { background: var(--card) !important; }
+html[data-phone="ios"] .win-title { text-align: center; padding-right: 38px; }
+html[data-phone="android"] {
+  --back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 12H5m6.5-6.5L5 12l6.5 6.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-phone="android"] .light.close { background: none !important; }
+html[data-phone="android"] .win-bar { height: calc(62px + var(--menubar)); padding-left: 0.5rem; }
+html[data-phone="android"] .win-title { padding-left: 0.6rem; font-size: 1.35rem; font-weight: 400; }
+
+/* motion: iOS grows from the icon, Android rises and fades */
+.win { animation: phZoom 0.42s cubic-bezier(0.2, 0.9, 0.25, 1); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.28s ease-in, border-radius 0.3s; }
+.win.closing { transform: scale(0.12); opacity: 0; border-radius: 80px; }
+@keyframes phZoom { from { transform: scale(0.14); opacity: 0; border-radius: 80px; } 35% { opacity: 1; } }
+.win.ph-push { animation: phPush 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.win.ph-push.closing { transform: translateX(100%); opacity: 1; border-radius: 0; }
+@keyframes phPush { from { transform: translateX(100%); } }
+html[data-phone="android"] .win { animation: phRise 0.3s cubic-bezier(0.05, 0.7, 0.1, 1); transition-duration: 0.2s; }
+html[data-phone="android"] .win.closing { transform: translateY(7%) scale(0.97); opacity: 0; border-radius: 28px; }
+@keyframes phRise { from { transform: translateY(9%) scale(0.97); opacity: 0; border-radius: 28px; } }
+[data-motion="reduce"] .win { animation: none !important; transition: none !important; }
+
+/* the bar at the bottom that goes home */
+
+body.app-open .ph-home { display: block; position: fixed; left: 50%; bottom: env(safe-area-inset-bottom, 0px); z-index: 740; width: 190px; height: 22px; transform: translateX(-50%); touch-action: none; }
+.ph-home::after { content: ""; position: absolute; left: 50%; bottom: 8px; width: 132px; height: 5px; margin-left: -66px; border-radius: 9px; background: var(--text); opacity: 0.75; }
+html[data-phone="android"] .ph-home::after { width: 100px; height: 4px; margin-left: -50px; opacity: 0.6; }
+body.locked .ph-home { display: none; }
+
+/* ── What's inside each app ── */
+.about-hero { border: 0; padding-bottom: 0.4rem; background: none; }
+.about-body { padding-top: 1rem; }
+.facts { padding: 0 1rem; border-radius: var(--ph-r); background: var(--card); }
+.facts > div:last-child { border-bottom: 0; }
+
+/* Projects: a list, with no hover-only delete buttons */
+.finder-side { padding: 0.2rem 1rem 0.8rem; gap: 0.5rem; background: none; border: 0; scrollbar-width: none; }
+.finder-side::-webkit-scrollbar, .notes-list::-webkit-scrollbar { display: none; }
+.finder-side button, .notes-list button { flex: none; padding: 0.5rem 0.95rem; border-radius: 99px; font-size: 0.86rem; background: var(--card); }
+.finder-side button.active, .notes-list button[aria-selected="true"] { background: var(--accent); color: #fff; }
+html[data-phone="android"] :is(.finder-side, .notes-list) button { border-radius: 10px; }
+.finder .finder-grid { display: block; margin: 0 1rem; padding: 0; flex: none; border-radius: var(--ph-r); background: var(--card); overflow: hidden; }
+.finder .file { display: grid; grid-template-columns: 42px 1fr 10px; align-items: center; justify-items: start; gap: 0 0.9rem; padding: 0.8rem 1rem; text-align: left; border-radius: 0; }
+.finder .file.hide { display: none; }
+.finder .file + .file { box-shadow: inset 0 1px 0 var(--line); }
+.finder .file:active { background: var(--card-hover); }
+.finder .file > * { grid-column: 2; }
+.finder .file .file-ico { grid-column: 1; grid-row: 1 / span 3; width: 42px; height: 36px; margin: 0; transform: none; }
+.finder .file::after { content: ""; grid-column: 3; grid-row: 1 / span 3; width: 8px; height: 8px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: 0.7; }
+.finder .file b { font-size: 1rem; font-weight: 500; }
+.finder .file small { font-size: 0.83rem; }
+.finder .file-meta { font-size: 0.75rem; }
+.finder .file-new { position: static; grid-column: 2; grid-row: auto; margin-bottom: 0.15rem; }
+.finder .file-del { display: none; }
+.finder-status { border: 0; padding: 0.9rem 1.4rem; }
+
+.notes-side { padding: 0.2rem 1rem 0.6rem; border: 0; background: none; }
+.notes-side > .mono { display: none; }
+.notes-list { gap: 0.5rem; scrollbar-width: none; }
+
+.resume-bar, .resume-pdf { display: none; }
+.resume-phone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; height: 100%; padding: 1.5rem 1.5rem 5rem; }
+.resume-phone .app-ico { width: 104px; height: 104px; }
+.resume-phone .muted { margin: -0.4rem 0 1rem; }
+.resume-phone .btn { width: min(280px, 100%); padding: 0.85rem; text-align: center; justify-content: center; border-radius: var(--ph-r); font-size: 1rem; }
+
+/* Settings: grouped lists, one back button (the one at the top) */
+.sys-side { padding: 0.2rem 1rem 1rem; gap: 1.1rem; }
+.sys-search { padding: 0.6rem 0.8rem; border: 0; border-radius: 11px; background: var(--card) !important; }
+html[data-phone="android"] .sys-search { border-radius: 99px; padding: 0.85rem 1.1rem; }
+.sys-search input, .sl-field input, .term-input { font-size: 16px !important; } /* under 16px iOS zooms the page in */
+.sys-nav { gap: 1.1rem; scrollbar-width: none; }
+.sys-group, .sys-nav .sys-me { border-radius: var(--ph-r); background: var(--card) !important; overflow: hidden; }
+.sys-group { gap: 0; }
+.sys-nav button { position: relative; min-height: 50px; gap: 0.85rem; padding: 0.5rem 2.2rem 0.5rem 0.9rem; font-size: 1rem; border-radius: 0; }
+.sys-nav .sys-me { padding: 0.8rem 2.2rem 0.8rem 0.9rem !important; }
+.sys-me img { width: 54px; height: 54px; }
+.sys-me b { font-size: 1.12rem; }
+.sys-me small { font-size: 0.84rem; }
+.sys-nav button:active { background: var(--card-hover) !important; }
+.sys-group button + button::before { content: ""; position: absolute; top: 0; left: 3.5rem; right: 0; height: 1px; background: var(--line); }
+.sys-nav button::after { content: ""; position: absolute; right: 1rem; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: 0.6; }
+html[data-phone="android"] .sys-nav button::after { display: none; }
+.sys-ico { width: 30px; height: 30px; border-radius: 7px; }
+.sys-ico svg { width: 21px; height: 21px; }
+html[data-phone="android"] .sys-ico { width: 36px; height: 36px; border-radius: 50%; }
+/* there's no dock size, menu bar or keyboard shortcut on a phone */
+.sys-nav button:is([data-pane="dock"], [data-pane="menubar"], [data-pane="spotlight"]) { display: none; }
+.sys-arrows { display: none; }
+.sys-head { padding: 0.2rem 1.2rem 0.7rem; }
+.sys-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+html[data-phone="android"] .sys-title { font-weight: 400; letter-spacing: 0; }
+.sys-body { padding: 0 1rem 1.5rem; scrollbar-width: none; }
+.sys-card { border: 0; border-radius: var(--ph-r); }
+.sys-card .set-row { min-height: 52px; font-size: 0.98rem; }
+.set-row:has(> :is(.seg, .look-picks, .swatches, .sys-slider)) { flex-wrap: wrap; padding: 0.85rem 0; }
+.set-row > :is(.seg, .look-picks, .swatches, .sys-slider) { flex: 1 0 100%; width: 100%; }
+.set-row .look-picks { display: flex; justify-content: space-around; }
+.set-row .swatches { justify-content: space-between; gap: 0.3rem; }
+.seg { background: var(--ph-bg); border-radius: 10px; }
+.seg button { flex: 1; min-height: 34px; font-size: 0.86rem; border-radius: 8px; }
+html[data-phone="android"] .seg, html[data-phone="android"] .seg button { border-radius: 99px; }
+
+.g-btn { min-height: 38px; }
+
+/* ── Search, messages, lock screen ── */
+.spotlight { padding: calc(var(--menubar) + 14px) 0.8rem 1rem; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.sl-panel, html[data-theme="light"] .sl-panel { border: 0; border-radius: 22px; background: var(--card); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="android"] .sl-panel { border-radius: 28px; }
+.sl-item { padding: 0.6rem 0.7rem; }
+.sl-item .app-ico { width: 40px; height: 40px; }
+.toast { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); background: var(--card); white-space: nowrap; }
+body:not(.app-open) .toast { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+
+.lock { padding: calc(var(--menubar) + 8vh) 1.8rem calc(34px + env(safe-area-inset-bottom, 0px)); background: rgba(8, 7, 14, 0.18); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); touch-action: none; }
+.lock-time { font-size: 6.4rem; }
+.lock-avatar { width: 78px; height: 78px; }
+.lock-enter { margin-top: 1.4rem; background: none; border: 0; }
+html[data-phone="android"] .lock-clock { align-self: flex-start; align-items: flex-start; flex-direction: column-reverse; }
+html[data-phone="android"] .lock-time { font-weight: 300; letter-spacing: -0.03em; }
+html[data-phone="android"] .lock-date { font-weight: 400; margin: 0.4rem 0 0 0.3rem; }
+
+/* ── Small and sideways phones ── */
+@media (max-height: 640px) { .desktop { gap: 1rem; } .ph-card { padding: 0.75rem; } .ph-card img { width: 50px; height: 50px; } .icons { row-gap: 0.8rem; } .d-icon .app-ico { width: 54px; height: 54px; } }
+@media (max-height: 500px) {
+  .ph-card { display: none; }
+  .desktop { padding: 0.9rem max(1.15rem, env(safe-area-inset-left)) 0; }
+  .icons { grid-template-columns: repeat(8, 1fr); }
+  html[data-phone] .dock { width: min(430px, 90%); }
+  html[data-phone="android"] .dock { left: 27%; width: 46%; bottom: 18px; }
+  html[data-phone="android"] .ph-search { left: 54%; bottom: 24px; }
+  .lock { padding-top: 5vh; }
+  .lock-time { font-size: 4rem; }
+  .lock-avatar { display: none; }
+}
+
+/* ── Finishing touches ── */
+.ph-card, .ph-search { transition: transform 0.2s var(--ease), opacity 0.5s var(--ease); }
+body.locked :is(.ph-card, .ph-search) { opacity: 0; }
+.sys-card .set-row:has(+ .desk-only) { border-bottom: 0; }
+html[data-theme="light"] .t-org { color: #b45309; }
+.pz-tile span { color: #fff; }
