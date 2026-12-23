@@ -280,3 +280,43 @@ body.locked :is(.ph-card, .ph-search) { opacity: 0; }
 .sys-card .set-row:has(+ .desk-only) { border-bottom: 0; }
 html[data-theme="light"] .t-org { color: #b45309; }
 .pz-tile span { color: #fff; }
+
+/* ── App drawer (swipe up on the home screen) ── */
+.dock { touch-action: none; }
+body.app-open .desktop { touch-action: auto; }
+.launchpad { display: block; padding: 0; }
+html[data-phone] .lp-panel {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding-top: calc(var(--menubar) + 24px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: translateY(100%);
+  transition: transform 0.2s ease-in;
+}
+html[data-phone] .launchpad.open .lp-panel { transform: none; transition: transform 0.38s cubic-bezier(0.2, 0.85, 0.2, 1); }
+html[data-phone="android"] .lp-panel { background: var(--ph-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="ios"] .lp-panel { background: rgba(20, 19, 28, 0.62); }
+html[data-phone="ios"][data-theme="light"] .lp-panel { background: rgba(242, 242, 247, 0.8); }
+.lp-panel::before { content: ""; position: absolute; top: calc(var(--menubar) + 9px); left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 9px; background: var(--muted); opacity: 0.6; }
+.lp-head { margin: 0 1.15rem; padding: 0; border: 0; }
+.lp-logo, .lp-cats { display: none; }
+.lp-search { height: 48px; padding: 0 1.1rem; border-radius: 13px; font-size: 16px; font-weight: 400; letter-spacing: 0; background: rgba(120, 120, 128, 0.24); }
+html[data-phone="android"] .lp-search { height: 54px; border-radius: 99px; background: var(--card); }
+html[data-phone] .lp-search::placeholder { color: var(--muted); }
+.lp-scroll { flex: 1; min-height: 0; padding: 1.3rem 0.9rem calc(var(--ph-foot) + 1rem); scrollbar-width: none; overscroll-behavior: contain; }
+.lp-grid { grid-template-columns: repeat(4, 1fr); gap: 1.2rem 0.2rem; }
+.lp-recent .lp-app:nth-child(n + 5), .lp-app[data-open="trash"] { display: none; }
+.lp-app { padding: 0; }
+.lp-app:hover { background: none; }
+.lp-app .app-ico, .lp-app:hover .app-ico { width: 60px; height: 60px; filter: none; transform: none; }
+.lp-app:active .app-ico { filter: brightness(0.7); }
+html[data-phone="android"] .lp-app .app-ico svg { display: block; transform: scale(1.06); }
+.lp-app span { font-size: 0.75rem; }
+.lp-rule { background: var(--line); }
+body.lp-open .dock { z-index: 400; opacity: 0; pointer-events: none; }
+body.lp-open .ph-home { display: block; position: fixed; left: 50%; bottom: env(safe-area-inset-bottom, 0px); z-index: 740; width: 190px; height: 22px; transform: translateX(-50%); touch-action: none; }
+@media (max-height: 500px) { .lp-grid { grid-template-columns: repeat(8, 1fr); } .lp-recent, .lp-rule { display: none; } }
