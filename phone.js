@@ -1,0 +1,123 @@
+/* ─────────────────────────────────────────
+   Phone: home screen, gestures and back navigation.
+   The look is in phone.css (iOS or Android, from html[data-phone]).
+   ───────────────────────────────────────── */
+const inPreview = 'preview' in document.documentElement.dataset; // Phone Preview on a computer
+
+// ── Home screen ──────────────────────────
+// A card that says who this is, then the apps that aren't already in the dock.
+iconsEl.insertAdjacentHTML('beforebegin', `
+  <button class="ph-card" data-open="about">
+    <img src="assets/jeevan.jpg" alt="" width="64" height="64">
+    <span><b>Jeevan Bhandari</b><span class="ph-role">iOS Engineer · Flutter Developer</span>
+    <small><i class="dot"></i><span class="ph-now"></span></small></span>
+  </button>`);
+[['github', 'GitHub', GITHUB_URL], ['linkedin', 'LinkedIn', LINKEDIN_URL]].forEach(([id, label, href]) => {
+  iconsEl.insertAdjacentHTML('beforeend', `<a class="d-icon ph-link" href="${href}" target="_blank" rel="noopener"><i class="app-ico">${appIcon(id)}</i><span>${label}</span></a>`);
+});
+desktop.insertAdjacentHTML('beforeend', `
+  <button class="ph-search" aria-label="Search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Zm4.7-1.8L20 20"/></svg><span>Search</span>
+  </button>`);
+$('.ph-search').addEventListener('click', () => openSpotlight());
+
+const phNow = () => {
+  $('.ph-now').textContent = `${new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Kathmandu', hour: 'numeric', minute: '2-digit' })} in Kathmandu`;
+};
+phNow();
+setInterval(phNow, 5000);
+
+// ── Opening apps ─────────────────────────
+// From the home screen an app grows out of the icon you tapped;
+// from inside another app it slides in on top.
+let tapX = innerWidth / 2;
+let tapY = innerHeight / 2;
+document.addEventListener('pointerdown', (e) => {
+  const icon = e.target.closest?.('.d-icon, .dock-item, .ph-card');
+  if (!icon) return;
+  const r = icon.getBoundingClientRect();
+  tapX = r.left + r.width / 2;
+  tapY = r.top + r.height / 2;
+}, true);
+
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+let homeTint = themeMeta.content;
+let holding = !!history.state?.ph; // one history entry stands for "an app is open"
+
+new MutationObserver((changes) => {
+  if (!isPhone()) return;
+  changes.flatMap((c) => [...c.addedNodes]).forEach((win) => {
+    win.classList.toggle('ph-push', open.size > 1);
+    win.style.transformOrigin = `${tapX}px ${tapY}px`;
+    $('.light.close', win).setAttribute('aria-label', 'Back');
+  });
+  if (open.size && !holding && !inPreview) { history.pushState({ ph: 1 }, ''); holding = true; }
+}).observe(winLayer, { childList: true });
+
+// the browser's own bars match whatever is on screen
+new MutationObserver(() => {
+  if (!isPhone()) return;
+  const inApp = document.body.classList.contains('app-open');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--ph-bg').trim();
+  if (themeMeta.content !== bg) homeTint = themeMeta.content;
+  themeMeta.content = inApp ? bg : homeTint;
+}).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+// ── Going back ───────────────────────────
+const settingsPane = (win) => win?.dataset.app === 'settings' && $('.sys', win).dataset.view === 'pane';
+function phoneBack() {
+  const win = topWindow();
+  if (spotlightOpen()) closeSpotlight();
+  else if (settingsPane(win)) $('.sys-back', win).click();
+  else if (win) closeApp(win);
+}
+function goHome() {
+  const top = topWindow();
+  [...open.values()].forEach((w) => {
+    if (w !== top) w.style.display = 'none';
+    else w.classList.remove('ph-push');
+    closeApp(w);
+  });
+}
+// one back button for everything: inside Settings it returns to the list first
+document.addEventListener('click', (e) => {
+  const win = e.target.closest?.('.light.close')?.closest('.win');
+  if (!win || !isPhone() || !settingsPane(win)) return;
+  e.stopPropagation();
+  phoneBack();
+}, true);
+// the phone's own back button or swipe goes back in here instead of leaving the site
+addEventListener('popstate', () => {
+  if (!isPhone() || inPreview) return;
+  holding = false;
+  if (!open.size) { history.back(); return; } // everything was closed already: really leave
+  phoneBack();
+  if (open.size) { history.pushState({ ph: 1 }, ''); holding = true; }
+});
+
+// ── Gestures ─────────────────────────────
+document.body.insertAdjacentHTML('beforeend', '<button class="ph-home" aria-label="Home screen"></button>');
+const homeBar = $('.ph-home');
+homeBar.addEventListener('click', goHome);
+
+// calls fn(dy) after a mostly vertical swipe
+function onSwipe(el, fn) {
+  let from = null;
+  el.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    from = null;
+    if (isPhone() && Math.abs(dy) > 45 && Math.abs(dy) > Math.abs(dx) * 1.5) fn(dy);
+  });
+}
+homeBar.addEventListener('pointerdown', (e) => homeBar.setPointerCapture(e.pointerId));
+onSwipe(homeBar, (dy) => { if (dy < 0) goHome(); });
+onSwipe(lockEl, (dy) => { if (dy < 0) unlock(); });
+// home screen: pull down on iOS, swipe up on Android, for search
+onSwipe(desktop, (dy) => {
+  if (open.size) return;
+  const android = document.documentElement.dataset.phone === 'android';
+  if (android ? dy < 0 : dy > 0) openSpotlight();
+});
