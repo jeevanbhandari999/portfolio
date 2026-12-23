@@ -1781,3 +1781,7 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
 .win[data-app="phone"] .win-body { overflow: hidden; }
 .pv-screen { flex: 1; min-height: 0; width: 100%; max-width: 430px; border: 7px solid #08080b; border-radius: 40px; background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
 .win.dragging iframe, .win.resizing iframe { pointer-events: none; }
+
+/* Home screen pages: phone.css lays these out for the iOS style */
+.ph-pages, .ph-page { display: contents; }
+.ph-more, .ph-dots { display: none; }

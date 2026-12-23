@@ -318,3 +318,26 @@ html[data-phone="android"] .lp-app .app-ico svg { display: block; transform: sca
 body.lp-open .dock { z-index: 400; opacity: 0; pointer-events: none; }
 body.lp-open .ph-home { display: block; position: fixed; left: 50%; bottom: env(safe-area-inset-bottom, 0px); z-index: 740; width: 190px; height: 22px; transform: translateX(-50%); touch-action: none; }
 @media (max-height: 500px) { .lp-grid { grid-template-columns: repeat(8, 1fr); } .lp-recent, .lp-rule { display: none; } }
+
+/* ── Home screen pages (iOS: swipe sideways) ── */
+html[data-phone="ios"] .desktop { touch-action: pan-x; }
+html[data-phone="ios"] .ph-pages {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -1.15rem;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.ph-pages::-webkit-scrollbar { display: none; }
+html[data-phone="ios"] .ph-page { display: flex; flex-direction: column; flex: 0 0 100%; min-width: 0; padding: 0 1.15rem; gap: 1.7rem; scroll-snap-align: start; scroll-snap-stop: always; }
+.ph-more .d-icon { display: flex; }
+html[data-phone="ios"] .ph-dots { position: absolute; left: 50%; bottom: calc(148px + env(safe-area-inset-bottom, 0px)); display: flex; transform: translateX(-50%); transition: opacity 0.5s var(--ease); }
+.ph-dots button { padding: 8px 5px; background: none; border: 0; }
+.ph-dots button::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0.4; transition: opacity 0.2s; }
+.ph-dots button[aria-current]::before { opacity: 1; }
+body.locked .ph-dots { opacity: 0 !important; }
+@media (max-height: 640px) { html[data-phone="ios"] .ph-page { gap: 1rem; } }
