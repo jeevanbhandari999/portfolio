@@ -1199,6 +1199,7 @@ let lpCloseTimer = 0;
 
 function openLaunchpad() {
   if (lp.classList.contains('open')) return;
+  if (isPhone() && document.documentElement.dataset.phone !== 'android') return; // iPhones have no app drawer
   clearTimeout(lpCloseTimer);
   closeCtx();
   closeMbMenu();
