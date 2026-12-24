@@ -233,3 +233,24 @@ html[data-theme="light"] .ck-cities path[fill="#f4ecc8"] { fill: #7a77b8; }
   .cal-day { flex: 1; border: 0; border-top: 1px solid var(--line); }
   .cal-day input { font-size: 16px; }
 }
+
+/* ── Calculator ── */
+.calc { display: flex; flex-direction: column; height: 100%; padding: 0.9rem; gap: 0.7rem; }
+.calc-out { flex: 1; min-height: 84px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; overflow: hidden; padding: 0 0.4rem; }
+.calc-out small { min-height: 1.2em; max-width: 100%; overflow: hidden; white-space: nowrap; direction: rtl; unicode-bidi: plaintext; color: var(--muted); font-size: 0.86rem; }
+.calc-out output { font-size: calc(3.4rem * var(--fit, 1)); font-weight: 250; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.calc-keys button { height: 54px; border-radius: 99px; font-size: 1.3rem; background: rgba(127, 127, 137, 0.28); transition: filter 0.12s, transform 0.12s; }
+.calc-keys .fn { font-size: 1.1rem; background: rgba(150, 150, 160, 0.5); }
+.calc-keys .op { font-size: 1.55rem; color: #fff; background: #ff9500; }
+.calc-keys .op.on { color: #ff9500; background: #fff; }
+.calc-keys [data-k="0"] { grid-column: span 2; }
+.calc-keys button:hover { filter: brightness(1.12); }
+.calc-keys button:is(:active, .hit) { filter: brightness(1.35); transform: scale(0.96); }
+html[data-os="windows"] .calc-keys button { border-radius: 6px; }
+html[data-os="windows"] .calc-keys .op { background: var(--accent); }
+html[data-os="windows"] .calc-keys .op.on { color: var(--accent); background: #fff; }
+@media (max-width: 760px) { .calc-keys button, html[data-os="windows"] .calc-keys button { height: min(19vw, 11vh); border-radius: 99px; font-size: 1.7rem; } .calc-out output { font-size: calc(5rem * var(--fit, 1)); }
+  html[data-phone="ios"] .calc-keys .op { background: #ff9500; }
+  html[data-phone="ios"] .calc-keys .op.on { background: #fff; color: #ff9500; }
+}

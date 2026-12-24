@@ -26,6 +26,7 @@ const APPS = {
   weather: { title: 'Weather', label: 'Weather', w: 560, h: 660, keys: 'weather forecast temperature rain kathmandu pokhara' },
   clock: { title: 'Clock', label: 'Clock', w: 520, h: 600, keys: 'clock world time stopwatch timer countdown' },
   calendar: { title: 'Calendar', label: 'Calendar', w: 780, h: 560, hidden: true, keys: 'calendar date month event schedule' },
+  calculator: { title: 'Calculator', label: 'Calculator', w: 330, h: 520, hidden: true, keys: 'calculator math sum add' },
   games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
