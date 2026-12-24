@@ -821,6 +821,7 @@ const ACTIONS = [
   },
   { title: 'Play or Pause Music', sub: 'Music', icon: 'music', keys: 'music play pause song stop', run: () => Music.toggle() },
   { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next(true) },
+  { title: 'Make Me Smile', sub: 'A small celebration', icon: 'readme', keys: 'smile happy confetti celebrate party welcome hello', run: () => sayHello(true) },
   {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',
     run: async () => toast(await copyText(EMAIL) ? 'Email copied to clipboard' : `Couldn't copy. Email: ${EMAIL}`),
