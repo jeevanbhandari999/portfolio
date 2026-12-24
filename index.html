@@ -931,6 +931,19 @@
     </div>
   </template>
 
+  <template id="tpl-tiles">
+    <div class="game ti">
+      <div class="game-bar">
+        <span class="g-stat"><small class="mono">Score</small><b class="ti-score">0</b></span>
+        <span class="g-stat"><small class="mono">Best</small><b class="ti-best">0</b></span>
+        <span class="g-actions"><button class="g-btn ti-undo" disabled>Undo</button><button class="g-btn ti-new">New game</button></span>
+      </div>
+      <div class="mm-wrap"><div class="ti-board" role="img" aria-label="2048 board"></div><p class="sr-only ti-say" role="status"></p>
+        <div class="mm-done" hidden><div class="mm-done-card"><span class="mm-done-emoji" aria-hidden="true">✦</span><h3></h3><p class="muted"></p><button class="g-btn primary ti-again">Play again</button></div></div>
+      </div>
+    </div>
+  </template>
+
   <script src="icons.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>

@@ -271,3 +271,27 @@ html[data-os="windows"] .calc-keys .op.on { color: var(--accent); background: #f
 .pt .g-btn:disabled, .ti .g-btn:disabled { opacity: 0.45; cursor: default; }
 .pt-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0.9rem; container-type: size; }
 .pt-stage canvas { width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; border-radius: 6px; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); cursor: crosshair; touch-action: none; }
+
+/* ── 2048 ── */
+.ti-board { --size: min(100cqw, 100cqh, 460px); --gap: calc(var(--size) * 0.022); position: relative; width: var(--size); height: var(--size); padding: calc(var(--gap) / 2); display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 14px; background: rgba(127, 120, 140, 0.25); touch-action: none; }
+.ti .mm-wrap { touch-action: none; }
+.ti-board > i { margin: calc(var(--gap) / 2); border-radius: 9px; background: rgba(127, 120, 140, 0.22); }
+.ti-board > span { position: absolute; left: calc(var(--gap) / 2); top: calc(var(--gap) / 2); width: calc((100% - var(--gap)) / 4); height: calc((100% - var(--gap)) / 4); padding: calc(var(--gap) / 2); transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%)); transition: transform 0.12s ease-out; z-index: 1; }
+.ti-board > .under { z-index: 0; }
+.ti-board b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 9px; font-size: calc(var(--size) * 0.115 * min(1, 2.6 / var(--n, 1))); font-weight: 750; color: #fff; background: #3d3a35; }
+.ti-board .new b { animation: tiNew 0.2s var(--ease) 0.08s backwards; }
+.ti-board .pop b { animation: tiPop 0.2s var(--ease); }
+@keyframes tiNew { from { transform: scale(0); } }
+@keyframes tiPop { 50% { transform: scale(1.14); } }
+.ti-board [data-v="2"] b { background: #f3ebdd; color: #6d6357; }
+.ti-board [data-v="4"] b { background: #f0dfbf; color: #6d6357; }
+.ti-board [data-v="8"] b { background: #f5ad6e; }
+.ti-board [data-v="16"] b { background: #f58f58; }
+.ti-board [data-v="32"] b { background: #f3715a; }
+.ti-board [data-v="64"] b { background: #ea4f3a; }
+.ti-board [data-v="128"] b { background: #e8bd3f; }
+.ti-board [data-v="256"] b { background: #3fb68b; }
+.ti-board [data-v="512"] b { background: #2f9ad6; }
+.ti-board [data-v="1024"] b { background: #6b62e8; }
+.ti-board [data-v="2048"] b { background: linear-gradient(135deg, #ff5fa2, #ff9f43); box-shadow: 0 0 24px rgba(255, 120, 120, 0.6); }
+[data-motion="reduce"] .ti-board :is(span, b) { transition: none; animation: none; }

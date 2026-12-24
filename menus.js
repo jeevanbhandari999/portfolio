@@ -30,6 +30,7 @@ const APP_INFO = {
   snake: { about: 'Eat, grow and do not bite yourself.', tips: ['Steer with the arrow keys or WASD.', 'Space pauses and resumes.', 'It speeds up as you score.'] },
   memory: { about: 'Match the tools I work with, two cards at a time.', tips: ['Click two cards to flip them.', 'The clock starts on your first card.', 'Your best time is saved in your browser.'] },
   puzzle: { about: 'A sliding puzzle cut from the current wallpaper.', tips: ['Click a tile next to the gap, or use the arrow keys.', 'Game → Show Numbers makes it easier.'] },
+  tiles: { about: 'Slide the tiles, join the pairs and try to reach 2048.', tips: ['Use the arrow keys, WASD or a swipe.', 'Undo takes back your last move.', 'Your game is saved, so you can close it and come back.'] },
   music: { about: 'Original little tunes, played live by your browser. There are no audio files.', tips: ['Space plays and pauses, ← and → change song.', 'Minimise the window and the music keeps going.', 'The song in the menu bar opens this window.'] },
   photos: { about: 'The wallpaper collection as a gallery.', tips: ['Click a picture to open it, then use ← and →.', 'The heart adds a picture to Favourites.', 'Set as Wallpaper puts it on the desktop.'] },
   weather: { about: 'Live weather for places in Nepal, from Open-Meteo.', tips: ['Pick a place at the top.', 'The °C / °F button changes the unit.'] },

@@ -32,6 +32,7 @@ const APPS = {
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
+  tiles: { title: '2048', label: '2048', w: 460, h: 600, hidden: true, keys: 'game play 2048 tiles numbers merge' },
   site: { title: 'About This Site', label: 'About This Site', w: 380, h: 510, hidden: true },
   trash: { title: 'Trash', label: 'Trash', w: 640, h: 440, hidden: true, keys: 'trash bin deleted recycle empty delete' },
   phone: { title: 'Phone Preview', label: 'Phone Preview', w: 392, h: 820, hidden: true, keys: 'phone mobile ios iphone android preview' },
