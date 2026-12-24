@@ -1,0 +1,16 @@
+/* ─────────────────────────────────────────
+   Shared by the newer apps
+   Music, Photos, Weather, Clock, Calendar, Calculator, Paint and 2048.
+   ───────────────────────────────────────── */
+
+.gl { display: block; width: 22px; height: 22px; }
+:is(.mu, .ph-app, .wx, .ck, .cal, .calc, .pt, .ti, .hello) [hidden] { display: none !important; }
+:is(.mu, .ph-app, .wx, .ck, .cal, .calc, .pt, .ti) { user-select: none; -webkit-user-select: none; }
+
+/* three little bars: something is playing */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 13px; }
+.eq b { flex: 1; height: 100%; border-radius: 1px; background: currentColor; transform-origin: bottom; animation: eq 0.9s ease-in-out infinite alternate; }
+.eq b:nth-child(2) { animation-duration: 0.6s; animation-delay: -0.3s; }
+.eq b:nth-child(3) { animation-duration: 0.75s; animation-delay: -0.5s; }
+@keyframes eq { from { transform: scaleY(0.25); } }
+[data-motion="reduce"] .eq b { animation: none; transform: scaleY(0.6); }
