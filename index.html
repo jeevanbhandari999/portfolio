@@ -887,6 +887,21 @@
     </div>
   </template>
 
+  <template id="tpl-clock">
+    <div class="ck">
+      <div class="seg ck-tabs" role="radiogroup" aria-label="Clock">
+        <button role="radio" data-tab="world" aria-checked="true">World Clock</button><button role="radio" data-tab="watch" aria-checked="false">Stopwatch</button><button role="radio" data-tab="timer" aria-checked="false">Timer</button>
+      </div>
+      <section data-view="world"><div class="ck-face" aria-hidden="true"></div><p class="ck-here"></p><ul class="ck-cities"></ul></section>
+      <section data-view="watch" hidden><output class="ck-big ck-sw">00:00.00</output><div class="ck-btns"><button class="g-btn ck-lap" disabled>Lap</button><button class="g-btn primary ck-go">Start</button></div><ol class="ck-laps"></ol></section>
+      <section data-view="timer" hidden>
+        <div class="ck-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="ck-arc" cx="60" cy="60" r="54" pathLength="100"/></svg><output class="ck-big ck-left">05:00</output></div>
+        <div class="ck-presets"></div>
+        <div class="ck-btns"><button class="g-btn ck-reset">Reset</button><button class="g-btn primary ck-start">Start</button></div>
+      </section>
+    </div>
+  </template>
+
   <script src="icons.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>

@@ -24,6 +24,7 @@ const APPS = {
   music: { title: 'Music', label: 'Music', w: 820, h: 560, keys: 'music songs player audio sound lofi play listen' },
   photos: { title: 'Photos', label: 'Photos', w: 880, h: 600, keys: 'photos gallery pictures images album slideshow wallpaper' },
   weather: { title: 'Weather', label: 'Weather', w: 560, h: 660, keys: 'weather forecast temperature rain kathmandu pokhara' },
+  clock: { title: 'Clock', label: 'Clock', w: 520, h: 600, keys: 'clock world time stopwatch timer countdown' },
   games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
