@@ -1,0 +1,52 @@
+/* ─────────────────────────────────────────
+   Snake
+   ───────────────────────────────────────── */
+
+.snake-stage {
+  flex: 1;
+  min-height: 0;
+  margin: 1rem;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.snake-canvas {
+  display: block;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%), rgba(8, 7, 18, 0.55);
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+.sn-msg {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  border-radius: 99px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sn-msg[hidden] { display: none; }
+.dpad { display: none; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .dpad {
+    display: grid;
+    grid-template-areas: ". up ." "left . right" ". down .";
+    grid-template-columns: repeat(3, 58px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 6px;
+    justify-content: center;
+    padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom));
+  }
+  .dpad button { border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 1rem; color: var(--muted); }
+  .dpad button:active { background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--text); }
+  .dpad .up { grid-area: up; }
+  .dpad .left { grid-area: left; }
+  .dpad .right { grid-area: right; }
+  .dpad .down { grid-area: down; }
+}
