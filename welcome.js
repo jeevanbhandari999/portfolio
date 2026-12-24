@@ -116,6 +116,9 @@ helloEl.addEventListener('click', (e) => {
 // it steps aside as soon as the visitor opens something
 document.addEventListener('click', (e) => { if (!helloEl.contains(e.target) && e.target.closest('.dock-item, .d-icon, .ph-card, .lp-app')) hideHello(); }, true);
 
+TERM_CMDS.smile = () => { sayHello(true); return esc(kindLine()); };
+TERM_CMDS.music = () => { Music.toggle(); return `<span class="t-dim">${Music.playing ? `Playing “${esc(Music.song.title)}”. Type music again to pause.` : 'Paused.'}</span>`; };
+
 const inFrame = 'preview' in document.documentElement.dataset; // the Phone Preview stays quiet
 if (!inFrame) {
   if (deskReady) sayHello(); else document.addEventListener('desk-ready', () => sayHello(), { once: true });

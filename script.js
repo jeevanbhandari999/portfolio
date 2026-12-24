@@ -512,6 +512,8 @@ const COMMANDS = {
   contact: "Let's build something together.",
   open: 'open an app, e.g. open projects',
   play: 'play a game: snake, memory, puzzle or 2048',
+  music: 'play or pause a song',
+  smile: 'something to brighten your day',
   neofetch: 'system info, Jeevan edition',
   date: 'current time in Kathmandu',
   clear: 'clear the screen',
