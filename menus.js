@@ -36,6 +36,7 @@ const APP_INFO = {
   clock: { about: 'World clock, stopwatch and timer.', tips: ['A timer keeps running after you close the window.', 'Space starts and stops the stopwatch.'] },
   calendar: { about: 'A month at a glance, with your own notes on any day.', tips: ['Click a day, type something and press Return.', 'Events are saved only in your browser.'] },
   calculator: { about: 'Quick sums.', tips: ['Type on your keyboard: numbers, + − * / and Return.', 'Backspace removes the last digit.'] },
+  paint: { about: 'A small canvas for doodles.', tips: ['Pick a colour and a size, then draw.', '⌘Z or Ctrl Z undoes.', 'Your drawing is kept until you clear it.'] },
   trash: { about: 'Old files, and any projects you moved here.', tips: ['Click a file, then use the File menu or press Delete.', 'Put Back returns a project to Projects.', 'Nothing is really deleted: a reload brings it all back.'] },
   phone: { about: 'The phone version of this site, running in a small frame.', tips: ['Switch between iOS and Android at the top or in the View menu.', 'It is live: tap an app to open it.'] },
   site: { about: 'What this site is made of.', tips: ['File → View Source opens the code on GitHub.'] },

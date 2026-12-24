@@ -920,6 +920,17 @@
     </div>
   </template>
 
+  <template id="tpl-paint">
+    <div class="pt">
+      <div class="pt-bar">
+        <div class="pt-colors" role="radiogroup" aria-label="Colour"></div>
+        <label class="pt-size"><i></i><input type="range" class="sys-range" min="2" max="60" value="8" aria-label="Brush size"></label>
+        <span class="g-actions"><button class="g-btn pt-erase" aria-pressed="false">Eraser</button><button class="g-btn pt-undo" disabled>Undo</button><button class="g-btn pt-clear">Clear</button><button class="g-btn primary pt-save">Save</button></span>
+      </div>
+      <div class="pt-stage"><canvas width="1200" height="800" aria-label="Drawing canvas"></canvas></div>
+    </div>
+  </template>
+
   <script src="icons.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>
