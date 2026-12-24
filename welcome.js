@@ -3,8 +3,43 @@
    line and a few seconds of something falling (snow in December, petals in
    spring, confetti the rest of the year). Turn it off in Settings → Lock Screen.
    ───────────────────────────────────────── */
+const KIND_LINES = [
+  'You showed up today. That already counts.',
+  'Something good is closer than you think.',
+  'Small steps still climb big mountains.',
+  'Your next idea might be the one.',
+  'Take a breath. You are doing better than you think.',
+  'Good things grow slowly, like the Himalayas.',
+  'Be the reason someone smiles today.',
+  'Every expert once searched for the missing semicolon.',
+  'Tea first. Then the world.',
+  'It works on my machine, and I hope your day does too.',
+  'Today is a good day to make something.',
+  'Rest is part of the work.',
+  'You are allowed to enjoy this.',
+  'The view is worth the climb.',
+];
 const FALL = { snow: ['#ffffff', '#dcecff', '#bfdcff'], petals: ['#ffc2d9', '#ff9dc0', '#ffe0ec', '#f7a8c4'], confetti: ['#ffd23f', '#ff5e7a', '#38bdf8', '#34d399', '#a78bfa', '#fb923c'] };
 const season = (now = new Date()) => (now.getMonth() === 11 ? 'snow' : [2, 3].includes(now.getMonth()) ? 'petals' : 'confetti');
+
+function greeting(now = new Date()) {
+  const [m, d, h] = [now.getMonth() + 1, now.getDate(), now.getHours()];
+  if (m === 1 && d <= 3) return `Happy New Year ${now.getFullYear()}!`;
+  if (m === 12 && (d === 24 || d === 25)) return 'Merry Christmas!';
+  if (m === 12 && d === 31) return "Happy New Year's Eve!";
+  if (h < 5) return 'Hello, night owl';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return h < 22 ? 'Good evening' : 'A calm night to you';
+}
+// a different line each time, never the same twice in a row
+function kindLine() {
+  const last = +store.get('jb-kind-line');
+  let i = Math.floor(Math.random() * KIND_LINES.length);
+  if (i === last) i = (i + 1) % KIND_LINES.length;
+  store.set('jb-kind-line', String(i));
+  return KIND_LINES[i];
+}
 
 let sky = null; // the canvas while something is falling
 function letFall(kind) {
@@ -54,4 +89,34 @@ function letFall(kind) {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+const helloEl = document.createElement('div');
+helloEl.className = 'hello';
+helloEl.setAttribute('role', 'status');
+document.body.appendChild(helloEl);
+let helloTimer = 0;
+const hideHello = () => { clearTimeout(helloTimer); helloEl.classList.remove('show'); };
+// byHand: asked for from Spotlight or the terminal, so it shows even when switched off
+function sayHello(byHand, title) {
+  if (!byHand && loadSettings().hello === false) return;
+  const face = { snow: '❄️', petals: '🌸', confetti: '🎉' }[season()];
+  helloEl.innerHTML = `<i aria-hidden="true">${face}</i><span><b>${esc(title || greeting())}</b><small>${esc(kindLine())}</small></span><button class="hello-play">${glyph('play')}Play a song</button><button class="hello-x" aria-label="Close">×</button>`;
+  $('.hello-play', helloEl).hidden = Music.playing;
+  void helloEl.offsetWidth;
+  helloEl.classList.add('show');
+  clearTimeout(helloTimer);
+  helloTimer = setTimeout(hideHello, 9000);
+  letFall(byHand ? 'confetti' : season());
+}
+helloEl.addEventListener('click', (e) => {
+  if (e.target.closest('.hello-play')) { Music.play(1); toast(`Playing “${Music.song.title}”`); hideHello(); } // Momo Time, the happiest one
+  else if (e.target.closest('.hello-x')) hideHello();
+});
+// it steps aside as soon as the visitor opens something
+document.addEventListener('click', (e) => { if (!helloEl.contains(e.target) && e.target.closest('.dock-item, .d-icon, .ph-card, .lp-app')) hideHello(); }, true);
+
+const inFrame = 'preview' in document.documentElement.dataset; // the Phone Preview stays quiet
+if (!inFrame) {
+  if (deskReady) sayHello(); else document.addEventListener('desk-ready', () => sayHello(), { once: true });
 }

@@ -298,3 +298,18 @@ html[data-os="windows"] .calc-keys .op.on { color: var(--accent); background: #f
 
 /* ── The welcome ── */
 .fall { position: fixed; inset: 0; z-index: 890; width: 100%; height: 100%; pointer-events: none; }
+.hello { position: fixed; top: calc(var(--menubar) + 14px); right: 16px; z-index: 900; display: flex; align-items: center; gap: 0.8rem; max-width: min(430px, calc(100vw - 32px)); padding: 0.8rem 0.9rem; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--line); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4); opacity: 0; visibility: hidden; transform: translateX(calc(100% + 24px)); transition: transform 0.6s var(--ease), opacity 0.4s, visibility 0s 0.6s; }
+.hello.show { opacity: 1; visibility: visible; transform: none; transition: transform 0.6s var(--spring), opacity 0.3s; }
+.hello > i { font-style: normal; font-size: 1.7rem; }
+.hello span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.hello b { font-size: 0.95rem; }
+.hello small { font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+.hello-play { flex: none; display: flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.75rem 0.4rem 0.55rem; border-radius: 99px; font-size: 0.78rem; font-weight: 600; background: var(--accent); color: #fff; }
+.hello-play .gl { width: 14px; height: 14px; }
+.hello-x { flex: none; padding: 0.1rem 0.3rem; font-size: 1.1rem; line-height: 1; color: var(--muted); }
+html[data-solid="on"] .hello { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.locked :is(.hello, .fall) { visibility: hidden; }
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
+  .hello { left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 10px); max-width: none; border-radius: 24px; transform: translateY(-140%); }
+}
+@media (prefers-reduced-motion: reduce) { .hello { transition: opacity 0.2s; transform: none; } .eq b { animation: none; transform: scaleY(0.6); } }

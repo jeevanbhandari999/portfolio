@@ -1271,6 +1271,7 @@ setInterval(() => {
 }, 5000);
 
 // ── Boot ─────────────────────────────────
+let deskReady = false;
 // First visit in a session: boot bar → lock screen → desktop.
 // Later reloads in the same session go straight to the desktop.
 (() => {
@@ -1279,7 +1280,11 @@ setInterval(() => {
   const firstVisit = !sessionStorage.getItem('jb-booted');
   const duration = firstVisit && !reducedMotion() ? 1400 : 250;
   const start = performance.now();
-  const enter = () => { if (!isPhone()) openApp('readme'); };
+  const enter = () => {
+    if (!isPhone()) openApp('readme');
+    deskReady = true;
+    document.dispatchEvent(new Event('desk-ready')); // welcome.js says hello
+  };
   const step = (now) => {
     const t = Math.min((now - start) / duration, 1);
     bar.style.width = `${(1 - Math.pow(1 - t, 2)) * 100}%`;
@@ -1647,7 +1652,7 @@ APP_INIT.memory = (win) => {
 // ── Settings ─────────────────────────────
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
-const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', phone: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
+const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', phone: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, hello: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 // on/off settings that map straight onto a switch in Settings
 const SWITCHES = ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast', 'spotApps', 'spotActions', 'spotSettings', 'lockOnStart'];
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
