@@ -26,7 +26,7 @@ const APP_INFO = {
   terminal: { about: 'A small shell that knows about me.', tips: ['Type help to list every command.', '↑ and ↓ browse earlier commands, and Tab completes.', 'The Shell menu runs commands for you.'] },
   notes: { about: "What I'm doing now, what I use and what I'm reading.", tips: ['Pick a note in the sidebar or the Note menu.', '↑ and ↓ move between notes.'] },
   settings: { about: 'Make this desktop yours. Choices are saved in your browser.', tips: ['Search finds a setting by name.', 'The View menu jumps to any pane.', 'General → Reset to defaults undoes everything.'] },
-  games: { about: 'Three small games for a quick break.', tips: ['Click a game to open it, or use the Game menu.', 'Best scores are saved in your browser.'] },
+  games: { about: 'Four small games for a quick break.', tips: ['Click a game to open it, or use the Game menu.', 'Best scores are saved in your browser.'] },
   snake: { about: 'Eat, grow and do not bite yourself.', tips: ['Steer with the arrow keys or WASD.', 'Space pauses and resumes.', 'It speeds up as you score.'] },
   memory: { about: 'Match the tools I work with, two cards at a time.', tips: ['Click two cards to flip them.', 'The clock starts on your first card.', 'Your best time is saved in your browser.'] },
   puzzle: { about: 'A sliding puzzle cut from the current wallpaper.', tips: ['Click a tile next to the gap, or use the arrow keys.', 'Game → Show Numbers makes it easier.'] },

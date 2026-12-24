@@ -28,7 +28,7 @@ const APPS = {
   calendar: { title: 'Calendar', label: 'Calendar', w: 780, h: 560, hidden: true, keys: 'calendar date month event schedule' },
   calculator: { title: 'Calculator', label: 'Calculator', w: 330, h: 520, hidden: true, keys: 'calculator math sum add' },
   paint: { title: 'Paint', label: 'Paint', w: 980, h: 620, hidden: true, keys: 'paint draw sketch art brush' },
-  games: { title: 'Games', label: 'Games', w: 560, h: 300, keys: 'games play fun arcade folder' },
+  games: { title: 'Games', label: 'Games', w: 640, h: 320, keys: 'games play fun arcade folder' },
   snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
   puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
   memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
@@ -511,7 +511,7 @@ const COMMANDS = {
   projects: "Things I've built, straight from GitHub.",
   contact: "Let's build something together.",
   open: 'open an app, e.g. open projects',
-  play: 'play a game: snake, memory or puzzle',
+  play: 'play a game: snake, memory, puzzle or 2048',
   neofetch: 'system info, Jeevan edition',
   date: 'current time in Kathmandu',
   clear: 'clear the screen',
@@ -661,9 +661,9 @@ function initTerminal(win) {
       return;
     }
     if (name === 'play') {
-      const game = { snake: 'snake', memory: 'memory', match: 'memory', puzzle: 'puzzle', slide: 'puzzle' }[(args[0] || '').toLowerCase()];
+      const game = { snake: 'snake', memory: 'memory', match: 'memory', puzzle: 'puzzle', slide: 'puzzle', 2048: 'tiles', tiles: 'tiles' }[(args[0] || '').toLowerCase()];
       if (!game) {
-        print(`usage: play &lt;game&gt;<div class="t-dim">games: snake, memory, puzzle</div>`);
+        print(`usage: play &lt;game&gt;<div class="t-dim">games: snake, memory, puzzle, 2048</div>`);
         return;
       }
       print(`<span class="t-dim">Launching ${esc(APPS[game].title)}… have fun.</span>`);
@@ -683,7 +683,7 @@ function initTerminal(win) {
     if (!m) {
       m = v.match(/^(\s*(open|play)\s+)(\S*)$/i);
       if (m) {
-        pool = m[2].toLowerCase() === 'play' ? ['snake', 'memory', 'puzzle'] : visibleApps();
+        pool = m[2].toLowerCase() === 'play' ? ['snake', 'memory', 'puzzle', '2048'] : visibleApps();
         m = [m[0], m[1], m[3]];
       }
       if (!m) return;
