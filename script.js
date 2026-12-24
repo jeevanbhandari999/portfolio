@@ -1,66 +1,7 @@
 /* ─────────────────────────────────────────
-   Jeevan OS — desktop portfolio
+   Dock
+   Builds the phone home-screen icons, the dock and the Windows-style taskbar.
    ───────────────────────────────────────── */
-
-// Fills every [data-icon] placeholder (the icons themselves are in icons.js)
-function paintIcons(root) {
-  root.querySelectorAll('[data-icon]').forEach((el) => {
-    el.innerHTML = el.dataset.icon === 'folder' ? folderIcon() : appIcon(el.dataset.icon);
-  });
-}
-
-// ── Apps ─────────────────────────────────
-const APPS = {
-  readme: { title: 'Welcome', label: 'Welcome', w: 560, h: 620 },
-  about: { title: 'About Me', label: 'About Me', w: 740, h: 540 },
-  experience: { title: 'Experience', label: 'Experience', w: 600, h: 600 },
-  projects: { title: 'Projects', label: 'Projects', w: 720, h: 480 },
-  skills: { title: 'Skills', label: 'Skills', w: 560, h: 560 },
-  contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
-  resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
-  terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
-  notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
-  settings: { title: 'Settings', label: 'Settings', w: 800, h: 600, keys: 'settings preferences system theme wallpaper accent colour color dark night dawn dock menu bar appearance' },
-  music: { title: 'Music', label: 'Music', w: 820, h: 560, keys: 'music songs player audio sound lofi play listen' },
-  photos: { title: 'Photos', label: 'Photos', w: 880, h: 600, keys: 'photos gallery pictures images album slideshow wallpaper' },
-  weather: { title: 'Weather', label: 'Weather', w: 560, h: 660, keys: 'weather forecast temperature rain kathmandu pokhara' },
-  clock: { title: 'Clock', label: 'Clock', w: 520, h: 600, keys: 'clock world time stopwatch timer countdown' },
-  calendar: { title: 'Calendar', label: 'Calendar', w: 780, h: 560, hidden: true, keys: 'calendar date month event schedule' },
-  calculator: { title: 'Calculator', label: 'Calculator', w: 330, h: 520, hidden: true, keys: 'calculator math sum add' },
-  paint: { title: 'Paint', label: 'Paint', w: 980, h: 620, hidden: true, keys: 'paint draw sketch art brush' },
-  games: { title: 'Games', label: 'Games', w: 640, h: 320, keys: 'games play fun arcade folder' },
-  snake: { title: 'Snake', label: 'Snake', w: 460, h: 560, hidden: true, keys: 'game play snake arcade' },
-  puzzle: { title: 'Sliding Puzzle', label: 'Puzzle', w: 480, h: 590, hidden: true, keys: 'game play puzzle slide fifteen 15' },
-  memory: { title: 'Memory Match', label: 'Memory', w: 500, h: 600, hidden: true, keys: 'game play memory cards match' },
-  tiles: { title: '2048', label: '2048', w: 460, h: 600, hidden: true, keys: 'game play 2048 tiles numbers merge' },
-  site: { title: 'About This Site', label: 'About This Site', w: 380, h: 510, hidden: true },
-  trash: { title: 'Trash', label: 'Trash', w: 640, h: 440, hidden: true, keys: 'trash bin deleted recycle empty delete' },
-  phone: { title: 'Phone Preview', label: 'Phone Preview', w: 392, h: 820, hidden: true, keys: 'phone mobile ios iphone android preview' },
-};
-// Pinned to the dock. Any other app joins the dock while it's open (like macOS).
-// The last one sits after the divider.
-const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'music', 'photos', 'settings', 'resume', 'trash'];
-const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
-// It may return { pause, resume, destroy } so the app can stop work while
-// minimised and clean up when closed (games use this).
-const MOBILE_DOCK = ['about', 'projects', 'experience', 'contact'];
-
-const $ = (s, r = document) => r.querySelector(s);
-const desktop = $('#desktop');
-const winLayer = $('#windows');
-const iconsEl = $('#icons');
-const dock = $('#dock');
-const mbApp = $('#mbApp');
-// phones, held upright or sideways (keep in step with the @media rules and phone.css)
-const phoneMedia = matchMedia('(max-width: 760px), (max-height: 500px) and (hover: none)');
-const isPhone = () => phoneMedia.matches;
-if (isPhone()) delete APPS.phone; // no phone inside the phone
-const isWinStyle = () => document.documentElement.dataset.os === 'windows';
-const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-const open = new Map(); // id -> window element
-let zTop = 10;
-let cascade = 0;
 
 // Home-screen icons. Phones only: on computers the desktop stays clean and apps open
 // from the dock or the Applications grid. (Hidden apps open from menus, Spotlight or the terminal.)
@@ -126,7 +67,11 @@ function markFront() {
   dock.querySelectorAll('.dock-item').forEach((d) => d.classList.toggle('front', !!front && d.dataset.dock === front));
 }
 
-// ── Window manager ───────────────────────
+/* ─────────────────────────────────────────
+   Windows
+   Open, close, focus, minimise and zoom.
+   ───────────────────────────────────────── */
+
 function focusWin(win) {
   open.forEach((w) => w.classList.remove('focused'));
   mbApp.textContent = win ? APPS[win.dataset.app].title : 'Desktop';
@@ -135,7 +80,7 @@ function focusWin(win) {
     win.classList.add('focused');
   }
   markFront();
-  if (typeof renderMenuBar === 'function') renderMenuBar(); // menus.js: the bar follows the app in front
+  if (typeof renderMenuBar === 'function') renderMenuBar(); // js/menus/menu-bar.js: the bar follows the app in front
 }
 
 // Keyboard focus follows the windows: into a window when it opens, and back to
@@ -294,6 +239,11 @@ winLayer.addEventListener('dblclick', (e) => {
   else if (act === 'minimise') minimizeApp(e.target.closest('.win'));
 });
 
+/* ─────────────────────────────────────────
+   Resizing windows
+   Drag any edge or corner (computers only).
+   ───────────────────────────────────────── */
+
 // Resizing: drag any edge or corner (desktop only, like macOS)
 const MIN_W = 320;
 const MIN_H = 220;
@@ -354,6 +304,11 @@ winLayer.addEventListener('pointerdown', (e) => {
   handle.addEventListener('pointercancel', up);
 });
 
+/* ─────────────────────────────────────────
+   Moving windows
+   Drag a window by its title bar.
+   ───────────────────────────────────────── */
+
 // Dragging
 winLayer.addEventListener('pointerdown', (e) => {
   const bar = e.target.closest('.win-bar');
@@ -382,6 +337,11 @@ winLayer.addEventListener('pointerdown', (e) => {
   bar.addEventListener('pointerup', up);
   bar.addEventListener('pointercancel', up);
 });
+
+/* ─────────────────────────────────────────
+   Clicks and keys
+   Home-screen icons, dock clicks, hiding the dock and menu bar, dock magnification and Esc.
+   ───────────────────────────────────────── */
 
 // Desktop icons: click selects, double-click opens (tap opens on phones)
 iconsEl.addEventListener('click', (e) => {
@@ -489,18 +449,16 @@ document.addEventListener('keydown', (e) => {
   if (win) closeApp(win);
 });
 
-// ── Terminal ─────────────────────────────
+/* ─────────────────────────────────────────
+   Terminal: the commands
+   To add a command, add it to TERM_CMDS.
+   ───────────────────────────────────────── */
+
 // Output is read straight from the app templates, so the terminal never
 // drifts from what the windows say.
 const BOOTED_AT = Date.now();
 const termHistory = [];
 const PROMPT = '<span class="tp-user">jeevan@jb-os</span> <span class="tp-dir">~</span> %';
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tpl = (id) => document.getElementById(`tpl-${id}`).content;
-const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
-const visibleApps = () => Object.keys(APPS).filter((id) => !APPS[id].hidden);
-const link = (href, label) => `<a href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(label)}</a>`;
-const grid = (rows) => `<div class="t-grid">${rows.map(([k, v]) => `<span class="t-key">${k}</span><span>${v}</span>`).join('')}</div>`;
 
 const COMMANDS = {
   help: 'show this list',
@@ -610,6 +568,11 @@ const TERM_CMDS = {
     return `<div class="t-neo"><pre class="t-logo">${logo}</pre><div><div><span class="tp-user">jeevan</span>@<span class="tp-user">jb-os</span></div><div class="t-dim">────────────</div>${grid(rows.map(([k, v]) => [k, esc(v || '')]))}<div class="t-swatch">${swatch}</div></div></div>`;
   },
 };
+
+/* ─────────────────────────────────────────
+   Terminal: the window
+   Typing, history, Tab to complete and printing the answers.
+   ───────────────────────────────────────── */
 
 function initTerminal(win) {
   const term = $('.term', win);
@@ -748,7 +711,11 @@ function initTerminal(win) {
 }
 APP_INIT.terminal = initTerminal;
 
-// ── Toast ────────────────────────────────
+/* ─────────────────────────────────────────
+   Toast
+   The short message at the bottom of the screen, and copying text.
+   ───────────────────────────────────────── */
+
 const toastEl = $('#toast');
 let toastTimer;
 function toast(msg) {
@@ -783,7 +750,11 @@ async function copyText(text) {
   }
 }
 
-// ── Spotlight (⌘K) ───────────────────────
+/* ─────────────────────────────────────────
+   Spotlight
+   Search every app and action (⌘K or Ctrl K).
+   ───────────────────────────────────────── */
+
 const EMAIL = 'bhandarijeevan320@gmail.com';
 const spotlight = $('#spotlight');
 const slInput = $('#slInput');
@@ -972,16 +943,17 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// ── Wallpaper tint ───────────────────────
+/* ─────────────────────────────────────────
+   Wallpaper tint
+   The colour tints for the drawn wallpaper.
+   ───────────────────────────────────────── */
+
 const WALLS = [
   { id: 'dusk', name: 'Original' },
   { id: 'twilight', name: 'Cool' },
   { id: 'rose', name: 'Rose' },
 ];
-const store = {
-  get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
-};
+
 let wallIndex = Math.max(0, WALLS.findIndex((w) => w.id === store.get('jb-wallpaper')));
 function applyWall() {
   const { id } = WALLS[wallIndex];
@@ -997,6 +969,10 @@ function cycleWallpaper() {
 }
 applyWall();
 
+/* ─────────────────────────────────────────
+   About This Site
+   ───────────────────────────────────────── */
+
 // About This Site: speak the visitor's platform in the tip
 APP_INIT.site = (win) => {
   const tip = $('.site-tip', win);
@@ -1004,7 +980,11 @@ APP_INIT.site = (win) => {
   else if (!/Mac|iPhone|iPad/.test(navigator.platform)) $('kbd', tip).textContent = 'Ctrl K';
 };
 
-// ── Desktop context menu (right-click, desktop only) ──
+/* ─────────────────────────────────────────
+   Right-click menu
+   The menu on the empty desktop (computers only).
+   ───────────────────────────────────────── */
+
 const ctx = document.createElement('div');
 ctx.className = 'ctx';
 ctx.setAttribute('role', 'menu');
@@ -1022,7 +1002,7 @@ const CTX_ITEMS = [
     run: () => (isPhotoWall() ? nextWallpaper() : cycleWallpaper()),
   },
   { label: 'Wallpaper Settings…', run: () => openSettings('wallpaper') },
-  { label: 'Show Applications', hint: () => 'F4', run: openLaunchpad },
+  { label: 'Show Applications', hint: () => 'F4', run: () => openLaunchpad() },
 ];
 
 const ctxItems = () => [...ctx.querySelectorAll('[role="menuitem"]')];
@@ -1071,7 +1051,11 @@ document.addEventListener('pointerdown', (e) => {
 addEventListener('blur', closeCtx);
 addEventListener('resize', closeCtx);
 
-// ── Clock (Kathmandu time) ───────────────
+/* ─────────────────────────────────────────
+   Menu bar clock
+   Kathmandu time. Also pauses games while the browser tab is hidden.
+   ───────────────────────────────────────── */
+
 const clock = $('#clock');
 // Settings → Menu Bar picks what the clock shows (read straight from storage:
 // this runs before the Settings code further down is defined)
@@ -1106,7 +1090,10 @@ document.addEventListener('visibilitychange', () => {
   });
 });
 
-// ── Applications ─────────────────────────
+/* ─────────────────────────────────────────
+   Applications
+   ───────────────────────────────────────── */
+
 // A floating panel of every app (like macOS), opened from the first dock icon or F4.
 const LP_APPS = Object.keys(APPS)
   .filter((id) => id !== 'site')
@@ -1217,7 +1204,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && lp.classList.contains('open')) { e.preventDefault(); closeLaunchpad(); }
 });
 
-// ── Lock screen ──────────────────────────
+/* ─────────────────────────────────────────
+   Lock screen
+   ───────────────────────────────────────── */
+
 const lockEl = $('#lock');
 let lockTimer = null;
 let onUnlock = null;
@@ -1273,43 +1263,12 @@ setInterval(() => {
   if (mins && lockEl.hidden && !document.body.classList.contains('booting') && Date.now() - lastInput > mins * 60e3) showLock();
 }, 5000);
 
-// ── Boot ─────────────────────────────────
-let deskReady = false;
-// First visit in a session: boot bar → lock screen → desktop.
-// Later reloads in the same session go straight to the desktop.
-(() => {
-  const boot = $('#boot');
-  const bar = $('#bootBar');
-  const firstVisit = !sessionStorage.getItem('jb-booted');
-  const duration = firstVisit && !reducedMotion() ? 1400 : 250;
-  const start = performance.now();
-  const enter = () => {
-    if (!isPhone()) openApp('readme');
-    deskReady = true;
-    document.dispatchEvent(new Event('desk-ready')); // welcome.js says hello
-  };
-  const step = (now) => {
-    const t = Math.min((now - start) / duration, 1);
-    bar.style.width = `${(1 - Math.pow(1 - t, 2)) * 100}%`;
-    if (t < 1) return requestAnimationFrame(step);
-    sessionStorage.setItem('jb-booted', '1');
-    // Settings → Lock Screen can skip the lock screen on a new visit
-    let lockFirst = true;
-    try { lockFirst = JSON.parse(store.get('jb-settings') || '{}').lockOnStart !== false; } catch { /* default */ }
-    const locking = firstVisit && lockFirst;
-    if (locking) showLock(enter);
-    boot.classList.add('done');
-    document.body.classList.remove('booting');
-    setTimeout(() => boot.remove(), 800);
-    if (!locking) enter();
-  };
-  requestAnimationFrame(step);
-})();
+/* ─────────────────────────────────────────
+   Snake
+   ───────────────────────────────────────── */
 
-// ── Snake ────────────────────────────────
 // Grid snake on a canvas. Keys only steer while the Snake window is focused;
 // the loop stops when the window is minimised or closed.
-const anyOverlayOpen = () => !!document.querySelector('.spotlight.open, .ctx.open, .launchpad.open') || !lockEl.hidden;
 
 APP_INIT.snake = (win) => {
   const N = 18; // cells per side
@@ -1529,7 +1488,10 @@ APP_INIT.snake = (win) => {
   };
 };
 
-// ── Memory Match ─────────────────────────
+/* ─────────────────────────────────────────
+   Memory Match
+   ───────────────────────────────────────── */
+
 // 4×4 flip cards, faces are the tools Jeevan uses (styled monograms, not logos).
 const MEMORY_FACES = [
   { id: 'swift', mono: 'Sw', name: 'Swift', c: ['#fb923c', '#ea580c'] },
@@ -1652,7 +1614,11 @@ APP_INIT.memory = (win) => {
   };
 };
 
-// ── Settings ─────────────────────────────
+/* ─────────────────────────────────────────
+   Saved settings
+   Loads, saves and applies the choices made in Settings.
+   ───────────────────────────────────────── */
+
 // Saved as one JSON object; the inline <head> script applies it before paint.
 const SETTINGS_KEY = 'jb-settings';
 const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', phone: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, hello: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
@@ -1674,7 +1640,7 @@ function applySettings(st) {
   const winStyle = st.chrome === 'auto' ? (/^win/i.test(navigator.userAgentData?.platform || navigator.platform || '') ? 'windows' : 'mac') : st.chrome;
   if (winStyle === 'windows') d.dataset.os = 'windows'; else delete d.dataset.os;
   document.querySelectorAll('.win .light.max').forEach((b) => b.setAttribute('aria-label', winStyle === 'windows' ? 'Maximise' : 'Zoom'));
-  // Phone style: 'auto' follows the visitor's phone (phone.css does the rest)
+  // Phone style: 'auto' follows the visitor's phone (css/phone does the rest)
   d.dataset.phone = st.phone === 'auto' ? (/android/i.test(navigator.userAgent) ? 'android' : 'ios') : st.phone;
   dock.setAttribute('aria-label', winStyle === 'windows' ? 'Taskbar' : 'Dock');
   const startName = winStyle === 'windows' ? 'Start' : 'Applications';
@@ -1716,6 +1682,12 @@ addEventListener('storage', (e) => {
   applySettings(loadSettings());
   open.forEach((w) => w.api?.reload?.());
 });
+
+/* ─────────────────────────────────────────
+   Phone Preview
+   The phone version of this site in a window.
+   ───────────────────────────────────────── */
+
 APP_INIT.phone = (win) => {
   const mark = () => win.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-checked', b.dataset.pv === document.documentElement.dataset.phone));
   win.addEventListener('click', (e) => {
@@ -1727,6 +1699,11 @@ APP_INIT.phone = (win) => {
   mark();
   return { reload: mark };
 };
+
+/* ─────────────────────────────────────────
+   Settings
+   The Settings window. Saving and applying is in js/core/settings-store.js.
+   ───────────────────────────────────────── */
 
 APP_INIT.settings = (win) => {
   let st = loadSettings();
@@ -1918,7 +1895,11 @@ function openSettings(pane) {
   open.get('settings')?.api?.go?.(pane);
 }
 
-// ── Photo wallpaper (shuffle like macOS) ──
+/* ─────────────────────────────────────────
+   Photo wallpaper
+   Shows a photo and shuffles it, like macOS.
+   ───────────────────────────────────────── */
+
 // Images live in assets/wallpapers as wp-NN.webp (+ -md for phones, -thumb for Settings).
 // To add one: drop the three files in, bump WP_TITLES (and N in the <head> script).
 const WP_TITLES = [
@@ -2010,7 +1991,10 @@ function scheduleShuffle(st = loadSettings()) {
 }
 scheduleShuffle();
 
-// ── Notes ────────────────────────────────
+/* ─────────────────────────────────────────
+   Notes
+   ───────────────────────────────────────── */
+
 // ✏️ Jeevan: edit your notes here. Each note has a title, a date (YYYY-MM-DD)
 // and a body. Body lines starting with "- " become bullet points; a line
 // starting with "## " becomes a small heading. Everything else is a paragraph.
@@ -2100,7 +2084,11 @@ APP_INIT.notes = (win) => {
   show('now');
 };
 
-// ── Projects: live from GitHub ───────────
+/* ─────────────────────────────────────────
+   Projects
+   Live from GitHub.
+   ───────────────────────────────────────── */
+
 // The curated list in the template always shows. When GitHub answers, each
 // project gets its language, stars and last update, and any other public repo
 // is added after them. Cached for the session; offline falls back silently.
@@ -2245,7 +2233,10 @@ APP_INIT.projects = (win) => {
   return { destroy: () => { alive = false; }, sync: applyFilter };
 };
 
-// ── Sliding Puzzle (15-puzzle) ───────────
+/* ─────────────────────────────────────────
+   Sliding Puzzle
+   ───────────────────────────────────────── */
+
 // Tiles are cut from the live wallpaper, in whatever time of day is set.
 function wallpaperImage() {
   if (isPhotoWall() && wp.img?.complete && wp.img.naturalWidth) {
@@ -2401,7 +2392,10 @@ APP_INIT.puzzle = (win) => {
   };
 };
 
-// ── Trash ────────────────────────────────
+/* ─────────────────────────────────────────
+   Trash
+   ───────────────────────────────────────── */
+
 // Some old files and pictures to clear out, plus anything moved here from
 // Projects. Nothing is really deleted: it all lives in memory, so a reload
 // brings every file and project back.

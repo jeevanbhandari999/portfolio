@@ -1,10 +1,7 @@
 /* ─────────────────────────────────────────
-   Photos, Weather, Clock, Calendar, Calculator, Paint and 2048.
-   Each one is an APP_INIT function (see script.js) for a <template> in index.html.
+   Photos
    ───────────────────────────────────────── */
-const readJSON = (key, fallback) => { try { return JSON.parse(store.get(key)) ?? fallback; } catch { return fallback; } };
 
-// ── Photos ───────────────────────────────
 // The wallpapers as a gallery. Numbers are the wp-NN files; titles come from WP_TITLES.
 const ALBUMS = {
   Library: null,
@@ -128,7 +125,10 @@ APP_INIT.photos = (win) => {
   return { destroy: stop, pause: stop, current: () => cur, slideshow: start };
 };
 
-// ── Weather ──────────────────────────────
+/* ─────────────────────────────────────────
+   Weather
+   ───────────────────────────────────────── */
+
 // Live from Open-Meteo (free, no key). Kept for half an hour so switching places is instant.
 const PLACES = {
   Kathmandu: [27.7172, 85.324],
@@ -229,7 +229,11 @@ APP_INIT.weather = (win) => {
   };
 };
 
-// ── Clock ────────────────────────────────
+/* ─────────────────────────────────────────
+   Clock
+   World clock, stopwatch and timer.
+   ───────────────────────────────────────── */
+
 const CITIES = [['Kathmandu', 'Asia/Kathmandu'], ['Tokyo', 'Asia/Tokyo'], ['Dubai', 'Asia/Dubai'], ['London', 'Europe/London'], ['New York', 'America/New_York'], ['San Francisco', 'America/Los_Angeles'], ['Sydney', 'Australia/Sydney']];
 // both live outside the window, so they keep going after it closes
 const watch = { began: 0, kept: 0, laps: [], on: false };
@@ -331,7 +335,10 @@ APP_INIT.clock = (win) => {
   return { destroy: () => clearInterval(beat), sync };
 };
 
-// ── Calendar ─────────────────────────────
+/* ─────────────────────────────────────────
+   Calendar
+   ───────────────────────────────────────── */
+
 const HOLIDAYS = { '01-01': "New Year's Day", '02-14': "Valentine's Day", '10-31': 'Halloween', '12-25': 'Christmas Day', '12-31': "New Year's Eve" };
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 APP_INIT.calendar = (win) => {
@@ -390,7 +397,10 @@ APP_INIT.calendar = (win) => {
   render();
 };
 
-// ── Calculator ───────────────────────────
+/* ─────────────────────────────────────────
+   Calculator
+   ───────────────────────────────────────── */
+
 APP_INIT.calculator = (win) => {
   const KEYS = ['AC', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
   const NAMES = { AC: 'Clear', '±': 'Plus or minus', '%': 'Percent', '÷': 'Divide', '×': 'Multiply', '−': 'Subtract', '+': 'Add', '.': 'Point', '=': 'Equals' };
@@ -468,7 +478,10 @@ APP_INIT.calculator = (win) => {
   return { value: () => now, press: press1 };
 };
 
-// ── Paint ────────────────────────────────
+/* ─────────────────────────────────────────
+   Paint
+   ───────────────────────────────────────── */
+
 APP_INIT.paint = (win) => {
   const COLORS = [['Ink', '#1b1d21'], ['Grey', '#8a919c'], ['White', '#ffffff'], ['Red', '#ef4444'], ['Orange', '#fb923c'], ['Yellow', '#facc15'], ['Green', '#22c55e'], ['Sky', '#38bdf8'], ['Blue', '#2563eb'], ['Purple', '#8b5cf6'], ['Pink', '#ec4899'], ['Brown', '#92400e']];
   const canvas = $('canvas', win);
@@ -545,7 +558,10 @@ APP_INIT.paint = (win) => {
   sync();
 };
 
-// ── 2048 ─────────────────────────────────
+/* ─────────────────────────────────────────
+   2048
+   ───────────────────────────────────────── */
+
 APP_INIT.tiles = (win) => {
   const board = $('.ti-board', win);
   const done = $('.mm-done', win);

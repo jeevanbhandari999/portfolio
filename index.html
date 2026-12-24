@@ -838,7 +838,7 @@
     </div>
   </template>
 
-  <!-- MEDIA AND UTILITIES (apps.css, music.js, apps.js) -->
+  <!-- MEDIA AND UTILITIES (js/apps, css/apps) -->
   <template id="tpl-music">
     <div class="mu">
       <aside class="mu-list">
@@ -949,7 +949,10 @@
     </div>
   </template>
 
+  <!-- Scripts. Each file uses the ones above it, so keep this order (boot.js stays last). -->
   <script src="icons.js"></script>
+  <script src="js/core/app-list.js"></script>
+  <script src="js/core/shared.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>
   <script src="apps.js"></script>
@@ -957,6 +960,7 @@
   <script src="app-menus.js"></script>
   <script src="phone.js"></script>
   <script src="welcome.js"></script>
+  <script src="js/desktop/boot.js"></script>
 </body>
 
 </html>
