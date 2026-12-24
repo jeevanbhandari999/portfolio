@@ -1,0 +1,68 @@
+/* ─────────────────────────────────────────
+   Phone: home screen
+   ───────────────────────────────────────── */
+
+.desktop { display: flex; flex-direction: column; gap: 1.7rem; padding: 1rem 1.15rem 0; touch-action: none; }
+html[data-wp="photos"] .wp-shade { background: linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.12) 45%, rgba(0, 0, 0, 0.5)); }
+.ph-card {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  width: 100%;
+  padding: 1rem;
+  text-align: left;
+  color: #fff;
+  background: rgba(24, 22, 32, 0.5);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 26px;
+  transition: transform 0.2s var(--ease);
+}
+.ph-card:active { transform: scale(0.97); }
+.ph-card img { width: 64px; height: 64px; flex: none; border-radius: 50%; object-fit: cover; }
+.ph-card > span { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+.ph-card b { font-size: 1.16rem; font-weight: 700; letter-spacing: -0.01em; }
+.ph-role { font-size: 0.86rem; opacity: 0.85; }
+.ph-card small { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem; font-size: 0.76rem; opacity: 0.8; }
+
+.icons { position: static; grid-template-columns: repeat(4, 1fr); gap: 1.35rem 0.4rem; }
+/* these four live in the dock, and the card above does Welcome's job */
+.d-icon:is([data-app="readme"], [data-app="about"], [data-app="experience"], [data-app="projects"], [data-app="contact"]) { display: none; }
+.d-icon { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; border: 0; }
+.d-icon .app-ico { width: 60px; height: 60px; filter: none; transition: filter 0.15s; }
+.d-icon:active .app-ico, .dock-item:active .app-ico { filter: brightness(0.7); }
+.d-icon:hover .app-ico { transform: none; }
+html[data-wp] .d-icon span, .d-icon span, .d-icon.selected span {
+  padding: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: #fff;
+  background: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.ph-search { position: absolute; display: flex; align-items: center; color: #fff; }
+.ph-search svg { flex: none; }
+.dock { transition: transform 0.35s var(--ease), opacity 0.3s; }
+body.app-open .dock { opacity: 0; }
+
+/* iOS: glass dock, small search pill above it */
+html[data-phone="ios"] .dock { width: calc(100% - 22px); height: 88px; padding: 0 0.9rem; align-items: center; border-radius: 32px; bottom: calc(11px + env(safe-area-inset-bottom, 0px)); background: rgba(60, 56, 72, 0.38); border: 0.5px solid rgba(255, 255, 255, 0.18); box-shadow: none; }
+html[data-phone="ios"] .ph-search { left: 50%; bottom: calc(113px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); gap: 0.3rem; padding: 0.42rem 0.85rem; border-radius: 99px; font-size: 0.8rem; font-weight: 500; background: rgba(60, 56, 72, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+html[data-phone="ios"] .ph-search svg { width: 13px; height: 13px; }
+
+/* Android: round icons, no dock tray, a full search bar at the bottom */
+html[data-phone="android"] .ph-card { border: 0; border-radius: 30px; background: rgba(38, 35, 44, 0.82); }
+html[data-phone="android"] :is(.d-icon, .dock-item, .lp-app, .sl-item) .app-ico { border-radius: 50%; overflow: hidden; }
+html[data-phone="android"] :is(.d-icon, .dock-item, .sl-item) .app-ico svg { display: block; transform: scale(1.06); }
+html[data-phone="android"] .dock { width: 100%; height: 64px; padding: 0 1.15rem; align-items: center; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="android"] .ph-search { left: 1.15rem; right: 1.15rem; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); height: 52px; gap: 0.75rem; padding: 0 1.2rem; border-radius: 99px; font-size: 1rem; color: var(--text); background: var(--card); }
+html[data-phone="android"] .ph-search svg { width: 20px; height: 20px; color: var(--accent); }
+.dock-item::after { display: none; }

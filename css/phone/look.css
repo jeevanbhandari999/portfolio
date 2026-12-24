@@ -1,0 +1,43 @@
+/* ─────────────────────────────────────────
+   Phone: colours and shapes
+   The css/phone files load only on phones (see the media attribute in index.html).
+   html[data-phone] is "ios" or "android": both share the layout and differ in
+   colours, shapes, type and motion.
+   ───────────────────────────────────────── */
+
+html { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+body, button, a { -webkit-tap-highlight-color: transparent; }
+button, a, .dock-item { touch-action: manipulation; }
+
+/* ── Colours and shapes ── */
+html[data-phone="ios"] {
+  --font: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  --ph-bg: #000;
+  --card: #1c1c1e;
+  --card-hover: #2c2c2e;
+  --line: rgba(120, 120, 128, 0.32);
+  --muted: #98989f;
+  --ph-r: 14px;
+}
+html[data-phone="ios"][data-theme="light"] { --ph-bg: #f2f2f7; --card: #fff; --card-hover: #e5e5ea; --line: rgba(60, 60, 67, 0.18); --muted: #6c6c72; }
+html[data-phone="android"] {
+  --font: Roboto, "Google Sans", system-ui, "Inter", sans-serif;
+  --ph-bg: #141218;
+  --card: #26232c;
+  --card-hover: #36343b;
+  --line: rgba(202, 196, 208, 0.16);
+  --muted: #cac4d0;
+  --ph-r: 22px;
+}
+html[data-phone="android"][data-theme="light"] { --ph-bg: #fdf7ff; --card: #f0eaf5; --card-hover: #e6e0e9; --line: rgba(73, 69, 79, 0.16); --muted: #5a5560; }
+html[data-phone][data-contrast="more"] { --muted: #d6d6dc; --line: rgba(255, 255, 255, 0.4); }
+html[data-phone][data-contrast="more"][data-theme="light"] { --muted: #3a3a3f; --line: rgba(0, 0, 0, 0.4); }
+html[data-phone] { --glass: var(--card); --glass-strong: var(--ph-bg); --menubar: env(safe-area-inset-top, 0px); --ph-foot: calc(22px + env(safe-area-inset-bottom, 0px)); }
+
+/* A real phone already shows its own clock and battery; only the preview draws them */
+.menubar { display: none; }
+html[data-preview] { --menubar: 40px; }
+html[data-preview] .menubar { display: flex; z-index: 720; height: 40px; padding: 0 1.4rem; font-size: 0.88rem; }
+html[data-preview] :is(.mb-search, .tb-tray) { display: none; }
+html[data-preview][data-theme="light"] body:not(.app-open) .menubar { color: #fff; }
+.desk-only { display: none !important; }

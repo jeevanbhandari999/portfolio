@@ -1,0 +1,40 @@
+/* ─────────────────────────────────────────
+   Phone: search, messages, lock screen and small phones
+   ───────────────────────────────────────── */
+
+.spotlight { padding: calc(var(--menubar) + 14px) 0.8rem 1rem; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.sl-panel, html[data-theme="light"] .sl-panel { border: 0; border-radius: 22px; background: var(--card); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-phone="android"] .sl-panel { border-radius: 28px; }
+.sl-item { padding: 0.6rem 0.7rem; }
+.sl-item .app-ico { width: 40px; height: 40px; }
+.toast { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); background: var(--card); white-space: nowrap; }
+body:not(.app-open) .toast { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+
+.lock { padding: calc(var(--menubar) + 8vh) 1.8rem calc(34px + env(safe-area-inset-bottom, 0px)); background: rgba(8, 7, 14, 0.18); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); touch-action: none; }
+.lock-time { font-size: 6.4rem; }
+.lock-avatar { width: 78px; height: 78px; }
+.lock-enter { margin-top: 1.4rem; background: none; border: 0; }
+html[data-phone="android"] .lock-clock { align-self: flex-start; align-items: flex-start; flex-direction: column-reverse; }
+html[data-phone="android"] .lock-time { font-weight: 300; letter-spacing: -0.03em; }
+html[data-phone="android"] .lock-date { font-weight: 400; margin: 0.4rem 0 0 0.3rem; }
+
+/* ── Small and sideways phones ── */
+@media (max-height: 640px) { .desktop { gap: 1rem; } .ph-card { padding: 0.75rem; } .ph-card img { width: 50px; height: 50px; } .icons { row-gap: 0.8rem; } .d-icon .app-ico { width: 54px; height: 54px; } }
+@media (max-height: 500px) {
+  .ph-card { display: none; }
+  .desktop { padding: 0.9rem max(1.15rem, env(safe-area-inset-left)) 0; }
+  .icons { grid-template-columns: repeat(8, 1fr); }
+  html[data-phone] .dock { width: min(430px, 90%); }
+  html[data-phone="android"] .dock { left: 27%; width: 46%; bottom: 18px; }
+  html[data-phone="android"] .ph-search { left: 54%; bottom: 24px; }
+  .lock { padding-top: 5vh; }
+  .lock-time { font-size: 4rem; }
+  .lock-avatar { display: none; }
+}
+
+/* ── Finishing touches ── */
+.ph-card, .ph-search { transition: transform 0.2s var(--ease), opacity 0.5s var(--ease); }
+body.locked :is(.ph-card, .ph-search) { opacity: 0; }
+.sys-card .set-row:has(+ .desk-only) { border-bottom: 0; }
+html[data-theme="light"] .t-org { color: #b45309; }
+.pz-tile span { color: #fff; }
