@@ -812,6 +812,8 @@ const ACTIONS = [
       nextWallpaper();
     },
   },
+  { title: 'Play or Pause Music', sub: 'Music', icon: 'music', keys: 'music play pause song stop', run: () => Music.toggle() },
+  { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next(true) },
   {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',
     run: async () => toast(await copyText(EMAIL) ? 'Email copied to clipboard' : `Couldn't copy. Email: ${EMAIL}`),
@@ -1002,6 +1004,7 @@ document.body.appendChild(ctx);
 const CTX_ITEMS = [
   { label: 'Open Terminal', run: () => openApp('terminal') },
   { label: 'About This Site', run: () => openApp('site') },
+  { get label() { return Music.playing ? 'Pause Music' : 'Play Music'; }, hint: () => Music.song.title, run: () => Music.toggle() },
   null,
   {
     get label() { return isPhotoWall() ? 'Next Wallpaper' : 'Change Wallpaper Tint'; },
