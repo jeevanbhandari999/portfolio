@@ -56,7 +56,13 @@ html[data-theme="light"] .mu-ctl .mu-play { color: #fff; }
 .mu-vol { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); }
 .mu-vol .gl { width: 18px; height: 18px; }
 .mu-vol input { flex: 1; }
+.mb-music { display: flex; align-items: center; gap: 0.5rem; max-width: 190px; padding: 0.15rem 0.55rem; border-radius: 5px; color: inherit; }
+.mb-music[hidden] { display: none; }
+.mb-music:hover { background: rgba(255, 255, 255, 0.16); }
+.mb-music span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-music { display: none; }
 @media (max-width: 760px), (max-height: 500px) and (hover: none) {
+  .mb-music { display: none; }
   .mu { display: flex; flex-direction: column-reverse; justify-content: flex-end; height: auto; min-height: 100%; }
   .mu-now { padding: 0.5rem 1.5rem 1rem; overflow: visible; gap: 1rem; }
   .mu-cover { width: min(66vw, 280px); }
@@ -64,4 +70,8 @@ html[data-theme="light"] .mu-ctl .mu-play { color: #fff; }
   .mu-list li button { min-height: 58px; }
   .mu-ctl .mu-play { width: 68px; height: 68px; }
   .mu-ctl button { width: 48px; height: 48px; }
+  .ph-music:not([hidden]) { position: absolute; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: #e8265f; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+  html[data-phone="ios"] .ph-music { right: 1.3rem; bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  html[data-phone="android"] .ph-music { right: calc(1.15rem + 7px); bottom: calc(31px + env(safe-area-inset-bottom, 0px)); }
+  body:is(.app-open, .locked) .ph-music { display: none; }
 }
