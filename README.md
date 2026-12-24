@@ -12,7 +12,8 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 - **Windows:** open, drag, resize from any edge or corner, minimise to the dock, or zoom. They work like macOS.
 - **Clean desktop and dock:** the main apps are pinned to the dock, and any other app joins it while open. The first dock icon (or <kbd>F4</kbd>) opens Applications, a full-screen grid of every app with search. The dock magnifies on hover and can hide itself.
 - **Spotlight:** press <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> to search every app and action.
-- **Terminal:** a working shell. Try `help`, `neofetch`, `experience` or `play snake`. <kbd>Tab</kbd> completes.
+- **Terminal:** a working shell. Try `help`, `neofetch`, `music` or `play 2048`. <kbd>Tab</kbd> completes.
+- **A happy welcome:** every visit starts with a greeting for the time of day, a kind line and a little confetti (snow in December, petals in spring). Type `smile` in the Terminal for more, or turn it off in Settings → Lock Screen.
 - **Right-click menu and JB menu:** switch the wallpaper, open Settings, lock or restart.
 
 **Apps**
@@ -23,7 +24,14 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 | Projects | My public GitHub repos, loaded live, with language, last update and filters for Mobile, Web or Recent |
 | Notes | Now, Uses and Reading list |
 | Settings | Wallpaper time of day (Dawn, Dusk, Night), tint, accent colour, dock magnification, reduced motion |
-| Games | Snake, Memory Match and a Sliding Puzzle cut from the wallpaper. Best scores are saved |
+| Music | Seven original songs, played live by the browser (no audio files). Shuffle, repeat, favourites and a visualiser |
+| Photos | The wallpaper pictures as a gallery, with albums, favourites, a slideshow and Set as Wallpaper |
+| Weather | Live forecast for Kathmandu and other cities |
+| Clock | World clock, stopwatch and timer |
+| Calendar | Month view with your own events, saved in your browser |
+| Calculator | Works with the keyboard too |
+| Paint | Draw, undo and save a PNG |
+| Games | Snake, Memory Match, 2048 and a Sliding Puzzle cut from the wallpaper. Best scores are saved |
 | Resume.pdf | Preview and download my résumé |
 
 **Phone:** the same apps on an iOS-style home screen, with full-screen sheets and a d-pad for Snake.
@@ -32,14 +40,18 @@ It also includes link-preview images, structured data, a photo favicon and home-
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead.
+Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead. Weather data comes from [Open-Meteo](https://open-meteo.com/). Songs are made with the Web Audio API.
 
 ```
 portfolio/
 ├── index.html      # desktop shell + one <template> per app
 ├── style.css       # theme, windows, dock, apps, games
+├── apps.css        # Music, Photos, Weather and the other newer apps
 ├── icons.js        # app, folder and file icons for each platform
 ├── script.js       # window manager, apps, terminal, games
+├── music.js        # the songs and the music player
+├── apps.js         # Photos, Weather, Clock, Calendar, Calculator, Paint, 2048
+├── welcome.js      # the greeting and confetti
 ├── robots.txt
 └── assets/         # photo, résumé, link-preview image, icons
 ```
@@ -49,6 +61,8 @@ portfolio/
 - **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
 - **Projects:** the curated cards are in `tpl-projects` in `index.html`. New public repos appear on their own.
+- **Songs:** edit the `SONGS` list in `music.js`.
+- **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally
