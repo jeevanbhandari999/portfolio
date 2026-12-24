@@ -47,6 +47,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="apps.css">
   <link rel="stylesheet" href="phone.css" media="(max-width: 760px), (max-height: 500px) and (hover: none)">
   <script>
     // Apply saved Settings before first paint so the page never flashes the defaults.
@@ -828,6 +829,31 @@
           </div>
         </div>
       </div>
+    </div>
+  </template>
+
+  <!-- MEDIA AND UTILITIES (apps.css, music.js, apps.js) -->
+  <template id="tpl-music">
+    <div class="mu">
+      <aside class="mu-list">
+        <h3>Songs</h3>
+        <ol></ol>
+        <p class="muted">Original tunes, played live in your browser.</p>
+      </aside>
+      <section class="mu-now" aria-label="Now playing">
+        <div class="mu-cover"></div>
+        <div class="mu-title"><div><h2></h2><p class="muted"></p></div><button class="mu-fav" aria-label="Favourite" aria-pressed="false"></button></div>
+        <canvas class="mu-viz" aria-hidden="true"></canvas>
+        <div class="mu-seek"><input type="range" class="sys-range" min="0" max="1000" value="0" aria-label="Position in song"><span class="mu-at">0:00</span><span class="mu-len">0:00</span></div>
+        <div class="mu-ctl">
+          <button class="mu-shuffle" aria-label="Shuffle" aria-pressed="false"></button>
+          <button class="mu-prev" aria-label="Previous song"></button>
+          <button class="mu-play" aria-label="Play"></button>
+          <button class="mu-next" aria-label="Next song"></button>
+          <button class="mu-repeat" aria-label="Repeat song" aria-pressed="false"></button>
+        </div>
+        <label class="mu-vol"><span class="sr-only">Volume</span><i></i><input type="range" class="sys-range" min="0" max="100" aria-label="Volume"></label>
+      </section>
     </div>
   </template>
 
