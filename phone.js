@@ -148,7 +148,7 @@ document.addEventListener('click', (e) => { if (swiped) { e.preventDefault(); e.
 desktop.insertAdjacentHTML('beforeend', `
   <div class="ph-pages">
     <div class="ph-page"></div>
-    <div class="ph-page ph-more"><div class="icons">${['readme', 'snake', 'memory', 'puzzle'].map((id) => `
+    <div class="ph-page ph-more"><div class="icons">${['readme', 'calendar', 'calculator', 'paint', 'tiles', 'snake', 'memory', 'puzzle'].map((id) => `
       <button class="d-icon" data-open="${id}"><i class="app-ico">${appIcon(id)}</i><span>${APPS[id].label}</span></button>`).join('')}
     </div></div>
   </div>
