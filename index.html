@@ -88,7 +88,8 @@
           localStorage.setItem('jb-wp-current', cur);
           var big = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) > 1700 ? '' : '-md';
           d.dataset.wp = 'photos';
-          d.style.setProperty('--wp-first', 'url(assets/wallpapers/wp-' + (cur < 10 ? '0' : '') + cur + big + '.webp)');
+          // a full address, because the style that uses it lives in another folder
+          d.style.setProperty('--wp-first', 'url("' + new URL('assets/wallpapers/wp-' + (cur < 10 ? '0' : '') + cur + big + '.webp', location.href).href + '")');
         }
         var w = localStorage.getItem('jb-wallpaper');
         if (w && w !== 'dusk') d.dataset.wall = w;
