@@ -41,10 +41,12 @@ const PAPERS = ['m20 22 8-10 8 5-3 6Z', 'm31 22 7-9 7 4-1 6Z'];
 const GITHUB = '<path transform="translate(11.6 12) scale(1.7)" fill="FILL" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>';
 const LINKEDIN = '<path transform="translate(9.8 9.5) scale(1.85)" fill="FILL" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/>';
 
+const HILLS = 'M15 45 26 31l8 9.5 5-5.5 10 10Z';
 const box = (x, y, w, h, r, fill, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
 const dot = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
 const shape = (d, fill, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
 const line = (d, colour, width, more = '') => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const note = (fill, width = 4.4) => line('M25.5 44V19.5l20-4.5v25', fill, width) + dot(20.8, 44.5, 5.8, fill) + dot(40.8, 40.5, 5.8, fill);
 
 // ── Phone glyphs ─────────────────────────
 // One simple shape each, coloured by the iOS and Android sets below.
@@ -70,6 +72,8 @@ const GLYPHS = {
   notes: (m, s, k) => box(14, 11, 36, 42, 6, m) + line('M22 22.5h20M22 31.5h20M22 40.5h11', k, 3),
   puzzle: (m, s) => box(13, 13, 18, 18, 4.5, m) + box(33.5, 13, 18, 18, 4.5, s) + box(13, 33.5, 18, 18, 4.5, s) + box(35.5, 35.5, 14, 14, 3.5, 'none', `stroke="${m}" stroke-width="2" stroke-dasharray="3.5 3"`),
   site: (m, s, k) => dot(32, 32, 20, m) + dot(32, 22.8, 2.9, k) + line('M32 30.5v11.5', k, 4.6),
+  music: (m) => note(m),
+  photos: (m, s, k) => box(11, 14, 42, 36, 6, m) + dot(22.5, 24.5, 3.8, k) + shape(HILLS, k),
   trash: (m, s, k) => line('M27 14.5h10', m, 4) + box(13, 15.5, 38, 5.5, 2.75, m) + shape(BIN, m) + line('M27 30.5l.8 16M37 30.5l-.8 16', k, 3),
   phone: (m, s, k) => box(19, 9, 26, 46, 6.5, m) + box(22.5, 14, 19, 33, 2, k) + box(28, 50, 8, 1.8, 0.9, k),
 };
@@ -96,6 +100,8 @@ const IOS = {
   notes: ['#ffffff', '#f2f2f7', '#c7c7cc'],
   puzzle: ['#ffb340', '#ff7a00', '#ff7a00'],
   site: ['#64d2ff', '#0891d1', '#0891d1'],
+  music: ['#ff5e7a', '#fa1e4e', '#fa1e4e'],
+  photos: ['#ffb84d', '#ff5e8a', '#ff6f6a'],
   trash: ['#aeaeb2', '#636366', '#77777c'],
   trashfull: ['#aeaeb2', '#636366', '#77777c'],
   phone: ['#4fe3d0', '#0c9488', '#0c9488'],
@@ -134,6 +140,8 @@ const ANDROID = {
   notes: ['#ffe17a', '#6d5600', '#a88a1c'],
   puzzle: ['#ffdcbe', '#94480a', '#d98b4c'],
   site: ['#bcebf0', '#006972', '#4c9ea6'],
+  music: ['#ffd9e0', '#b0184a', '#e0708f'],
+  photos: ['#d3e8d3', '#2f6a3c', '#74a97c'],
   trash: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   trashfull: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   phone: ['#b2f0e2', '#00695a', '#3f9f8f'],
@@ -184,6 +192,9 @@ const MAC = {
   puzzle: ['#5b4636', '#2e2018', (p) => [[11, 11, '#ffd27a', '#f09a2b'], [33, 11, '#8fd6ff', '#2f8fe6'], [11, 33, '#ff9db0', '#e2446b']].map(([x, y, a, b]) => box(x, y + 1.6, 20, 20, 4.5, '#000', 'opacity=".35"') + box(x, y, 20, 20, 4.5, p(a, b)) + box(x + 0.6, y + 0.6, 18.8, 18.8, 4, 'none', 'stroke="#fff" stroke-opacity=".45" stroke-width="1.2"')).join('')
     + box(33, 33, 20, 20, 4.5, '#000', 'opacity=".32"')],
   site: ['#7fd4ff', '#1b78d8', (p) => soft('M32 11a21 21 0 1 0 0 42 21 21 0 1 0 0-42Z') + dot(32, 32, 21, p('#ffffff', '#d7e8f8')) + dot(32, 22.5, 3.2, '#1b78d8') + line('M32 31v12', '#1b78d8', 5)],
+  music: ['#ff7d92', '#ec1c4b', (p) => `<g transform="translate(0 2)" opacity=".22">${note('#000')}</g>${note(p('#ffffff', '#ffe0e6')).replace(/stroke="url[^"]*"/, 'stroke="#fff"')}`],
+  photos: ['#ffffff', '#dfe4ec', (p) => `<g transform="rotate(-9 28 32)">${box(9, 15, 36, 34, 3, '#000', 'opacity=".18" transform="translate(0 1.8)"')}${box(9, 15, 36, 34, 3, p('#ffffff', '#eceff4'))}${box(12, 18, 30, 23, 1.5, p('#ffb36b', '#d5527f'))}</g>`
+    + `<g transform="rotate(7 38 34)">${box(19, 17, 36, 34, 3, '#000', 'opacity=".25" transform="translate(0 1.8)"')}${box(19, 17, 36, 34, 3, p('#ffffff', '#eceff4'))}${box(22, 20, 30, 23, 1.5, p('#58b8ff', '#c9ecff'))}${dot(44, 26, 3, '#ffd84d')}${shape('M22 43v-5l8-8.5 7 7.5 4-4 11 8v2Z', p('#3fbf6a', '#1c8a4a'))}</g>`],
   phone: ['#7ef0dc', '#0a857a', (p) => soft('M25 8h14a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H25a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z') + box(19, 8, 26, 48, 6.5, p('#5a5f68', '#1c1e22')) + box(21, 10, 22, 44, 4.8, p('#ffb36b', '#7a3fd0')) + box(28, 12.2, 8, 2.4, 1.2, '#0b0b0d')
     + [24, 30, 36].map((x) => box(x, 46.5, 4, 4, 1.2, '#fff', 'opacity=".9"')).join('')],
 };
@@ -224,6 +235,8 @@ const WINDOWS = {
   notes: (p) => shape('M12 5h40a5 5 0 0 1 5 5v31L41 59H12a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5Z', p('#ffe680', '#ffc61a', 'd')) + shape('M57 41 41 59V46a5 5 0 0 1 5-5Z', p('#e8a800', '#c98a00', 'd')) + line('M17 20h30M17 30h30M17 40h15', '#8a5f00', 3.6),
   puzzle: (p) => box(5, 5, 25.5, 25.5, 5, p('#ff9d5c', '#e0480f', 'd')) + box(33.5, 5, 25.5, 25.5, 5, p('#5fd0ff', '#0f6cbd', 'd')) + box(5, 33.5, 25.5, 25.5, 5, p('#8be08f', '#178a3a', 'd')) + box(35, 35, 22.5, 22.5, 4.5, '#8a95a5', 'fill-opacity=".25" stroke="#8a95a5" stroke-width="2.4" stroke-dasharray="4.5 3.5"'),
   site: (p) => dot(32, 32, 28, p('#4cc2ff', '#0058b0', 'd')) + dot(32, 19, 4, '#fff') + line('M32 30v17', '#fff', 6.4),
+  music: (p) => `<g transform="translate(-9.5 -6.5) scale(1.27)">${line('M25.5 44V19.5l20-4.5v25', '#e8265f', 5) + line('M25.5 22l20-4.5', '#ff7d9c', 5)}${dot(20.8, 44.5, 6.4, p('#ff8fab', '#c2104c', 'd'))}${dot(40.8, 40.5, 6.4, p('#ff8fab', '#c2104c', 'd'))}</g>`,
+  photos: (p) => box(4, 9, 56, 46, 7, p('#4cc2ff', '#0a5fb8', 'd')) + dot(45, 21, 5.5, '#ffe07a') + shape('M4 48v-6l14.5-15a4 4 0 0 1 5.8 0L51 55H11a7 7 0 0 1-7-7Z', p('#9be7ff', '#2a9ae0', 'd')) + shape('M31 55 44 40.5a4 4 0 0 1 6 0L60 51a7 7 0 0 1-7 4Z', p('#ffffff', '#b7e3fb', 'd')),
   trash: (p) => winBin(p, false),
   trashfull: (p) => winBin(p, true),
   phone: (p) => box(14, 3, 36, 58, 7, p('#5b6675', '#232a33', 'd')) + box(18, 7, 28, 50, 3.5, p('#5fe0d0', '#0b7fa8', 'd')) + line('M28 52.5h8', '#fff', 2.6),
