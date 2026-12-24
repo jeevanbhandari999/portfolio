@@ -1,6 +1,7 @@
 /* ─────────────────────────────────────────
-   Jeevan OS — tokens
+   Colours, fonts and basics
    ───────────────────────────────────────── */
+
 :root {
   --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
@@ -45,8 +46,9 @@ ul, ol { list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
 /* ─────────────────────────────────────────
-   Boot
+   Boot screen
    ───────────────────────────────────────── */
+
 .boot {
   position: fixed;
   inset: 0;
@@ -71,7 +73,9 @@ ul, ol { list-style: none; }
 
 /* ─────────────────────────────────────────
    Wallpaper
+   The drawn wallpaper, its tints and times of day, then the photo wallpaper.
    ───────────────────────────────────────── */
+
 .wallpaper { position: fixed; inset: 0; z-index: 0; }
 .wallpaper svg { width: 100%; height: 100%; display: block; }
 .stars circle { animation: twinkle 4s ease-in-out infinite; }
@@ -79,9 +83,72 @@ ul, ol { list-style: none; }
 .stars circle:nth-child(3n + 1) { animation-delay: 2.6s; }
 @keyframes twinkle { 50% { opacity: 0.25; } }
 
+/* Wallpaper tints */
+.wallpaper svg { transition: filter 0.8s var(--ease); }
+[data-wall="twilight"] .wallpaper svg { filter: hue-rotate(-38deg) saturate(1.1); }
+[data-wall="rose"] .wallpaper svg { filter: hue-rotate(22deg) saturate(1.25); }
+
+/* ─────────────────────────────────────────
+   Wallpaper: time of day (CSS overrides the SVG stop colours)
+   ───────────────────────────────────────── */
+#sky stop, #far stop, #mid stop, #near stop, #sun stop { transition: stop-color 1s var(--ease); }
+.stars { transition: opacity 1s var(--ease); opacity: 0.7; }
+.sun { transition: opacity 1s var(--ease), transform 1s var(--ease); }
+
+[data-time="dawn"] #sky stop:nth-child(1) { stop-color: #5d7fb9; }
+[data-time="dawn"] #sky stop:nth-child(2) { stop-color: #9fbde3; }
+[data-time="dawn"] #sky stop:nth-child(3) { stop-color: #f3c3a6; }
+[data-time="dawn"] #sky stop:nth-child(4) { stop-color: #ffe0bf; }
+[data-time="dawn"] #far stop:nth-child(1) { stop-color: #ffffff; }
+[data-time="dawn"] #far stop:nth-child(2) { stop-color: #c6c8e8; }
+[data-time="dawn"] #far stop:nth-child(3) { stop-color: #8c8fc4; }
+[data-time="dawn"] #mid stop:nth-child(1) { stop-color: #7b7eb8; }
+[data-time="dawn"] #mid stop:nth-child(2) { stop-color: #55589a; }
+[data-time="dawn"] #near stop:nth-child(1) { stop-color: #3a3b6c; }
+[data-time="dawn"] #near stop:nth-child(2) { stop-color: #24254a; }
+[data-time="dawn"] .stars { opacity: 0; }
+
+[data-time="night"] #sky stop:nth-child(1) { stop-color: #04050d; }
+[data-time="night"] #sky stop:nth-child(2) { stop-color: #0b1030; }
+[data-time="night"] #sky stop:nth-child(3) { stop-color: #18224d; }
+[data-time="night"] #sky stop:nth-child(4) { stop-color: #2a3768; }
+[data-time="night"] #sun stop:nth-child(1) { stop-color: #f3f6ff; }
+[data-time="night"] #sun stop:nth-child(2) { stop-color: #b9c6ff; }
+[data-time="night"] #sun stop:nth-child(3) { stop-color: #5b6cff; }
+[data-time="night"] .sun { opacity: 0.55; transform: translateY(-260px) scale(0.35); transform-origin: 1060px 640px; transform-box: view-box; }
+[data-time="night"] #far stop:nth-child(1) { stop-color: #cfd8f2; }
+[data-time="night"] #far stop:nth-child(2) { stop-color: #5d6ca0; }
+[data-time="night"] #far stop:nth-child(3) { stop-color: #2a3463; }
+[data-time="night"] #mid stop:nth-child(1) { stop-color: #1d2850; }
+[data-time="night"] #mid stop:nth-child(2) { stop-color: #111836; }
+[data-time="night"] #near stop:nth-child(1) { stop-color: #0a0f23; }
+[data-time="night"] #near stop:nth-child(2) { stop-color: #05070f; }
+[data-time="night"] .stars { opacity: 1; }
+
+/* ─────────────────────────────────────────
+   Photo wallpaper (Settings → Wallpaper)
+   ───────────────────────────────────────── */
+.wp-photo, .wp-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.wp-photo { background: var(--wp-first) center / cover no-repeat; transition: opacity 1.2s var(--ease); }
+html[data-wp="photos"] .wp-photo.on { opacity: 1; }
+html[data-wp="photos"] .wallpaper svg { visibility: hidden; }
+html[data-wp="photos"] .wallpaper { background: #0b0a14; }
+/* keep the menu bar, icon labels and dock readable on bright pictures */
+html[data-wp="photos"] .wp-shade {
+  opacity: 1;
+  z-index: 3;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.38), transparent 14%, transparent 72%, rgba(0, 0, 0, 0.38)),
+    linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, 0.22));
+}
+[data-motion="reduce"] .wp-photo { transition: none; }
+html[data-wp="photos"] .d-icon span:not(.app-ico) { background: rgba(10, 9, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--accent); }
+
 /* ─────────────────────────────────────────
    Menu bar
    ───────────────────────────────────────── */
+
 .menubar {
   position: fixed;
   top: 0;
@@ -113,8 +180,22 @@ ul, ol { list-style: none; }
 .mb-clock { font-variant-numeric: tabular-nums; }
 
 /* ─────────────────────────────────────────
-   Desktop icons
+   Menu bar options (Settings → Menu Bar)
    ───────────────────────────────────────── */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  /* auto-hide: windows get the full height; point at the top edge to bring it back */
+  html[data-menubar="auto"] { --menubar: 0px; }
+  html[data-menubar="auto"] .menubar { height: 30px; transform: translateY(-100%); transition: transform 0.3s var(--ease); }
+  html[data-menubar="auto"] body.mb-shown .menubar,
+  html[data-menubar="auto"] .menubar:focus-within,
+  html[data-menubar="auto"] body:has(.mb-menu.open) .menubar { transform: none; }
+}
+html[data-mbstatus="off"] .mb-status, html[data-mbsearch="off"] .mb-search { display: none; }
+
+/* ─────────────────────────────────────────
+   Home-screen icons
+   ───────────────────────────────────────── */
+
 .desktop { position: fixed; inset: var(--menubar) 0 0 0; z-index: 1; }
 
 .icons {
@@ -156,9 +237,14 @@ ul, ol { list-style: none; }
 .app-ico { display: block; }
 .app-ico svg { width: 100%; height: 100%; display: block; }
 
+/* Clean desktop on computers: apps live in the dock and Applications.
+   Phones keep the home-screen grid. */
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) { .icons { display: none; } }
+
 /* ─────────────────────────────────────────
    Windows
    ───────────────────────────────────────── */
+
 .windows { position: absolute; inset: 0; pointer-events: none; }
 
 .win {
@@ -250,9 +336,14 @@ ul, ol { list-style: none; }
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
+/* windows take keyboard focus; the traffic lights + title already show it */
+.win:focus { outline: none; }
+.win:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 0; }
+
 /* ─────────────────────────────────────────
    Dock
    ───────────────────────────────────────── */
+
 .dock {
   position: fixed;
   left: 50%;
@@ -317,8 +408,31 @@ html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 .dock-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: rgba(255, 255, 255, 0.2); }
 
 /* ─────────────────────────────────────────
-   App content
+   Dock auto-hide (Settings → Desktop)
    ───────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html[data-dock="auto"] .dock {
+    transform: translate(-50%, calc(100% + 24px));
+    transition: transform 0.42s var(--ease), opacity 0.6s var(--ease);
+  }
+  html[data-dock="auto"] body.dock-shown .dock,
+  html[data-dock="auto"] .dock:focus-within {
+    transform: translateX(-50%);
+    transition-duration: 0.28s;
+  }
+}
+
+/* Open apps join the dock (and leave it on close), like macOS */
+.dock-item.transient { animation: dockIn 0.32s var(--ease); }
+.dock-item.leaving { animation: dockOut 0.32s var(--ease) forwards; pointer-events: none; }
+@keyframes dockIn { from { width: 0; opacity: 0; transform: scale(0.4); } }
+@keyframes dockOut { to { width: 0; margin: 0 -2px; opacity: 0; transform: scale(0.4); } }
+[data-motion="reduce"] .dock-item.transient, [data-motion="reduce"] .dock-item.leaving { animation: none; }
+
+/* ─────────────────────────────────────────
+   Shared by several apps
+   ───────────────────────────────────────── */
+
 .win-body h2 { font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1.15; }
 .win-body p { line-height: 1.6; }
 .eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); }
@@ -335,6 +449,10 @@ html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 }
 .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid #1e1b30; }
 .avatar-sm { width: 76px; height: 76px; }
+
+/* ─────────────────────────────────────────
+   Welcome, About, Experience, Skills, Contact and Resume
+   ───────────────────────────────────────── */
 
 /* README */
 .readme { padding: 1.75rem; display: flex; flex-direction: column; gap: 1.1rem; }
@@ -411,23 +529,6 @@ html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 .timeline ul li { color: var(--muted); font-size: 0.88rem; padding-left: 1rem; position: relative; margin-bottom: 0.25rem; }
 .timeline ul li::before { content: "–"; position: absolute; left: 0; }
 
-/* Finder / projects */
-.finder { display: grid; grid-template-columns: 160px 1fr; min-height: 100%; }
-.finder-side { padding: 1rem 0.6rem; display: flex; flex-direction: column; gap: 0.15rem; background: rgba(255, 255, 255, 0.03); border-right: 1px solid var(--line); }
-.finder-side .mono { color: var(--muted); padding: 0 0.6rem 0.4rem; font-size: 0.65rem; }
-.finder-side a, .finder-side button { padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer; text-align: left; }
-.finder-side a:hover, .finder-side button:hover { background: var(--card); }
-.finder-side .active { background: rgba(255, 255, 255, 0.12); }
-.finder-side a { margin-top: auto; color: var(--muted); }
-.finder-grid { padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; align-content: start; }
-.file { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.2rem; padding: 0.75rem 0.5rem; border-radius: 10px; transition: background 0.2s; }
-.file:hover { background: var(--card-hover); }
-.file-ico { width: 64px; height: 54px; margin-bottom: 0.3rem; transition: transform 0.3s var(--spring); }
-.file-ico svg { width: 100%; height: 100%; }
-.file:hover .file-ico { transform: translateY(-3px) scale(1.04); }
-.file b { font-size: 0.85rem; font-weight: 600; }
-.file small { font-size: 0.72rem; color: var(--muted); }
-
 /* Skills */
 .skills { padding: 1.5rem 1.75rem; display: grid; gap: 1.25rem; }
 .skills h4 { color: var(--muted); font-weight: 500; margin-bottom: 0.55rem; }
@@ -448,7 +549,64 @@ html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 .pad { padding: 1.5rem; color: #222; }
 .pad a { color: var(--accent); }
 
-/* Terminal */
+/* ─────────────────────────────────────────
+   Projects
+   ───────────────────────────────────────── */
+
+/* Finder / projects */
+.finder { display: grid; grid-template-columns: 160px 1fr; min-height: 100%; }
+.finder-side { padding: 1rem 0.6rem; display: flex; flex-direction: column; gap: 0.15rem; background: rgba(255, 255, 255, 0.03); border-right: 1px solid var(--line); }
+.finder-side .mono { color: var(--muted); padding: 0 0.6rem 0.4rem; font-size: 0.65rem; }
+.finder-side a, .finder-side button { padding: 0.35rem 0.6rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer; text-align: left; }
+.finder-side a:hover, .finder-side button:hover { background: var(--card); }
+.finder-side .active { background: rgba(255, 255, 255, 0.12); }
+.finder-side a { margin-top: auto; color: var(--muted); }
+.finder-grid { padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; align-content: start; }
+.file { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.2rem; padding: 0.75rem 0.5rem; border-radius: 10px; transition: background 0.2s; }
+.file:hover { background: var(--card-hover); }
+.file-ico { width: 64px; height: 54px; margin-bottom: 0.3rem; transition: transform 0.3s var(--spring); }
+.file-ico svg { width: 100%; height: 100%; }
+.file:hover .file-ico { transform: translateY(-3px) scale(1.04); }
+.file b { font-size: 0.85rem; font-weight: 600; }
+.file small { font-size: 0.72rem; color: var(--muted); }
+
+/* Projects: live GitHub */
+.finder-main { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.finder-main .finder-grid { flex: 1; overflow: auto; }
+.file { position: relative; }
+.file.hide { display: none; }
+.file-meta { font-style: normal; font-size: 0.68rem; color: var(--muted); opacity: 0.85; display: block; margin-top: 0.15rem; }
+.file-meta .lang-dot { margin-right: 0.3rem; vertical-align: 1px; }
+.lang-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--lc, #888); }
+.file-new { position: absolute; top: 6px; right: 6px; font-size: 0.58rem; padding: 0.1rem 0.35rem; border-radius: 4px; background: var(--accent); color: #fff; font-family: var(--mono); }
+.finder-status { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.64rem; }
+.fs-src.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.4rem; vertical-align: middle; }
+
+/* Projects: move a folder to the Trash (button shows on hover or keyboard focus) */
+.file-del {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+.file-del svg { width: 13px; height: 13px; }
+.file:hover .file-del, .file:focus-within .file-del, .file:focus-visible .file-del { opacity: 1; }
+.file-del:hover { background: #e11d48; }
+.file.trashed { display: none !important; }
+@media (hover: none) { .file-del { opacity: 0.85; } }
+
+/* ─────────────────────────────────────────
+   Terminal
+   ───────────────────────────────────────── */
+
 .win[data-app="terminal"] { background: rgba(14, 12, 26, 0.86); }
 .term {
   min-height: 100%;
@@ -498,7 +656,10 @@ html[data-dots="off"] .dock-item.running::after { opacity: 0; }
 .term:focus-within .term-cursor { background: #f4f1fa; color: #14122a; box-shadow: none; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { background: transparent; color: inherit; } }
 
-/* About this site */
+/* ─────────────────────────────────────────
+   About This Site
+   ───────────────────────────────────────── */
+
 .site { padding: 1.75rem 1.75rem 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.3rem; }
 .site-logo {
   width: 60px;
@@ -517,12 +678,10 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .site-actions { display: flex; gap: 0.5rem; margin-top: 0.9rem; }
 .btn-ghost { background: var(--card); border: 1px solid var(--line); }
 
-/* Wallpaper tints */
-.wallpaper svg { transition: filter 0.8s var(--ease); }
-[data-wall="twilight"] .wallpaper svg { filter: hue-rotate(-38deg) saturate(1.1); }
-[data-wall="rose"] .wallpaper svg { filter: hue-rotate(22deg) saturate(1.25); }
+/* ─────────────────────────────────────────
+   Right-click menu
+   ───────────────────────────────────────── */
 
-/* Desktop context menu */
 .ctx {
   position: fixed;
   z-index: 880;
@@ -550,6 +709,7 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 /* ─────────────────────────────────────────
    Spotlight
    ───────────────────────────────────────── */
+
 .spotlight {
   position: fixed;
   inset: 0;
@@ -603,7 +763,10 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .sl-item.active kbd { visibility: visible; color: #fff; border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.15); }
 .sl-empty { padding: 1rem 0.7rem; color: var(--muted); font-size: 0.88rem; }
 
-/* Toast */
+/* ─────────────────────────────────────────
+   Toast
+   ───────────────────────────────────────── */
+
 .toast {
   position: fixed;
   left: 50%;
@@ -626,8 +789,10 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ─────────────────────────────────────────
-   Phone: iOS home screen
+   Small screens
+   The phone layout. The iOS and Android looks are in css/phone/.
    ───────────────────────────────────────── */
+
 @media (max-width: 760px), (max-height: 500px) and (hover: none) {
   :root { --menubar: 44px; }
   .menubar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0 1.5rem; font-size: 0.95rem; }
@@ -692,9 +857,17 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
 
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
+  .finder-side { display: flex; flex-direction: row; overflow-x: auto; gap: 0.3rem; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .finder-side > .mono, .finder-side a { display: none; }
+  .finder-side button { white-space: nowrap; }
+  .finder { grid-template-rows: auto 1fr; }
+}
+
 /* ─────────────────────────────────────────
-   Games
+   Shared by the games
    ───────────────────────────────────────── */
+
 .game { height: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
 .game-bar {
   display: flex;
@@ -719,7 +892,16 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .g-btn:hover { background: var(--card-hover); }
 .g-btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
 
-/* Snake */
+/* Games folder */
+.games-folder { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.games-folder > p { font-size: 0.88rem; }
+.games-grid { padding: 0; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.file-ico.app { width: 64px; height: 64px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3)); }
+
+/* ─────────────────────────────────────────
+   Snake
+   ───────────────────────────────────────── */
+
 .snake-stage {
   flex: 1;
   min-height: 0;
@@ -769,7 +951,10 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
   .dpad .down { grid-area: down; }
 }
 
-/* Memory Match */
+/* ─────────────────────────────────────────
+   Memory Match
+   ───────────────────────────────────────── */
+
 .mm-wrap { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; padding: 1rem; container-type: size; }
 .mm-board {
   --size: min(100cqw, 100cqh);
@@ -857,128 +1042,10 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 .mm-done-card h3 { font-size: 1.25rem; }
 .mm-done-card .g-btn { margin-top: 0.6rem; }
 
-/* Games folder */
-.games-folder { padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
-.games-folder > p { font-size: 0.88rem; }
-.games-grid { padding: 0; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
-.file-ico.app { width: 64px; height: 64px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3)); }
-
 /* ─────────────────────────────────────────
-   Wallpaper: time of day (CSS overrides the SVG stop colours)
+   Sliding Puzzle
    ───────────────────────────────────────── */
-#sky stop, #far stop, #mid stop, #near stop, #sun stop { transition: stop-color 1s var(--ease); }
-.stars { transition: opacity 1s var(--ease); opacity: 0.7; }
-.sun { transition: opacity 1s var(--ease), transform 1s var(--ease); }
 
-[data-time="dawn"] #sky stop:nth-child(1) { stop-color: #5d7fb9; }
-[data-time="dawn"] #sky stop:nth-child(2) { stop-color: #9fbde3; }
-[data-time="dawn"] #sky stop:nth-child(3) { stop-color: #f3c3a6; }
-[data-time="dawn"] #sky stop:nth-child(4) { stop-color: #ffe0bf; }
-[data-time="dawn"] #far stop:nth-child(1) { stop-color: #ffffff; }
-[data-time="dawn"] #far stop:nth-child(2) { stop-color: #c6c8e8; }
-[data-time="dawn"] #far stop:nth-child(3) { stop-color: #8c8fc4; }
-[data-time="dawn"] #mid stop:nth-child(1) { stop-color: #7b7eb8; }
-[data-time="dawn"] #mid stop:nth-child(2) { stop-color: #55589a; }
-[data-time="dawn"] #near stop:nth-child(1) { stop-color: #3a3b6c; }
-[data-time="dawn"] #near stop:nth-child(2) { stop-color: #24254a; }
-[data-time="dawn"] .stars { opacity: 0; }
-
-[data-time="night"] #sky stop:nth-child(1) { stop-color: #04050d; }
-[data-time="night"] #sky stop:nth-child(2) { stop-color: #0b1030; }
-[data-time="night"] #sky stop:nth-child(3) { stop-color: #18224d; }
-[data-time="night"] #sky stop:nth-child(4) { stop-color: #2a3768; }
-[data-time="night"] #sun stop:nth-child(1) { stop-color: #f3f6ff; }
-[data-time="night"] #sun stop:nth-child(2) { stop-color: #b9c6ff; }
-[data-time="night"] #sun stop:nth-child(3) { stop-color: #5b6cff; }
-[data-time="night"] .sun { opacity: 0.55; transform: translateY(-260px) scale(0.35); transform-origin: 1060px 640px; transform-box: view-box; }
-[data-time="night"] #far stop:nth-child(1) { stop-color: #cfd8f2; }
-[data-time="night"] #far stop:nth-child(2) { stop-color: #5d6ca0; }
-[data-time="night"] #far stop:nth-child(3) { stop-color: #2a3463; }
-[data-time="night"] #mid stop:nth-child(1) { stop-color: #1d2850; }
-[data-time="night"] #mid stop:nth-child(2) { stop-color: #111836; }
-[data-time="night"] #near stop:nth-child(1) { stop-color: #0a0f23; }
-[data-time="night"] #near stop:nth-child(2) { stop-color: #05070f; }
-[data-time="night"] .stars { opacity: 1; }
-
-/* ─────────────────────────────────────────
-   Settings app
-   ───────────────────────────────────────── */
-.set-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-.set-times button { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); }
-.set-times button[aria-checked="true"] { color: var(--text); font-weight: 600; }
-.tod { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: border-color 0.2s; position: relative; overflow: hidden; }
-.tod::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; clip-path: polygon(0 60%, 18% 20%, 30% 45%, 48% 0, 62% 40%, 78% 15%, 100% 55%, 100% 100%, 0 100%); background: var(--m); }
-.tod-dawn { background: linear-gradient(#5d7fb9, #9fbde3 45%, #f3c3a6 75%, #ffe0bf); --m: #8c8fc4; }
-.tod-dusk { background: linear-gradient(#14122a, #3b2f63 45%, #b8688a 72%, #f4a77c); --m: #5b4a8a; }
-.tod-night { background: radial-gradient(circle at 70% 25%, #f3f6ff 0 3px, transparent 4px), linear-gradient(#04050d, #0b1030 45%, #18224d 75%, #2a3768); --m: #2a3463; }
-.set-times button[aria-checked="true"] .tod { border-color: var(--accent); }
-
-.set-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; cursor: pointer; }
-.set-row:last-child { border-bottom: 0; }
-.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
-.seg button { padding: 0.25rem 0.7rem; border-radius: 6px; font-size: 0.8rem; color: var(--muted); }
-.seg button[aria-checked="true"] { background: rgba(255, 255, 255, 0.14); color: var(--text); }
-
-.swatches { display: flex; gap: 0.7rem; }
-.swatches button { width: 30px; height: 30px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); transition: transform 0.2s var(--spring); }
-.swatches button:hover { transform: scale(1.1); }
-.swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px #1e1b30, 0 0 0 4px var(--sw); }
-
-.switch { appearance: none; -webkit-appearance: none; width: 42px; height: 25px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); position: relative; cursor: pointer; flex: none; transition: background 0.25s var(--ease); }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.25s var(--ease); }
-.switch:checked { background: var(--accent); }
-.switch:checked::after { transform: translateX(17px); }
-.set-reset { align-self: flex-start; }
-
-/* ─────────────────────────────────────────
-   Notes app
-   ───────────────────────────────────────── */
-.notes { display: grid; grid-template-columns: 210px 1fr; height: 100%; }
-.notes-side { padding: 0.9rem 0.5rem; background: rgba(255, 255, 255, 0.03); border-right: 1px solid var(--line); overflow: auto; }
-.notes-side > .mono { display: block; color: var(--muted); font-size: 0.65rem; padding: 0 0.6rem 0.5rem; }
-.notes-list button { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; padding: 0.55rem 0.7rem; border-radius: 8px; }
-.notes-list button:hover { background: var(--card); }
-.notes-list button[aria-selected="true"] { background: #b6862c; }
-.notes-list b { font-size: 0.86rem; font-weight: 600; }
-.notes-list small { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.notes-list button[aria-selected="true"] small { color: rgba(255, 255, 255, 0.8); }
-.notes-list time { color: var(--text); margin-right: 0.3rem; }
-.note { padding: 1.5rem 1.9rem; overflow: auto; }
-.note-date { display: block; text-align: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 1rem; }
-.note h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
-.note h4 { font-size: 0.95rem; margin: 1.1rem 0 0.35rem; }
-.note p { color: var(--muted); }
-.note ul { list-style: disc; padding-left: 1.2rem; }
-.note li { margin: 0.2rem 0; }
-.note li::marker { color: #f5b942; }
-
-@media (max-width: 760px), (max-height: 500px) and (hover: none) {
-  .notes { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .notes-side { border-right: 0; border-bottom: 1px solid var(--line); }
-  .notes-list { display: flex; gap: 0.3rem; overflow-x: auto; }
-  .notes-list button { white-space: nowrap; }
-  .notes-list small { display: none; }
-}
-
-/* Projects: live GitHub */
-.finder-main { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-.finder-main .finder-grid { flex: 1; overflow: auto; }
-.file { position: relative; }
-.file.hide { display: none; }
-.file-meta { font-style: normal; font-size: 0.68rem; color: var(--muted); opacity: 0.85; display: block; margin-top: 0.15rem; }
-.file-meta .lang-dot { margin-right: 0.3rem; vertical-align: 1px; }
-.lang-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--lc, #888); }
-.file-new { position: absolute; top: 6px; right: 6px; font-size: 0.58rem; padding: 0.1rem 0.35rem; border-radius: 4px; background: var(--accent); color: #fff; font-family: var(--mono); }
-.finder-status { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.64rem; }
-.fs-src.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 0.4rem; vertical-align: middle; }
-@media (max-width: 760px), (max-height: 500px) and (hover: none) {
-  .finder-side { display: flex; flex-direction: row; overflow-x: auto; gap: 0.3rem; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--line); }
-  .finder-side > .mono, .finder-side a { display: none; }
-  .finder-side button { white-space: nowrap; }
-  .finder { grid-template-rows: auto 1fr; }
-}
-
-/* Sliding Puzzle */
 .pz-board {
   --size: min(100cqw, 100cqh);
   --gap: 4px;
@@ -1029,8 +1096,41 @@ kbd { font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.35rem; bor
 @media (max-width: 760px), (pointer: coarse) { .pz-hint { display: none; } }
 
 /* ─────────────────────────────────────────
-   Window resizing (edges + corners)
+   Notes
    ───────────────────────────────────────── */
+
+.notes { display: grid; grid-template-columns: 210px 1fr; height: 100%; }
+.notes-side { padding: 0.9rem 0.5rem; background: rgba(255, 255, 255, 0.03); border-right: 1px solid var(--line); overflow: auto; }
+.notes-side > .mono { display: block; color: var(--muted); font-size: 0.65rem; padding: 0 0.6rem 0.5rem; }
+.notes-list button { display: flex; flex-direction: column; gap: 0.1rem; width: 100%; text-align: left; padding: 0.55rem 0.7rem; border-radius: 8px; }
+.notes-list button:hover { background: var(--card); }
+.notes-list button[aria-selected="true"] { background: #b6862c; }
+.notes-list b { font-size: 0.86rem; font-weight: 600; }
+.notes-list small { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notes-list button[aria-selected="true"] small { color: rgba(255, 255, 255, 0.8); }
+.notes-list time { color: var(--text); margin-right: 0.3rem; }
+.note { padding: 1.5rem 1.9rem; overflow: auto; }
+.note-date { display: block; text-align: center; font-size: 0.74rem; color: var(--muted); margin-bottom: 1rem; }
+.note h2 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.note h4 { font-size: 0.95rem; margin: 1.1rem 0 0.35rem; }
+.note p { color: var(--muted); }
+.note ul { list-style: disc; padding-left: 1.2rem; }
+.note li { margin: 0.2rem 0; }
+.note li::marker { color: #f5b942; }
+
+@media (max-width: 760px), (max-height: 500px) and (hover: none) {
+  .notes { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .notes-side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .notes-list { display: flex; gap: 0.3rem; overflow-x: auto; }
+  .notes-list button { white-space: nowrap; }
+  .notes-list small { display: none; }
+}
+
+/* ─────────────────────────────────────────
+   Resizing windows
+   Edges and corners.
+   ───────────────────────────────────────── */
+
 .win { overflow: visible; }
 .win > .win-bar { border-radius: 14px 14px 0 0; }
 .win > .win-body { border-radius: 0 0 14px 14px; }
@@ -1061,6 +1161,7 @@ body[data-resize="nw"], body[data-resize="se"] { cursor: nwse-resize; }
 /* ─────────────────────────────────────────
    Lock screen
    ───────────────────────────────────────── */
+
 .lock {
   position: fixed;
   inset: 0;
@@ -1124,82 +1225,11 @@ body.locked .menubar, body.locked .dock, body.locked .icons { opacity: 0; }
 .icons { transition: opacity 0.6s var(--ease); }
 body.locked .desktop { transform: scale(1.04); }
 
-/* JB menu */
-.mb-menu { position: fixed; min-width: 200px; }
-.mb-logo[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
-
-/* windows take keyboard focus; the traffic lights + title already show it */
-.win:focus { outline: none; }
-.win:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 0; }
-
 /* ─────────────────────────────────────────
-   Dock auto-hide (Settings → Desktop)
+   Applications
+   Floating panel, like macOS.
    ───────────────────────────────────────── */
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  html[data-dock="auto"] .dock {
-    transform: translate(-50%, calc(100% + 24px));
-    transition: transform 0.42s var(--ease), opacity 0.6s var(--ease);
-  }
-  html[data-dock="auto"] body.dock-shown .dock,
-  html[data-dock="auto"] .dock:focus-within {
-    transform: translateX(-50%);
-    transition-duration: 0.28s;
-  }
-}
 
-/* ─────────────────────────────────────────
-   Photo wallpaper (Settings → Wallpaper)
-   ───────────────────────────────────────── */
-.wp-photo, .wp-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.wp-photo { background: var(--wp-first) center / cover no-repeat; transition: opacity 1.2s var(--ease); }
-html[data-wp="photos"] .wp-photo.on { opacity: 1; }
-html[data-wp="photos"] .wallpaper svg { visibility: hidden; }
-html[data-wp="photos"] .wallpaper { background: #0b0a14; }
-/* keep the menu bar, icon labels and dock readable on bright pictures */
-html[data-wp="photos"] .wp-shade {
-  opacity: 1;
-  z-index: 3;
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.38), transparent 14%, transparent 72%, rgba(0, 0, 0, 0.38)),
-    linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, 0.22));
-}
-[data-motion="reduce"] .wp-photo { transition: none; }
-html[data-wp="photos"] .d-icon span:not(.app-ico) { background: rgba(10, 9, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--accent); }
-
-/* Settings → Wallpaper */
-.wp-card { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: start; margin-bottom: 0.9rem; }
-.wp-preview { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.3); }
-.wp-preview img, .wp-preview .tod { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
-.settings[data-wp="photos"] .wp-preview .tod, .settings[data-wp="himalaya"] .wp-preview img { display: none; }
-.wp-shuffle-badge { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; padding: 9px; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s, transform 0.5s var(--ease); }
-.wp-preview.shuffling .wp-shuffle-badge, .wp-preview:hover .wp-shuffle-badge { opacity: 1; }
-.settings[data-wp="himalaya"] .wp-shuffle-badge { display: none; }
-.wp-preview:active .wp-shuffle-badge { transform: rotate(180deg); }
-.wp-opts { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-.wp-opts .set-row { padding: 0.35rem 0; }
-.wp-select { font: inherit; font-size: 0.82rem; color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-radius: 7px; padding: 0.3rem 0.5rem; cursor: pointer; }
-.wp-select option { background: #1e1b30; }
-.wp-now { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.settings[data-wp="photos"] .wp-only-hima, .settings[data-wp="himalaya"] .wp-only-photos { display: none; }
-.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.5rem; }
-.wp-grid button { aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: transform 0.2s var(--ease), border-color 0.2s; background: rgba(255, 255, 255, 0.05); }
-.wp-grid button:hover { transform: scale(1.04); }
-.wp-grid button[aria-checked="true"] { border-color: var(--accent); }
-.wp-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@container (max-width: 420px) { .wp-card { grid-template-columns: 1fr; } }
-@media (max-width: 760px), (max-height: 500px) and (hover: none) { .wp-card { grid-template-columns: 1fr; } .wp-preview { max-width: 100%; } }
-
-/* Open apps join the dock (and leave it on close), like macOS */
-.dock-item.transient { animation: dockIn 0.32s var(--ease); }
-.dock-item.leaving { animation: dockOut 0.32s var(--ease) forwards; pointer-events: none; }
-@keyframes dockIn { from { width: 0; opacity: 0; transform: scale(0.4); } }
-@keyframes dockOut { to { width: 0; margin: 0 -2px; opacity: 0; transform: scale(0.4); } }
-[data-motion="reduce"] .dock-item.transient, [data-motion="reduce"] .dock-item.leaving { animation: none; }
-
-/* ─────────────────────────────────────────
-   Applications (floating panel, like macOS)
-   ───────────────────────────────────────── */
 .launchpad {
   position: fixed;
   inset: 0;
@@ -1278,89 +1308,59 @@ body.lp-open .dock { z-index: 650; }
 @media (max-width: 900px) { .lp-grid { grid-template-columns: repeat(5, 1fr); } }
 [data-motion="reduce"] .lp-panel { transition: none; }
 
-/* Clean desktop on computers: apps live in the dock and Applications.
-   Phones keep the home-screen grid. */
-@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) { .icons { display: none; } }
-
 /* ─────────────────────────────────────────
-   Windows-style windows (Windows visitors, or Settings → Window style)
-   Buttons on the right: minimise, maximise, close.
+   Settings
    ───────────────────────────────────────── */
-.win-ico { display: none; }
-@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
-  html[data-os="windows"] .win { border-radius: 8px; }
-  html[data-os="windows"] .win.maximized { border-radius: 0; }
-  html[data-os="windows"] .win-bar { height: 34px; padding: 0 0 0 12px; cursor: default; }
-  html[data-os="windows"] .win-ico { display: block; flex: none; width: 16px; height: 16px; margin-right: 10px; }
-  html[data-os="windows"] .win-title {
-    position: static;
-    transform: none;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--text);
-  }
-  html[data-os="windows"] .win .lights { order: 3; align-self: stretch; gap: 0; margin-left: auto; }
-  html[data-os="windows"] .win .lights .light {
-    width: 46px;
-    height: 100%;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text);
-    font-size: 0;
-    transition: background 0.12s;
-  }
-  html[data-os="windows"] .win .lights .light { position: relative; }
-  /* absolutely centred, so the hidden ×/−/+ text can't push the glyph off-centre */
-  html[data-os="windows"] .win .lights .light::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 10px;
-    height: 10px;
-    background: currentColor;
-    -webkit-mask: var(--glyph) center / contain no-repeat;
-    mask: var(--glyph) center / contain no-repeat;
-  }
-  html[data-os="windows"] .win .lights .light.min { order: 1; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 5.5h10' stroke='%23000'/%3E%3C/svg%3E"); }
-  html[data-os="windows"] .win .lights .light.max { order: 2; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
-  html[data-os="windows"] .win.maximized .lights .light.max { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='2.5' width='7' height='7' rx='1' fill='none' stroke='%23000'/%3E%3Cpath d='M2.5 2.5V1.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
-  html[data-os="windows"] .win .lights .light.close { order: 3; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.5.5l9 9M9.5.5l-9 9' stroke='%23000'/%3E%3C/svg%3E"); }
-  html[data-os="windows"] .win .lights .light:hover { background: rgba(255, 255, 255, 0.09); }
-  html[data-os="windows"] .win .lights .light:active { background: rgba(255, 255, 255, 0.05); }
-  html[data-os="windows"] .win .lights .light.close:hover { background: #c42b1c; color: #fff; }
-  html[data-os="windows"] .win .lights .light.close:active { background: #b22a1b; }
-  html[data-os="windows"] .win:not(.focused) .win-bar { opacity: 0.55; }
-  /* beat the macOS hover colours on unfocused windows */
-  html[data-os="windows"] .win:not(.focused) .lights:hover .light { background: transparent; }
-  html[data-os="windows"] .win:not(.focused) .lights:hover .light:hover { background: rgba(255, 255, 255, 0.09); }
-  html[data-os="windows"] .win:not(.focused) .lights:hover .light.close:hover { background: #c42b1c; color: #fff; }
-}
 
-/* Windows-style motion: quicker and snappier than the macOS genie */
-@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
-  html[data-os="windows"] .win {
-    animation: winInWindows 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
-    transition: transform 0.22s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.18s ease-out, box-shadow 0.3s;
-  }
-  html[data-os="windows"] .win.closing { transform: scale(0.95); opacity: 0; transition-duration: 0.14s; }
-  /* minimise: shrink and drop into the dock icon, like the Windows taskbar */
-  html[data-os="windows"] .win.minimized {
-    transform: translate(var(--tx), var(--ty)) scale(0.3);
-    opacity: 0;
-    transition: transform 0.24s cubic-bezier(0.7, 0, 1, 0.5), opacity 0.2s ease-in;
-  }
-  html[data-os="windows"] .win.animating {
-    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.2s, top 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), left 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), width 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), height 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
-  }
-  html[data-os="windows"] .win.dragging, html[data-os="windows"] .win.resizing { transition: none; }
-}
-@keyframes winInWindows { from { transform: scale(0.95); opacity: 0; } }
+.set-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.set-times button { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: var(--muted); }
+.set-times button[aria-checked="true"] { color: var(--text); font-weight: 600; }
+.tod { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: border-color 0.2s; position: relative; overflow: hidden; }
+.tod::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; clip-path: polygon(0 60%, 18% 20%, 30% 45%, 48% 0, 62% 40%, 78% 15%, 100% 55%, 100% 100%, 0 100%); background: var(--m); }
+.tod-dawn { background: linear-gradient(#5d7fb9, #9fbde3 45%, #f3c3a6 75%, #ffe0bf); --m: #8c8fc4; }
+.tod-dusk { background: linear-gradient(#14122a, #3b2f63 45%, #b8688a 72%, #f4a77c); --m: #5b4a8a; }
+.tod-night { background: radial-gradient(circle at 70% 25%, #f3f6ff 0 3px, transparent 4px), linear-gradient(#04050d, #0b1030 45%, #18224d 75%, #2a3768); --m: #2a3463; }
+.set-times button[aria-checked="true"] .tod { border-color: var(--accent); }
+
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; cursor: pointer; }
+.set-row:last-child { border-bottom: 0; }
+.seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); }
+.seg button { padding: 0.25rem 0.7rem; border-radius: 6px; font-size: 0.8rem; color: var(--muted); }
+.seg button[aria-checked="true"] { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+
+.swatches { display: flex; gap: 0.7rem; }
+.swatches button { width: 30px; height: 30px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); transition: transform 0.2s var(--spring); }
+.swatches button:hover { transform: scale(1.1); }
+.swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px #1e1b30, 0 0 0 4px var(--sw); }
+
+.switch { appearance: none; -webkit-appearance: none; width: 42px; height: 25px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); position: relative; cursor: pointer; flex: none; transition: background 0.25s var(--ease); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.25s var(--ease); }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(17px); }
+.set-reset { align-self: flex-start; }
+
+/* Settings → Wallpaper */
+.wp-card { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: start; margin-bottom: 0.9rem; }
+.wp-preview { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.3); }
+.wp-preview img, .wp-preview .tod { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+.settings[data-wp="photos"] .wp-preview .tod, .settings[data-wp="himalaya"] .wp-preview img { display: none; }
+.wp-shuffle-badge { position: absolute; inset: 0; margin: auto; width: 46px; height: 46px; padding: 9px; border-radius: 50%; color: #fff; background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.2s, transform 0.5s var(--ease); }
+.wp-preview.shuffling .wp-shuffle-badge, .wp-preview:hover .wp-shuffle-badge { opacity: 1; }
+.settings[data-wp="himalaya"] .wp-shuffle-badge { display: none; }
+.wp-preview:active .wp-shuffle-badge { transform: rotate(180deg); }
+.wp-opts { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.wp-opts .set-row { padding: 0.35rem 0; }
+.wp-select { font: inherit; font-size: 0.82rem; color: var(--text); background: rgba(255, 255, 255, 0.08); border: 1px solid var(--line); border-radius: 7px; padding: 0.3rem 0.5rem; cursor: pointer; }
+.wp-select option { background: #1e1b30; }
+.wp-now { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.settings[data-wp="photos"] .wp-only-hima, .settings[data-wp="himalaya"] .wp-only-photos { display: none; }
+.wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.5rem; }
+.wp-grid button { aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 2px solid transparent; box-shadow: 0 0 0 1px var(--line); transition: transform 0.2s var(--ease), border-color 0.2s; background: rgba(255, 255, 255, 0.05); }
+.wp-grid button:hover { transform: scale(1.04); }
+.wp-grid button[aria-checked="true"] { border-color: var(--accent); }
+.wp-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@container (max-width: 420px) { .wp-card { grid-template-columns: 1fr; } }
+@media (max-width: 760px), (max-height: 500px) and (hover: none) { .wp-card { grid-template-columns: 1fr; } .wp-preview { max-width: 100%; } }
 
 /* ─────────────────────────────────────────
    Settings: laid out like macOS System Settings
@@ -1454,9 +1454,130 @@ html[data-os="windows"] .sys-ico { border-radius: 4px; }
   .sys .wp-card { grid-template-columns: 1fr; }
 }
 
+/* Appearance picker tiles */
+.look-picks { display: flex; gap: 0.9rem; }
+.look-picks button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--muted); }
+.look-picks button[aria-checked="true"] { color: var(--text); font-weight: 600; }
+.look-tile {
+  position: relative;
+  width: 68px;
+  height: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.look-picks button[aria-checked="true"] .look-tile { box-shadow: 0 0 0 2px var(--accent); }
+.look-tile::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 0;
+  top: 12px;
+  bottom: 0;
+  border-radius: 5px 0 0 0;
+  background: var(--win);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.look-tile::after { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 4px; border-radius: 2px; background: var(--accent); }
+.look-light { --bg: linear-gradient(135deg, #9ec5f8, #d6c8f3); --win: #f6f4fa; }
+.look-dark { --bg: linear-gradient(135deg, #2b2366, #14122a); --win: #2a2640; }
+.look-auto { --bg: linear-gradient(90deg, #9ec5f8 50%, #2b2366 50%); --win: linear-gradient(90deg, #f6f4fa 50%, #2a2640 50%); }
+
+/* sliders in Settings (dock size, brightness…) */
+.sys-slider { display: flex; align-items: center; gap: 0.55rem; flex: 0 1 260px; }
+.sys-slider small { flex: none; }
+.sys-range { flex: 1; min-width: 80px; height: 4px; appearance: none; -webkit-appearance: none; border-radius: 99px; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(127, 127, 127, 0.35); }
+.sys-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.sys-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+
 /* ─────────────────────────────────────────
-   Light appearance (Settings → Appearance)
+   Windows-style windows
+   For Windows visitors, or Settings → Window style.
+   Buttons on the right: minimise, maximise, close.
    ───────────────────────────────────────── */
+
+.win-ico { display: none; }
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
+  html[data-os="windows"] .win { border-radius: 8px; }
+  html[data-os="windows"] .win.maximized { border-radius: 0; }
+  html[data-os="windows"] .win-bar { height: 34px; padding: 0 0 0 12px; cursor: default; }
+  html[data-os="windows"] .win-ico { display: block; flex: none; width: 16px; height: 16px; margin-right: 10px; }
+  html[data-os="windows"] .win-title {
+    position: static;
+    transform: none;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+  html[data-os="windows"] .win .lights { order: 3; align-self: stretch; gap: 0; margin-left: auto; }
+  html[data-os="windows"] .win .lights .light {
+    width: 46px;
+    height: 100%;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text);
+    font-size: 0;
+    transition: background 0.12s;
+  }
+  html[data-os="windows"] .win .lights .light { position: relative; }
+  /* absolutely centred, so the hidden ×/−/+ text can't push the glyph off-centre */
+  html[data-os="windows"] .win .lights .light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    -webkit-mask: var(--glyph) center / contain no-repeat;
+    mask: var(--glyph) center / contain no-repeat;
+  }
+  html[data-os="windows"] .win .lights .light.min { order: 1; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 5.5h10' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light.max { order: 2; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win.maximized .lights .light.max { --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='2.5' width='7' height='7' rx='1' fill='none' stroke='%23000'/%3E%3Cpath d='M2.5 2.5V1.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light.close { order: 3; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.5.5l9 9M9.5.5l-9 9' stroke='%23000'/%3E%3C/svg%3E"); }
+  html[data-os="windows"] .win .lights .light:hover { background: rgba(255, 255, 255, 0.09); }
+  html[data-os="windows"] .win .lights .light:active { background: rgba(255, 255, 255, 0.05); }
+  html[data-os="windows"] .win .lights .light.close:hover { background: #c42b1c; color: #fff; }
+  html[data-os="windows"] .win .lights .light.close:active { background: #b22a1b; }
+  html[data-os="windows"] .win:not(.focused) .win-bar { opacity: 0.55; }
+  /* beat the macOS hover colours on unfocused windows */
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light { background: transparent; }
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light:hover { background: rgba(255, 255, 255, 0.09); }
+  html[data-os="windows"] .win:not(.focused) .lights:hover .light.close:hover { background: #c42b1c; color: #fff; }
+}
+
+/* Windows-style motion: quicker and snappier than the macOS genie */
+@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
+  html[data-os="windows"] .win {
+    animation: winInWindows 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+    transition: transform 0.22s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.18s ease-out, box-shadow 0.3s;
+  }
+  html[data-os="windows"] .win.closing { transform: scale(0.95); opacity: 0; transition-duration: 0.14s; }
+  /* minimise: shrink and drop into the dock icon, like the Windows taskbar */
+  html[data-os="windows"] .win.minimized {
+    transform: translate(var(--tx), var(--ty)) scale(0.3);
+    opacity: 0;
+    transition: transform 0.24s cubic-bezier(0.7, 0, 1, 0.5), opacity 0.2s ease-in;
+  }
+  html[data-os="windows"] .win.animating {
+    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.2s, top 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), left 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), width 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), height 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+  }
+  html[data-os="windows"] .win.dragging, html[data-os="windows"] .win.resizing { transition: none; }
+}
+@keyframes winInWindows { from { transform: scale(0.95); opacity: 0; } }
+
+/* ─────────────────────────────────────────
+   Light appearance
+   Settings → Appearance.
+   ───────────────────────────────────────── */
+
 html[data-theme="light"] {
   --glass: rgba(246, 244, 250, 0.8);
   --glass-strong: rgba(250, 249, 252, 0.94);
@@ -1506,60 +1627,12 @@ html[data-os="windows"][data-theme="light"] .win .lights .light:hover { backgrou
 /* the terminal stays dark, like a real one */
 html[data-theme="light"] .win[data-app="terminal"] { --glass: rgba(24, 22, 36, 0.9); --text: #f4f1fa; --muted: #a8a2bd; --line: rgba(255, 255, 255, 0.1); color: var(--text); }
 
-/* Appearance picker tiles */
-.look-picks { display: flex; gap: 0.9rem; }
-.look-picks button { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--muted); }
-.look-picks button[aria-checked="true"] { color: var(--text); font-weight: 600; }
-.look-tile {
-  position: relative;
-  width: 68px;
-  height: 46px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--bg);
-  box-shadow: 0 0 0 1px var(--line);
-}
-.look-picks button[aria-checked="true"] .look-tile { box-shadow: 0 0 0 2px var(--accent); }
-.look-tile::before {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 0;
-  top: 12px;
-  bottom: 0;
-  border-radius: 5px 0 0 0;
-  background: var(--win);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-.look-tile::after { content: ""; position: absolute; left: 16px; top: 18px; width: 22px; height: 4px; border-radius: 2px; background: var(--accent); }
-.look-light { --bg: linear-gradient(135deg, #9ec5f8, #d6c8f3); --win: #f6f4fa; }
-.look-dark { --bg: linear-gradient(135deg, #2b2366, #14122a); --win: #2a2640; }
-.look-auto { --bg: linear-gradient(90deg, #9ec5f8 50%, #2b2366 50%); --win: linear-gradient(90deg, #f6f4fa 50%, #2a2640 50%); }
 html[data-theme="light"] .snake-canvas { background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%), #1a1726; }
-
-/* sliders in Settings (dock size, brightness…) */
-.sys-slider { display: flex; align-items: center; gap: 0.55rem; flex: 0 1 260px; }
-.sys-slider small { flex: none; }
-.sys-range { flex: 1; min-width: 80px; height: 4px; appearance: none; -webkit-appearance: none; border-radius: 99px; cursor: pointer; background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat, rgba(127, 127, 127, 0.35); }
-.sys-range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
-.sys-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
-
-/* ─────────────────────────────────────────
-   Menu bar options (Settings → Menu Bar)
-   ───────────────────────────────────────── */
-@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
-  /* auto-hide: windows get the full height; point at the top edge to bring it back */
-  html[data-menubar="auto"] { --menubar: 0px; }
-  html[data-menubar="auto"] .menubar { height: 30px; transform: translateY(-100%); transition: transform 0.3s var(--ease); }
-  html[data-menubar="auto"] body.mb-shown .menubar,
-  html[data-menubar="auto"] .menubar:focus-within,
-  html[data-menubar="auto"] body:has(.mb-menu.open) .menubar { transform: none; }
-}
-html[data-mbstatus="off"] .mb-status, html[data-mbsearch="off"] .mb-search { display: none; }
 
 /* ─────────────────────────────────────────
    Displays and Accessibility options
    ───────────────────────────────────────── */
+
 .screen-dim, .screen-warm { position: fixed; inset: 0; z-index: 3000; pointer-events: none; transition: opacity 0.4s var(--ease); }
 .screen-dim { background: #000; opacity: var(--dim, 0); }
 .screen-warm { background: #ff9d4d; mix-blend-mode: multiply; opacity: var(--warmth, 0); }
@@ -1589,6 +1662,7 @@ html[data-text="large"] { font-size: 112.5%; }
 /* ─────────────────────────────────────────
    Trash
    ───────────────────────────────────────── */
+
 .trash { display: flex; flex-direction: column; min-height: 100%; }
 .trash-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--glass); }
 .trash-name { display: flex; align-items: baseline; gap: 0.6rem; }
@@ -1608,30 +1682,14 @@ html[data-text="large"] { font-size: 112.5%; }
 .trash-none-ico svg { width: 100%; height: 100%; }
 .trash-none p { font-size: 0.82rem; margin-bottom: 0.6rem; }
 
-/* Projects: move a folder to the Trash (button shows on hover or keyboard focus) */
-.file-del {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  color: #fff;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
-}
-.file-del svg { width: 13px; height: 13px; }
-.file:hover .file-del, .file:focus-within .file-del, .file:focus-visible .file-del { opacity: 1; }
-.file-del:hover { background: #e11d48; }
-.file.trashed { display: none !important; }
-@media (hover: none) { .file-del { opacity: 0.85; } }
-
 /* ─────────────────────────────────────────
-   App menus in the menu bar, and the small About / Help box
+   App menus and the About / Help box
    ───────────────────────────────────────── */
+
+/* JB menu */
+.mb-menu { position: fixed; min-width: 200px; }
+.mb-logo[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
+
 .mb-menus { display: flex; gap: 0.1rem; }
 .mb-left button { white-space: nowrap; }
 .mb-app:hover, .mb-left button[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
@@ -1676,9 +1734,11 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
 @keyframes spot { 0%, 60% { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; } }
 
 /* ─────────────────────────────────────────
-   Taskbar: the dock in the Windows style (computers only)
+   Taskbar
+   The dock in the Windows style (computers only).
    Its height follows Settings → Dock size.
    ───────────────────────────────────────── */
+
 .tb-only, .tb-glyph, .tb-tray { display: none; }
 @media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
   html[data-os="windows"] {
@@ -1774,15 +1834,17 @@ html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"
 }
 
 /* ─────────────────────────────────────────
-   Phone Preview: the phone version of this site in a window
+   Phone Preview
+   The phone version of this site in a window.
    ───────────────────────────────────────── */
-.resume-phone, .ph-card, .ph-search, .ph-home { display: none; } /* phone.css shows these */
+
+.resume-phone, .ph-card, .ph-search, .ph-home { display: none; } /* css/phone/ shows these */
 .pv { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem 0.8rem; }
 .pv .seg button { padding: 0.3rem 1.4rem; }
 .win[data-app="phone"] .win-body { overflow: hidden; }
 .pv-screen { flex: 1; min-height: 0; width: 100%; max-width: 430px; border: 7px solid #08080b; border-radius: 40px; background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
 .win.dragging iframe, .win.resizing iframe { pointer-events: none; }
 
-/* Home screen pages: phone.css lays these out for the iOS style */
+/* Home screen pages: css/phone/ lays these out for the iOS style */
 .ph-pages, .ph-page { display: contents; }
 .ph-more, .ph-dots { display: none; }
