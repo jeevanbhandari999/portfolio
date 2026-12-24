@@ -1111,8 +1111,9 @@ const LP_APPS = Object.keys(APPS)
 const LP_CATS = {
   Profile: ['readme', 'about', 'skills', 'contact'],
   Work: ['experience', 'projects', 'resume', 'notes'],
-  Games: ['games', 'snake', 'memory', 'puzzle'],
-  Utilities: ['terminal', 'settings', 'phone'],
+  Media: ['music', 'photos', 'paint'],
+  Games: ['games', 'snake', 'memory', 'puzzle', 'tiles'],
+  Utilities: ['weather', 'clock', 'calendar', 'calculator', 'terminal', 'settings', 'phone', 'trash'],
 };
 const LP_SUGGESTED = ['readme', 'about', 'projects', 'experience', 'contact', 'skills', 'games'];
 const RECENT_KEY = 'jb-recent';

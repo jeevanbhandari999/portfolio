@@ -1260,7 +1260,7 @@ html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--a
 .lp-app span { max-width: 100%; font-size: 0.84rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-empty { padding: 2.5rem 0; text-align: center; color: var(--muted); }
 body.lp-open .dock { z-index: 650; }
-.lp-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin: 0.9rem 1.4rem 0.2rem; }
+.lp-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin: 0.9rem 1.4rem 0.2rem; }
 .lp-cat {
   padding: 0.45rem 0.6rem;
   border-radius: 12px;
