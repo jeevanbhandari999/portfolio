@@ -44,25 +44,43 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpap
 
 ```
 portfolio/
-├── index.html      # desktop shell + one <template> per app
-├── style.css       # theme, windows, dock, apps, games
-├── apps.css        # Music, Photos, Weather and the other newer apps
-├── icons.js        # app, folder and file icons for each platform
-├── script.js       # window manager, apps, terminal, games
-├── music.js        # the songs and the music player
-├── apps.js         # Photos, Weather, Clock, Calendar, Calculator, Paint, 2048
-├── welcome.js      # the greeting and confetti
+├── index.html      # the page: desktop, one <template> per app, and the list of files to load
+├── js/
+│   ├── core/       # start here: the app list, shared helpers, icons, saved settings
+│   ├── desktop/    # windows, dock, Spotlight, lock screen, wallpaper, welcome
+│   ├── apps/       # one file per app (Music, Terminal and Games have folders)
+│   ├── menus/      # the menu bar and each app's menus
+│   └── phone/      # home screen, swipes and going back
+├── css/
+│   ├── base.css    # colours, fonts and basics
+│   ├── desktop/    # same parts as js/desktop
+│   ├── apps/       # one file per app
+│   ├── themes/     # light, Windows style, taskbar, accessibility
+│   └── phone/      # loaded only on phones
 ├── robots.txt
-└── assets/         # photo, résumé, link-preview image, icons
+└── assets/         # photo, résumé, wallpapers, link-preview image
 ```
+
+**Finding things.** To change Weather, open `js/apps/weather.js` (what it does), `css/apps/weather.css` (how it looks) and `tpl-weather` in `index.html` (what's in the window).
+
+**Load order.** There is no build step, so `index.html` loads every file itself. Each script uses the ones above it, and later styles win over earlier ones, so keep the order.
+
+**Adding an app**
+
+1. Add a line to `APPS` in `js/core/app-list.js`.
+2. Add a `<template id="tpl-yourapp">` in `index.html`.
+3. Create `js/apps/yourapp.js` with `APP_INIT.yourapp = (win) => { … }`, and `css/apps/yourapp.css`.
+4. Load both files in `index.html`, next to the other apps.
+5. Draw its icon in `js/core/icons.js`.
+6. Put it in a group in `LP_CATS` (`js/desktop/applications.js`) and write its About text in `APP_INFO` (`js/menus/about-and-help.js`).
 
 ## Editing
 
-- **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
+- **Notes:** edit the `NOTES` list in `js/apps/notes.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
 - **Projects:** the curated cards are in `tpl-projects` in `index.html`. New public repos appear on their own.
-- **Songs:** edit the `SONGS` list in `music.js`.
-- **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
+- **Songs:** edit the `SONGS` list in `js/apps/music/songs.js`.
+- **Welcome lines:** edit `KIND_LINES` in `js/desktop/welcome.js`.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally
