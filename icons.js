@@ -41,6 +41,7 @@ const PAPERS = ['m20 22 8-10 8 5-3 6Z', 'm31 22 7-9 7 4-1 6Z'];
 const GITHUB = '<path transform="translate(11.6 12) scale(1.7)" fill="FILL" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>';
 const LINKEDIN = '<path transform="translate(9.8 9.5) scale(1.85)" fill="FILL" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/>';
 
+const CLOUD = 'M21 47a9 9 0 0 1-1-17.9 12.5 12.5 0 0 1 24-1.5A9.8 9.8 0 0 1 43 47Z';
 const HILLS = 'M15 45 26 31l8 9.5 5-5.5 10 10Z';
 const box = (x, y, w, h, r, fill, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
 const dot = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
@@ -74,6 +75,8 @@ const GLYPHS = {
   site: (m, s, k) => dot(32, 32, 20, m) + dot(32, 22.8, 2.9, k) + line('M32 30.5v11.5', k, 4.6),
   music: (m) => note(m),
   photos: (m, s, k) => box(11, 14, 42, 36, 6, m) + dot(22.5, 24.5, 3.8, k) + shape(HILLS, k),
+  weather: (m, s) => dot(42, 23, 9, s) + shape(CLOUD, m),
+  clock: (m, s, k) => dot(32, 32, 20.5, m) + line('M32 19.5V32l8.5 5', k, 3.6),
   trash: (m, s, k) => line('M27 14.5h10', m, 4) + box(13, 15.5, 38, 5.5, 2.75, m) + shape(BIN, m) + line('M27 30.5l.8 16M37 30.5l-.8 16', k, 3),
   phone: (m, s, k) => box(19, 9, 26, 46, 6.5, m) + box(22.5, 14, 19, 33, 2, k) + box(28, 50, 8, 1.8, 0.9, k),
 };
@@ -102,6 +105,8 @@ const IOS = {
   site: ['#64d2ff', '#0891d1', '#0891d1'],
   music: ['#ff5e7a', '#fa1e4e', '#fa1e4e'],
   photos: ['#ffb84d', '#ff5e8a', '#ff6f6a'],
+  weather: ['#1f6fe0', '#6cc4ff', '#2f86e8'],
+  clock: ['#1c1c1e', '#000000', '#1c1c1e'],
   trash: ['#aeaeb2', '#636366', '#77777c'],
   trashfull: ['#aeaeb2', '#636366', '#77777c'],
   phone: ['#4fe3d0', '#0c9488', '#0c9488'],
@@ -109,6 +114,8 @@ const IOS = {
 // the few that aren't just a white glyph on a colour
 const IOS_ART = {
   notes: (p) => shape('M0 0h64v19H0Z', p('#ffd84d', '#fcc20c')) + line('M4 23.5h56', '#c7c7cc', 1.6, 'stroke-dasharray="0 4"') + line('M11 33h42M11 42h42M11 51h26', '#c7c7cc', 2.2),
+  weather: () => GLYPHS.weather('#fff', '#ffd60a'),
+  clock: () => dot(32, 32, 25, '#fff') + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => `<path d="M32 9.5v4" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a} 32 32)"/>`).join('') + line('M32 32V18.5M32 32l9 5.5', '#1c1c1e', 3) + line('M32 37V14.5', '#ff9500', 1.4) + dot(32, 32, 2.2, '#ff9500'),
   terminal: () => GLYPHS.terminal('#fff', '#30d158'),
   snake: () => GLYPHS.snake('#fff', '#ff453a', '#1b6e2c'),
 };
@@ -142,6 +149,8 @@ const ANDROID = {
   site: ['#bcebf0', '#006972', '#4c9ea6'],
   music: ['#ffd9e0', '#b0184a', '#e0708f'],
   photos: ['#d3e8d3', '#2f6a3c', '#74a97c'],
+  weather: ['#cfe5ff', '#1d5fa8', '#f0a500'],
+  clock: ['#dbe1ff', '#2c4ba0', '#7d93d8'],
   trash: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   trashfull: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   phone: ['#b2f0e2', '#00695a', '#3f9f8f'],
@@ -195,6 +204,9 @@ const MAC = {
   music: ['#ff7d92', '#ec1c4b', (p) => `<g transform="translate(0 2)" opacity=".22">${note('#000')}</g>${note(p('#ffffff', '#ffe0e6')).replace(/stroke="url[^"]*"/, 'stroke="#fff"')}`],
   photos: ['#ffffff', '#dfe4ec', (p) => `<g transform="rotate(-9 28 32)">${box(9, 15, 36, 34, 3, '#000', 'opacity=".18" transform="translate(0 1.8)"')}${box(9, 15, 36, 34, 3, p('#ffffff', '#eceff4'))}${box(12, 18, 30, 23, 1.5, p('#ffb36b', '#d5527f'))}</g>`
     + `<g transform="rotate(7 38 34)">${box(19, 17, 36, 34, 3, '#000', 'opacity=".25" transform="translate(0 1.8)"')}${box(19, 17, 36, 34, 3, p('#ffffff', '#eceff4'))}${box(22, 20, 30, 23, 1.5, p('#58b8ff', '#c9ecff'))}${dot(44, 26, 3, '#ffd84d')}${shape('M22 43v-5l8-8.5 7 7.5 4-4 11 8v2Z', p('#3fbf6a', '#1c8a4a'))}</g>`],
+  weather: ['#3b8df0', '#a9dcff', (p) => dot(42, 23, 10.5, p('#ffe45c', '#ffb01f')) + `<path d="${CLOUD}" fill="#0b3f86" opacity=".25" transform="translate(0 2.2)"/>` + shape(CLOUD, p('#ffffff', '#d8e9fa'))],
+  clock: ['#3a3d44', '#131417', (p) => dot(32, 33.5, 24, '#000', 'opacity=".4"') + dot(32, 32, 24, p('#ffffff', '#dfe3e9')) + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => `<path d="M32 10.5v${a % 90 ? 2.5 : 4.5}" stroke="#30343b" stroke-width="2" stroke-linecap="round" transform="rotate(${a} 32 32)"/>`).join('')
+    + line('M32 32V18M32 32l9 5.5', '#1b1d21', 3) + line('M32 38V13.5', '#ff9500', 1.4) + dot(32, 32, 2.4, '#ff9500')],
   phone: ['#7ef0dc', '#0a857a', (p) => soft('M25 8h14a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H25a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z') + box(19, 8, 26, 48, 6.5, p('#5a5f68', '#1c1e22')) + box(21, 10, 22, 44, 4.8, p('#ffb36b', '#7a3fd0')) + box(28, 12.2, 8, 2.4, 1.2, '#0b0b0d')
     + [24, 30, 36].map((x) => box(x, 46.5, 4, 4, 1.2, '#fff', 'opacity=".9"')).join('')],
 };
@@ -237,6 +249,8 @@ const WINDOWS = {
   site: (p) => dot(32, 32, 28, p('#4cc2ff', '#0058b0', 'd')) + dot(32, 19, 4, '#fff') + line('M32 30v17', '#fff', 6.4),
   music: (p) => `<g transform="translate(-9.5 -6.5) scale(1.27)">${line('M25.5 44V19.5l20-4.5v25', '#e8265f', 5) + line('M25.5 22l20-4.5', '#ff7d9c', 5)}${dot(20.8, 44.5, 6.4, p('#ff8fab', '#c2104c', 'd'))}${dot(40.8, 40.5, 6.4, p('#ff8fab', '#c2104c', 'd'))}</g>`,
   photos: (p) => box(4, 9, 56, 46, 7, p('#4cc2ff', '#0a5fb8', 'd')) + dot(45, 21, 5.5, '#ffe07a') + shape('M4 48v-6l14.5-15a4 4 0 0 1 5.8 0L51 55H11a7 7 0 0 1-7-7Z', p('#9be7ff', '#2a9ae0', 'd')) + shape('M31 55 44 40.5a4 4 0 0 1 6 0L60 51a7 7 0 0 1-7 4Z', p('#ffffff', '#b7e3fb', 'd')),
+  weather: (p) => dot(43, 22, 15, p('#ffe46b', '#ff9d0a', 'd')) + `<g transform="translate(-8.5 -7) scale(1.31)">${shape(CLOUD, p('#ffffff', '#a9cdef', 'd'))}</g>`,
+  clock: (p) => dot(32, 32, 28, p('#5b6b80', '#273142', 'd')) + dot(32, 32, 22.5, p('#ffffff', '#d5dee9', 'd')) + line('M32 17v15l10 6', '#1f2a38', 4.2) + dot(32, 32, 3, '#0f6cbd'),
   trash: (p) => winBin(p, false),
   trashfull: (p) => winBin(p, true),
   phone: (p) => box(14, 3, 36, 58, 7, p('#5b6675', '#232a33', 'd')) + box(18, 7, 28, 50, 3.5, p('#5fe0d0', '#0b7fa8', 'd')) + line('M28 52.5h8', '#fff', 2.6),
