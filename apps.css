@@ -295,3 +295,6 @@ html[data-os="windows"] .calc-keys .op.on { color: var(--accent); background: #f
 .ti-board [data-v="1024"] b { background: #6b62e8; }
 .ti-board [data-v="2048"] b { background: linear-gradient(135deg, #ff5fa2, #ff9f43); box-shadow: 0 0 24px rgba(255, 120, 120, 0.6); }
 [data-motion="reduce"] .ti-board :is(span, b) { transition: none; animation: none; }
+
+/* ── The welcome ── */
+.fall { position: fixed; inset: 0; z-index: 890; width: 100%; height: 100%; pointer-events: none; }
