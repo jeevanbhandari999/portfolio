@@ -32,12 +32,13 @@ It also includes link-preview images, structured data, a photo favicon and home-
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead.
+Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead.
 
 ```
 portfolio/
 ├── index.html      # desktop shell + one <template> per app
 ├── style.css       # theme, windows, dock, apps, games
+├── icons.js        # app, folder and file icons for each platform
 ├── script.js       # window manager, apps, terminal, games
 ├── robots.txt
 └── assets/         # photo, résumé, link-preview image, icons

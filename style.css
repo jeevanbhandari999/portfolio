@@ -1399,6 +1399,7 @@ body.lp-open .dock { z-index: 650; }
 .sys-me[aria-current="page"] small { color: rgba(255, 255, 255, 0.8); }
 .sys-ico { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--c); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.15); }
 .sys-ico svg { width: 16px; height: 16px; }
+html[data-os="windows"] .sys-ico { border-radius: 4px; }
 
 .sys-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .sys-head { flex: none; display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.1rem; }

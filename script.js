@@ -2,65 +2,7 @@
    Jeevan OS — desktop portfolio
    ───────────────────────────────────────── */
 
-// ── App icons (drawn in SVG, no external assets) ──
-let gradId = 0;
-const GLYPHS = {
-  launchpad: '<rect x="14" y="14" width="10" height="10" rx="3" fill="#f87171"/><rect x="27" y="14" width="10" height="10" rx="3" fill="#fbbf24"/><rect x="40" y="14" width="10" height="10" rx="3" fill="#34d399"/><rect x="14" y="27" width="10" height="10" rx="3" fill="#60a5fa"/><rect x="27" y="27" width="10" height="10" rx="3" fill="#fff"/><rect x="40" y="27" width="10" height="10" rx="3" fill="#a78bfa"/><rect x="14" y="40" width="10" height="10" rx="3" fill="#f472b6"/><rect x="27" y="40" width="10" height="10" rx="3" fill="#2dd4bf"/><rect x="40" y="40" width="10" height="10" rx="3" fill="#fb923c"/>',
-  readme: '<path fill="#fff" d="M21 13h16l10 10v28a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z"/><path fill="none" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round" d="M24 30h16M24 37h16M24 44h10"/><path fill="#bae6fd" d="M37 13v8a2 2 0 0 0 2 2h8Z"/>',
-  about: '<circle cx="32" cy="25" r="9" fill="#fff"/><path fill="#fff" d="M15 50c0-9.4 7.6-15 17-15s17 5.6 17 15v1H15Z"/>',
-  experience: '<path fill="none" stroke="#fff" stroke-width="3.2" d="M25 23v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><rect x="13" y="23" width="38" height="26" rx="5" fill="#fff"/><path fill="#b45309" opacity=".35" d="M13 33h38v3H13z"/><rect x="29" y="31" width="6" height="7" rx="1.5" fill="#b45309"/>',
-  projects: '<path fill="#e0f2fe" d="M13 21a3 3 0 0 1 3-3h10l4 4h18a3 3 0 0 1 3 3v3H13Z"/><path fill="#fff" d="M13 26h38v19a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z"/>',
-  skills: '<path fill="#fff" d="m32 13 19 9.5L32 32 13 22.5Z"/><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" d="m14 32 18 9 18-9M14 41l18 9 18-9"/>',
-  contact: '<rect x="12" y="19" width="40" height="27" rx="5" fill="#fff"/><path fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m15 23 17 12 17-12"/>',
-  resume: '<path fill="#fff" d="M21 11h16l10 10v31a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Z"/><path fill="#fecdd3" d="M37 11v8a2 2 0 0 0 2 2h8Z"/><rect x="21" y="35" width="22" height="11" rx="2.5" fill="#e11d48"/><text x="32" y="43.6" fill="#fff" font-family="Arial, sans-serif" font-size="8" font-weight="700" text-anchor="middle">PDF</text>',
-  linkedin: '<text x="32" y="43" fill="#fff" font-family="Arial, sans-serif" font-size="27" font-weight="700" text-anchor="middle">in</text>',
-  github: '<path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="m24 22-10 10 10 10M40 22l10 10-10 10M35 18l-6 28"/>',
-  terminal: '<rect x="10" y="13" width="44" height="38" rx="6" fill="#0b0a14" stroke="#fff" stroke-opacity=".14"/><path fill="none" stroke="#34d399" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="m18 25 8 7-8 7"/><path stroke="#fff" stroke-width="3.4" stroke-linecap="round" d="M31 40h13"/>',
-  snake: '<path fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M15 44h16a6 6 0 0 0 0-12h-6a6 6 0 0 1 0-12h20"/><circle cx="46" cy="20" r="2" fill="#065f46"/><circle cx="47" cy="44" r="4.5" fill="#f4a77c"/>',
-  memory: '<rect x="13" y="17" width="24" height="32" rx="5" fill="#fff" opacity=".55" transform="rotate(-10 25 33)"/><rect x="27" y="15" width="24" height="32" rx="5" fill="#fff" transform="rotate(8 39 31)"/><path fill="#db2777" d="M39 25.5c-1.6-2.3-5.6-1.5-5.6 1.6 0 3 5.6 6.6 5.6 6.6s5.6-3.6 5.6-6.6c0-3.1-4-3.9-5.6-1.6Z" transform="rotate(8 39 31)"/>',
-  games: '<path fill="#fff" d="M21 22h22c6.6 0 11 5.8 11 13.5 0 6.2-2.6 10.5-6.6 10.5-3 0-4.6-2.2-6.4-5H23c-1.8 2.8-3.4 5-6.4 5-4 0-6.6-4.3-6.6-10.5C10 27.8 14.4 22 21 22Z"/><path stroke="#4338ca" stroke-width="3" stroke-linecap="round" d="M21 29v8M17 33h8"/><circle cx="41" cy="30.5" r="2.3" fill="#f472b6"/><circle cx="45.5" cy="35" r="2.3" fill="#34d399"/>',
-  settings: '<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="5.2 4.2"/><circle cx="32" cy="32" r="11.5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#52525b"/>',
-  notes: '<rect x="14" y="11" width="36" height="42" rx="6" fill="#fff"/><rect x="14" y="11" width="36" height="10" rx="5" fill="#fde68a"/><path stroke="#a16207" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" d="M21 30h22M21 37h22M21 44h13"/>',
-  puzzle: '<rect x="13" y="13" width="18" height="18" rx="4" fill="#fff"/><rect x="33" y="13" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="13" y="33" width="18" height="18" rx="4" fill="#fff" opacity=".75"/><rect x="33" y="33" width="18" height="18" rx="4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>',
-  site: '<circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="32" cy="24" r="2.7" fill="#fff"/><path stroke="#fff" stroke-width="3.8" stroke-linecap="round" d="M32 31v11"/>',
-  trash: '<path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="17" width="36" height="6" rx="3" fill="#fff"/>',
-  trashfull: '<path fill="#fde68a" d="m21 21 9-9 6 6-7 5Z"/><path fill="#bae6fd" d="M30 20l9-7 5 7Z"/><path fill="#fff" d="M25 18h12v5H25z"/><path fill="#f4f4f5" d="M17 22h30l-3 28a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6Z"/><path fill="none" stroke="#a1a1aa" stroke-width="1.6" d="M24.5 26l1.4 24M32 26v24M39.5 26l-1.4 24M19 32h26M19.6 40h24.8"/><rect x="14" y="19" width="36" height="6" rx="3" fill="#fff"/>',
-};
-GLYPHS.phone = '<rect x="20" y="10" width="24" height="44" rx="6" fill="#fff"/><rect x="23" y="14" width="18" height="34" rx="2.5" fill="#0f766e"/><rect x="28" y="50" width="8" height="1.8" rx=".9" fill="#94a3b8"/>';
-const TINTS = {
-  phone: ['#5eead4', '#0f766e'],
-  launchpad: ['#4b5563', '#111827'],
-  readme: ['#38bdf8', '#0369a1'],
-  about: ['#fb923c', '#db2777'],
-  experience: ['#fbbf24', '#b45309'],
-  projects: ['#60a5fa', '#1d4ed8'],
-  skills: ['#a78bfa', '#5b21b6'],
-  contact: ['#34d399', '#047857'],
-  resume: ['#fb7185', '#9f1239'],
-  linkedin: ['#3b82f6', '#0a4fa0'],
-  github: ['#52525b', '#18181b'],
-  terminal: ['#3f3f46', '#111018'],
-  site: ['#f4a77c', '#6d4c9f'],
-  snake: ['#34d399', '#0f766e'],
-  memory: ['#f472b6', '#7c3aed'],
-  games: ['#818cf8', '#312e81'],
-  settings: ['#a1a1aa', '#3f3f46'],
-  notes: ['#fcd34d', '#d97706'],
-  puzzle: ['#fda4af', '#be185d'],
-  trash: ['#a1a1aa', '#3f3f46'],
-  trashfull: ['#a1a1aa', '#3f3f46'],
-};
-
-function appIcon(name) {
-  const id = `g${gradId++}`;
-  const [a, b] = TINTS[name];
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#${id})"/><rect x=".5" y=".5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" stroke-opacity=".18"/>${GLYPHS[name]}</svg>`;
-}
-
-function folderIcon() {
-  return '<svg viewBox="0 0 64 54" aria-hidden="true"><path fill="#3b82f6" d="M2 6a4 4 0 0 1 4-4h17l6 6h29a4 4 0 0 1 4 4v4H2Z"/><path fill="#60a5fa" d="M2 14h60v34a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4Z"/><path fill="#93c5fd" opacity=".5" d="M2 14h60v3H2z"/></svg>';
-}
-
+// Fills every [data-icon] placeholder (the icons themselves are in icons.js)
 function paintIcons(root) {
   root.querySelectorAll('[data-icon]').forEach((el) => {
     el.innerHTML = el.dataset.icon === 'folder' ? folderIcon() : appIcon(el.dataset.icon);
@@ -2459,14 +2401,10 @@ const trashList = () => [
 ];
 const inTrash = (repo) => trash.projects.some((p) => p.repo.toLowerCase() === repo.toLowerCase());
 
-const TRASH_ICONS = {
-  txt: '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f4f4f5" d="M16 6h22l12 12v38a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path fill="#d4d4d8" d="M38 6v10a2 2 0 0 0 2 2h10Z"/><path stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" d="M21 28h22M21 35h22M21 42h22M21 49h13"/></svg>',
-  zip: '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#cbd5e1" d="M16 6h22l12 12v38a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Z"/><path fill="#94a3b8" d="M38 6v10a2 2 0 0 0 2 2h10Z"/><path stroke="#475569" stroke-width="3" stroke-dasharray="3 3" d="M29 9v26"/><rect x="25" y="35" width="8" height="10" rx="2" fill="#475569"/></svg>',
-};
 function trashIcon(f) {
   if (f.kind === 'pic') return `<img class="t-pic" src="${wpUrl(f.pic, '-thumb')}" alt="" loading="lazy">`;
   if (f.kind === 'project') return folderIcon();
-  return TRASH_ICONS[f.kind];
+  return fileIcon(f.kind);
 }
 
 // tell the dock icon, the Trash window and Projects that something moved
