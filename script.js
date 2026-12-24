@@ -39,7 +39,7 @@ const APPS = {
 };
 // Pinned to the dock. Any other app joins the dock while it's open (like macOS).
 // The last one sits after the divider.
-const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'settings', 'resume', 'trash'];
+const DOCK_APPS = ['about', 'experience', 'projects', 'contact', 'terminal', 'music', 'photos', 'settings', 'resume', 'trash'];
 const APP_INIT = {}; // id -> fn(win), runs when an app's window is created.
 // It may return { pause, resume, destroy } so the app can stop work while
 // minimised and clean up when closed (games use this).
