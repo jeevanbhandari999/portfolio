@@ -1,0 +1,50 @@
+/* ─────────────────────────────────────────
+   App menus and the About / Help box
+   ───────────────────────────────────────── */
+
+/* JB menu */
+.mb-menu { position: fixed; min-width: 200px; }
+.mb-logo[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
+
+.mb-menus { display: flex; gap: 0.1rem; }
+.mb-left button { white-space: nowrap; }
+.mb-app:hover, .mb-left button[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); }
+html[data-theme="light"] :is(.mb-app:hover, .mb-left button[aria-expanded="true"]) { background: rgba(0, 0, 0, 0.1); }
+@media (max-width: 1000px) { .mb-status { display: none; } }
+.mb-menu { max-height: calc(100vh - 60px); overflow-y: auto; scrollbar-width: thin; }
+.mb-menu:focus { outline: none; }
+.mb-menu button { white-space: nowrap; }
+.mb-menu button:focus { color: #fff; }
+.mb-menu button:disabled { opacity: 0.4; cursor: default; }
+.mb-menu.has-ticks button { padding-left: 1.5rem; position: relative; }
+.mb-menu button[aria-checked="true"]::before { content: "✓"; position: absolute; left: 0.5rem; }
+
+.info-box { position: fixed; inset: 0; z-index: 940; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, 0.25); }
+.info-box[hidden] { display: none; }
+.info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(320px, 100%);
+  padding: 1.5rem 1.4rem 1.2rem;
+  border-radius: 16px;
+  text-align: center;
+  background: var(--glass-strong);
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid var(--line);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  animation: ctxIn 0.16s var(--ease);
+}
+.info-card .app-ico { width: 60px; height: 60px; }
+.info-card h2 { font-size: 1.05rem; font-weight: 650; }
+.info-card p { font-size: 0.86rem; color: var(--muted); }
+.info-card ul { display: grid; gap: 0.45rem; padding-left: 1.1rem; text-align: left; font-size: 0.85rem; color: var(--muted); list-style: disc; }
+.info-card .g-btn { min-width: 110px; margin-top: 0.5rem; }
+
+/* what the app menus switch on */
+.skills section[hidden] { display: none; }
+.xp.brief .timeline ul { display: none; }
+.timeline > li.spot { animation: spot 1.4s var(--ease); }
+@keyframes spot { 0%, 60% { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; } }
