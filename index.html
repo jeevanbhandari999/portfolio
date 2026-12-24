@@ -902,6 +902,17 @@
     </div>
   </template>
 
+  <template id="tpl-calendar">
+    <div class="cal">
+      <section class="cal-month">
+        <header><h2></h2><span><button class="g-btn cal-prev" aria-label="Previous month">‹</button><button class="g-btn cal-today">Today</button><button class="g-btn cal-next" aria-label="Next month">›</button></span></header>
+        <div class="cal-week" aria-hidden="true"><b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b></div>
+        <div class="cal-grid"></div>
+      </section>
+      <aside class="cal-day"><h3></h3><ul></ul><form><input type="text" maxlength="80" placeholder="Add an event" aria-label="Add an event" autocomplete="off"><button class="g-btn primary">Add</button></form></aside>
+    </div>
+  </template>
+
   <script src="icons.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>
