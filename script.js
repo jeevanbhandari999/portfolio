@@ -1657,7 +1657,7 @@ APP_INIT.memory = (win) => {
 const SETTINGS_KEY = 'jb-settings';
 const SETTINGS_DEFAULT = { time: 'dusk', accent: '#0ea5e9', motion: 'auto', magnify: true, autohide: true, chrome: 'auto', phone: 'auto', look: 'dark', dockSize: 54, dots: true, titleClick: 'zoom', menubar: 'never', mbStatus: true, mbSearch: true, clockDay: true, clockDate: true, clock24: false, clockSecs: false, bright: 100, night: false, warmth: 50, solid: false, contrast: false, text: 'default', spotApps: true, spotActions: true, spotSettings: true, lockOnStart: true, hello: true, lockIdle: '0', wp: 'photos', shuffle: 'fifteen-seconds', random: true };
 // on/off settings that map straight onto a switch in Settings
-const SWITCHES = ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast', 'spotApps', 'spotActions', 'spotSettings', 'lockOnStart'];
+const SWITCHES = ['mbStatus', 'mbSearch', 'clockDay', 'clockDate', 'clock24', 'clockSecs', 'night', 'solid', 'contrast', 'spotApps', 'spotActions', 'spotSettings', 'lockOnStart', 'hello'];
 const prefersLight = matchMedia('(prefers-color-scheme: light)');
 const loadSettings = () => {
   try { return { ...SETTINGS_DEFAULT, ...JSON.parse(store.get(SETTINGS_KEY) || '{}') }; } catch { return { ...SETTINGS_DEFAULT }; }
