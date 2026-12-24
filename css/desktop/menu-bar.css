@@ -1,0 +1,46 @@
+/* ─────────────────────────────────────────
+   Menu bar
+   ───────────────────────────────────────── */
+
+.menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--menubar);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.9rem;
+  font-size: 0.82rem;
+  background: rgba(20, 18, 40, 0.35);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+.mb-left, .mb-right { display: flex; align-items: center; gap: 0.25rem; }
+.mb-logo { display: flex; align-items: center; padding: 0.15rem 0.6rem; border-radius: 5px; }
+.mb-photo { display: block; width: 16px; height: 16px; border-radius: 50%; object-fit: cover; }
+.mb-app { font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 5px; }
+.mb-item { padding: 0.15rem 0.6rem; border-radius: 5px; }
+.mb-item:hover, .mb-logo:hover { background: rgba(255, 255, 255, 0.16); }
+.mb-right { gap: 0.85rem; }
+.mb-status { color: var(--muted); }
+.mb-ico { width: 16px; height: 16px; }
+.mb-batt { width: 24px; }
+.mb-search { display: grid; place-items: center; padding: 0.2rem 0.35rem; border-radius: 5px; }
+.mb-search:hover { background: rgba(255, 255, 255, 0.16); }
+.mb-clock { font-variant-numeric: tabular-nums; }
+
+/* ─────────────────────────────────────────
+   Menu bar options (Settings → Menu Bar)
+   ───────────────────────────────────────── */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  /* auto-hide: windows get the full height; point at the top edge to bring it back */
+  html[data-menubar="auto"] { --menubar: 0px; }
+  html[data-menubar="auto"] .menubar { height: 30px; transform: translateY(-100%); transition: transform 0.3s var(--ease); }
+  html[data-menubar="auto"] body.mb-shown .menubar,
+  html[data-menubar="auto"] .menubar:focus-within,
+  html[data-menubar="auto"] body:has(.mb-menu.open) .menubar { transform: none; }
+}
+html[data-mbstatus="off"] .mb-status, html[data-mbsearch="off"] .mb-search { display: none; }

@@ -1,0 +1,73 @@
+/* ─────────────────────────────────────────
+   Wallpaper
+   The drawn wallpaper, its tints and times of day, then the photo wallpaper.
+   ───────────────────────────────────────── */
+
+.wallpaper { position: fixed; inset: 0; z-index: 0; }
+.wallpaper svg { width: 100%; height: 100%; display: block; }
+.stars circle { animation: twinkle 4s ease-in-out infinite; }
+.stars circle:nth-child(3n) { animation-delay: 1.3s; }
+.stars circle:nth-child(3n + 1) { animation-delay: 2.6s; }
+@keyframes twinkle { 50% { opacity: 0.25; } }
+
+/* Wallpaper tints */
+.wallpaper svg { transition: filter 0.8s var(--ease); }
+[data-wall="twilight"] .wallpaper svg { filter: hue-rotate(-38deg) saturate(1.1); }
+[data-wall="rose"] .wallpaper svg { filter: hue-rotate(22deg) saturate(1.25); }
+
+/* ─────────────────────────────────────────
+   Wallpaper: time of day (CSS overrides the SVG stop colours)
+   ───────────────────────────────────────── */
+#sky stop, #far stop, #mid stop, #near stop, #sun stop { transition: stop-color 1s var(--ease); }
+.stars { transition: opacity 1s var(--ease); opacity: 0.7; }
+.sun { transition: opacity 1s var(--ease), transform 1s var(--ease); }
+
+[data-time="dawn"] #sky stop:nth-child(1) { stop-color: #5d7fb9; }
+[data-time="dawn"] #sky stop:nth-child(2) { stop-color: #9fbde3; }
+[data-time="dawn"] #sky stop:nth-child(3) { stop-color: #f3c3a6; }
+[data-time="dawn"] #sky stop:nth-child(4) { stop-color: #ffe0bf; }
+[data-time="dawn"] #far stop:nth-child(1) { stop-color: #ffffff; }
+[data-time="dawn"] #far stop:nth-child(2) { stop-color: #c6c8e8; }
+[data-time="dawn"] #far stop:nth-child(3) { stop-color: #8c8fc4; }
+[data-time="dawn"] #mid stop:nth-child(1) { stop-color: #7b7eb8; }
+[data-time="dawn"] #mid stop:nth-child(2) { stop-color: #55589a; }
+[data-time="dawn"] #near stop:nth-child(1) { stop-color: #3a3b6c; }
+[data-time="dawn"] #near stop:nth-child(2) { stop-color: #24254a; }
+[data-time="dawn"] .stars { opacity: 0; }
+
+[data-time="night"] #sky stop:nth-child(1) { stop-color: #04050d; }
+[data-time="night"] #sky stop:nth-child(2) { stop-color: #0b1030; }
+[data-time="night"] #sky stop:nth-child(3) { stop-color: #18224d; }
+[data-time="night"] #sky stop:nth-child(4) { stop-color: #2a3768; }
+[data-time="night"] #sun stop:nth-child(1) { stop-color: #f3f6ff; }
+[data-time="night"] #sun stop:nth-child(2) { stop-color: #b9c6ff; }
+[data-time="night"] #sun stop:nth-child(3) { stop-color: #5b6cff; }
+[data-time="night"] .sun { opacity: 0.55; transform: translateY(-260px) scale(0.35); transform-origin: 1060px 640px; transform-box: view-box; }
+[data-time="night"] #far stop:nth-child(1) { stop-color: #cfd8f2; }
+[data-time="night"] #far stop:nth-child(2) { stop-color: #5d6ca0; }
+[data-time="night"] #far stop:nth-child(3) { stop-color: #2a3463; }
+[data-time="night"] #mid stop:nth-child(1) { stop-color: #1d2850; }
+[data-time="night"] #mid stop:nth-child(2) { stop-color: #111836; }
+[data-time="night"] #near stop:nth-child(1) { stop-color: #0a0f23; }
+[data-time="night"] #near stop:nth-child(2) { stop-color: #05070f; }
+[data-time="night"] .stars { opacity: 1; }
+
+/* ─────────────────────────────────────────
+   Photo wallpaper (Settings → Wallpaper)
+   ───────────────────────────────────────── */
+.wp-photo, .wp-shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.wp-photo { background: var(--wp-first) center / cover no-repeat; transition: opacity 1.2s var(--ease); }
+html[data-wp="photos"] .wp-photo.on { opacity: 1; }
+html[data-wp="photos"] .wallpaper svg { visibility: hidden; }
+html[data-wp="photos"] .wallpaper { background: #0b0a14; }
+/* keep the menu bar, icon labels and dock readable on bright pictures */
+html[data-wp="photos"] .wp-shade {
+  opacity: 1;
+  z-index: 3;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.38), transparent 14%, transparent 72%, rgba(0, 0, 0, 0.38)),
+    linear-gradient(90deg, transparent 70%, rgba(0, 0, 0, 0.22));
+}
+[data-motion="reduce"] .wp-photo { transition: none; }
+html[data-wp="photos"] .d-icon span:not(.app-ico) { background: rgba(10, 9, 20, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html[data-wp="photos"] .d-icon.selected span:not(.app-ico) { background: var(--accent); }

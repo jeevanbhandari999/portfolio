@@ -1,0 +1,88 @@
+/* ─────────────────────────────────────────
+   Dock
+   ───────────────────────────────────────── */
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 400;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 6px 8px;
+  height: calc(var(--dock-icon, 54px) + 16px);
+  border-radius: calc(var(--dock-icon, 54px) * 0.4);
+  background: rgba(30, 27, 48, 0.4);
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.dock-item {
+  --s: 1;
+  position: relative;
+  width: calc(var(--dock-icon, 54px) * var(--s));
+  height: calc(var(--dock-icon, 54px) * var(--s));
+  margin-bottom: calc((var(--s) - 1) * 10px);
+  transition: width 0.18s var(--ease), height 0.18s var(--ease), margin 0.18s var(--ease);
+}
+.dock-item .app-ico { width: 100%; height: 100%; }
+.dock-item:active .app-ico { filter: brightness(0.75); }
+.dock-item::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.dock-item.running::after { opacity: 1; }
+html[data-dots="off"] .dock-item.running::after { opacity: 0; }
+.dock-item .tip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.7rem;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.dock-item:hover .tip { opacity: 1; }
+.dock-item.bounce { animation: bounce 0.7s var(--ease); }
+@keyframes bounce { 30% { transform: translateY(-18px); } 60% { transform: translateY(0); } 75% { transform: translateY(-6px); } }
+.dock-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: rgba(255, 255, 255, 0.2); }
+
+/* ─────────────────────────────────────────
+   Dock auto-hide (Settings → Desktop)
+   ───────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  html[data-dock="auto"] .dock {
+    transform: translate(-50%, calc(100% + 24px));
+    transition: transform 0.42s var(--ease), opacity 0.6s var(--ease);
+  }
+  html[data-dock="auto"] body.dock-shown .dock,
+  html[data-dock="auto"] .dock:focus-within {
+    transform: translateX(-50%);
+    transition-duration: 0.28s;
+  }
+}
+
+/* Open apps join the dock (and leave it on close), like macOS */
+.dock-item.transient { animation: dockIn 0.32s var(--ease); }
+.dock-item.leaving { animation: dockOut 0.32s var(--ease) forwards; pointer-events: none; }
+@keyframes dockIn { from { width: 0; opacity: 0; transform: scale(0.4); } }
+@keyframes dockOut { to { width: 0; margin: 0 -2px; opacity: 0; transform: scale(0.4); } }
+[data-motion="reduce"] .dock-item.transient, [data-motion="reduce"] .dock-item.leaving { animation: none; }
