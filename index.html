@@ -858,9 +858,31 @@
     </div>
   </template>
 
+  <template id="tpl-photos">
+    <div class="ph-app">
+      <aside class="ph-albums" role="toolbar" aria-label="Albums"></aside>
+      <div class="ph-main">
+        <header class="ph-head"><div><h2></h2><p class="muted"></p></div><button class="g-btn ph-show">Slideshow</button></header>
+        <div class="ph-grid"></div>
+        <p class="ph-empty muted" hidden>No favourites yet. Open a picture and tap the heart.</p>
+      </div>
+      <div class="pic" hidden role="group" aria-label="Picture viewer">
+        <div class="pic-bar">
+          <button class="g-btn pic-back">Back</button>
+          <span class="pic-name"><b></b><small></small></span>
+          <button class="g-btn pic-play" aria-label="Play slideshow"></button>
+          <button class="g-btn pic-fav" aria-label="Favourite" aria-pressed="false"></button>
+          <button class="g-btn primary pic-wall">Set as Wallpaper</button>
+        </div>
+        <div class="pic-stage"><img alt=""><button class="pic-prev" aria-label="Previous picture"></button><button class="pic-next" aria-label="Next picture"></button></div>
+      </div>
+    </div>
+  </template>
+
   <script src="icons.js"></script>
   <script src="script.js"></script>
   <script src="music.js"></script>
+  <script src="apps.js"></script>
   <script src="menus.js"></script>
   <script src="app-menus.js"></script>
   <script src="phone.js"></script>
