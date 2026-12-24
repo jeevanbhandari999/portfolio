@@ -86,10 +86,12 @@ const GLYPHS = {
   calendar: (m, s, k) => line('M22 11v6M42 11v6', m, 4) + box(12, 14, 40, 38, 6, m) + box(12, 24, 40, 2.6, 0, k) + DAYS.map(([x, y]) => dot(x, y, 2.1, k)).join(''),
   calculator: (m, s, k) => box(16, 9, 32, 46, 6, m) + box(21, 14.5, 22, 10, 2.2, k) + KEYS.map(([x, y]) => dot(x, y, 2.4, k)).join(''),
   paint: (m, s, k) => shape(PALETTE, m) + PAINTS.map(([x, y]) => dot(x, y, 3.2, k)).join(''),
+  tiles: (m, s, k) => [[12, 12, 2, m], [33.5, 12, 0, s], [12, 33.5, 4, s], [33.5, 33.5, 8, m]].map(([x, y, n, c]) => box(x, y, 18.5, 18.5, 4, c) + digit(n, x + 9.25, y + 14, 13.5, k)).join(''),
   trash: (m, s, k) => line('M27 14.5h10', m, 4) + box(13, 15.5, 38, 5.5, 2.75, m) + shape(BIN, m) + line('M27 30.5l.8 16M37 30.5l-.8 16', k, 3),
   phone: (m, s, k) => box(19, 9, 26, 46, 6.5, m) + box(22.5, 14, 19, 33, 2, k) + box(28, 50, 8, 1.8, 0.9, k),
 };
 GLYPHS.trashfull = (m, s, k) => PAPERS.map((d) => shape(d, s)).join('') + box(13, 20.5, 38, 5.5, 2.75, m) + shape('M17 28h30l-2.3 22.4a4 4 0 0 1-4 3.6H23.3a4 4 0 0 1-4-3.6Z', m) + line('M27 34l.7 13M37 34l-.7 13', k, 3);
+
 // the calendar icon shows today, like a real one
 const TODAY = { day: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date().getDay()], date: new Date().getDate() };
 
@@ -121,6 +123,7 @@ const IOS = {
   calendar: ['#ffffff', '#f4f4f7', '#ff3b30'],
   calculator: ['#3a3a3c', '#1c1c1e', '#1c1c1e'],
   paint: ['#34c8ff', '#7a5cff', '#5c7dff'],
+  tiles: ['#ffcc4d', '#f59a00', '#d97f00'],
   trash: ['#aeaeb2', '#636366', '#77777c'],
   trashfull: ['#aeaeb2', '#636366', '#77777c'],
   phone: ['#4fe3d0', '#0c9488', '#0c9488'],
@@ -171,6 +174,7 @@ const ANDROID = {
   calendar: ['#d6e3ff', '#1a56b8', '#7ba4f2'],
   calculator: ['#d4e8d0', '#3a6636', '#79a474'],
   paint: ['#ffdbcf', '#99421f', '#d98a68'],
+  tiles: ['#ffe08c', '#735b00', '#a98a24'],
   trash: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   trashfull: ['#e3e2e6', '#5a5d66', '#9a9da6'],
   phone: ['#b2f0e2', '#00695a', '#3f9f8f'],
@@ -232,6 +236,7 @@ const MAC = {
     + [29, 39.5, 50].flatMap((y) => [[10, 0], [21.5, 0], [33, 0], [44.5, 1]].map(([x, hot]) => box(x, y - 3.4, 9.5, 8.5, 2.4, '#000', 'opacity=".35"') + box(x, y - 4.4, 9.5, 8.5, 2.4, hot ? p('#ffb340', '#f08a00') : p('#f3f4f6', '#c5c9d0')))).join('')],
   paint: ['#fff6e6', '#eacfa6', (p) => soft(PALETTE, 2) + shape(PALETTE, p('#c58a55', '#8d5527')) + PAINTS.map(([x, y], i) => dot(x, y + 0.8, 3.8, '#000', 'opacity=".2"') + dot(x, y, 3.8, ['#ff453a', '#ffd60a', '#32d74b', '#0a84ff'][i])).join('')
     + line('M54 12 40.5 31', '#000', 4, 'opacity=".2" transform="translate(0 1.8)"') + line('M54 12 43 27.5', '#e9b44c', 4) + line('M43.5 27 40 32', '#5e5ce6', 5)],
+  tiles: ['#d9c7ae', '#a68f74', (p) => [[10.5, 10.5, 2, '#fff7ea', '#ead9bd', '#776e65'], [33, 10.5, 0, '#ffc27a', '#f39a4a', '#fff'], [10.5, 33, 4, '#ff9a6b', '#ee6a3c', '#fff'], [33, 33, 8, '#ffe07a', '#edbb2c', '#fff']].map(([x, y, n, a, b, c]) => box(x, y + 1.6, 20.5, 20.5, 4.5, '#000', 'opacity=".22"') + box(x, y, 20.5, 20.5, 4.5, p(a, b)) + digit(n, x + 10.25, y + 15.6, 15, c)).join('')],
   phone: ['#7ef0dc', '#0a857a', (p) => soft('M25 8h14a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H25a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6Z') + box(19, 8, 26, 48, 6.5, p('#5a5f68', '#1c1e22')) + box(21, 10, 22, 44, 4.8, p('#ffb36b', '#7a3fd0')) + box(28, 12.2, 8, 2.4, 1.2, '#0b0b0d')
     + [24, 30, 36].map((x) => box(x, 46.5, 4, 4, 1.2, '#fff', 'opacity=".9"')).join('')],
 };
@@ -279,6 +284,7 @@ const WINDOWS = {
   calendar: (p) => box(5, 7, 54, 52, 7, p('#ffffff', '#dbe6f3', 'd')) + shape('M5 14a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v7H5Z', p('#3aa0f0', '#0a5cb0', 'd')) + [32, 41, 50].flatMap((y, r) => [16, 26.5, 37.5, 48].map((x, c) => box(x - 3.3, y - 3.3, 6.6, 6.6, 1.6, r === 1 && c === 2 ? '#e8265f' : '#4a90d6', r === 1 && c === 2 ? '' : 'opacity=".75"'))).join(''),
   calculator: (p) => box(9, 3, 46, 58, 7, p('#6b7787', '#2c3541', 'd')) + box(15, 9, 34, 12, 2.5, p('#d6f0ff', '#8fcdf2', 'd')) + [30, 41, 52].flatMap((y) => [19.5, 32, 44.5].map((x) => box(x - 4.5, y - 4, 9, 8, 2, x > 40 ? p('#4cc2ff', '#0067c0', 'd') : '#eef2f7'))).join(''),
   paint: (p) => `<g transform="translate(-9 -9.5) scale(1.29)">${shape(PALETTE, p('#ffe0b8', '#e09a50', 'd'))}${PAINTS.map(([x, y], i) => dot(x, y, 3.9, ['#e8265f', '#ffb400', '#22a447', '#0f7bdc'][i])).join('')}</g>` + line('M58 7 41 31', '#0f6cbd', 6) + line('M41.5 30.5 38 37', '#ff9d0a', 6.5),
+  tiles: (p) => [[4, 4, 2, '#ffe9c4', '#f0c98a', '#7a5326'], [33.5, 4, 0, '#ffb26b', '#ee7a22', '#fff'], [4, 33.5, 4, '#ff8a6b', '#d9412a', '#fff'], [33.5, 33.5, 8, '#ffdc5e', '#eda900', '#fff']].map(([x, y, n, a, b, c]) => box(x, y, 26.5, 26.5, 5, p(a, b, 'd')) + digit(n, x + 13.25, y + 20.3, 20, c)).join(''),
   trash: (p) => winBin(p, false),
   trashfull: (p) => winBin(p, true),
   phone: (p) => box(14, 3, 36, 58, 7, p('#5b6675', '#232a33', 'd')) + box(18, 7, 28, 50, 3.5, p('#5fe0d0', '#0b7fa8', 'd')) + line('M28 52.5h8', '#fff', 2.6),
