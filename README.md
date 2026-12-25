@@ -63,7 +63,7 @@ portfolio/
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
 - **Songs:** edit the `SONGS` list in `music.js`.
 - **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
-- **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the wide card at the top, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
+- **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally
