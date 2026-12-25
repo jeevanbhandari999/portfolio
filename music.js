@@ -1,6 +1,7 @@
 /* ─────────────────────────────────────────
    Music: Jeevan's Spotify playlist, played by Spotify's own player.
-   songs.js has the list. Spotify plays a preview, or the whole song for visitors who
+   The list comes from api/songs.js, which reads the playlist as it is now. songs.js is a
+   saved copy for when that fails. Spotify plays a preview, or the whole song for visitors who
    are signed in to their own account. No login, keys or tokens are used here, and
    nothing loads from Spotify until Music is opened.
 
@@ -32,7 +33,27 @@ const Music = (() => {
     }
     return bag.pop();
   };
-  M.index = Math.floor(Math.random() * SONGS.length);
+  const anySong = () => Math.floor(Math.random() * SONGS.length);
+  M.index = anySong();
+
+  // the playlist as it is now. While Music is open the list stays put, and changes when it closes.
+  let fresh = null;
+  const useFresh = () => {
+    if (!fresh) return;
+    SONGS.splice(0, SONGS.length, ...fresh);
+    fresh = null;
+    bag = [];
+    past = [];
+    M.index = anySong();
+  };
+  fetch('/api/songs')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`songs: ${r.status}`))))
+    .then((songs) => {
+      if (!Array.isArray(songs) || !songs.length) return;
+      fresh = songs;
+      if (!open.has('music')) useFresh();
+    })
+    .catch(() => {}); // the saved list is already there
 
   // ── Spotify's player ──
   let api = null; // a promise for Spotify's script, asked for once
@@ -90,6 +111,7 @@ const Music = (() => {
     last = '';
     M.playing = false;
     M.index = draw(); // the next visit starts somewhere else
+    useFresh();
     changed();
   };
 

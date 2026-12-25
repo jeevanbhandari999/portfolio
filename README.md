@@ -40,7 +40,7 @@ It also includes link-preview images, structured data, a photo favicon and home-
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead. Weather data comes from [Open-Meteo](https://open-meteo.com/). Songs are made with the Web Audio API.
+Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead. Weather data comes from [Open-Meteo](https://open-meteo.com/). The song list is read from my public Spotify playlist by a small Vercel function, kept for 5 minutes; if that fails, the saved list plays instead. The timer chime is made with the Web Audio API.
 
 ```
 portfolio/
@@ -50,7 +50,8 @@ portfolio/
 ├── icons.js        # app, folder and file icons for each platform
 ├── script.js       # window manager, apps, terminal, games
 ├── music.js        # the Music app, a remote for Spotify's player
-├── songs.js        # the playlist (made by tools/update-songs.py)
+├── api/songs.js    # reads the current playlist from Spotify's public page
+├── songs.js        # saved copy of the playlist, used if that fails (made by tools/update-songs.py)
 ├── apps.js         # Photos, Weather, Clock, Calendar, Calculator, Paint, 2048
 ├── welcome.js      # the greeting and confetti
 ├── projects.js     # project case studies (their look is in projects.css)
@@ -62,7 +63,7 @@ portfolio/
 
 - **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
-- **Songs:** change the playlist in Spotify, then run `python3 tools/update-songs.py` and commit `songs.js`. For another playlist, change `PLAYLIST` in that script. It has to be public. No Spotify account or key is used.
+- **Songs:** change the playlist in Spotify and the site follows by itself. To refresh the saved copy too, run `python3 tools/update-songs.py` and commit `songs.js`. For another playlist, change `PLAYLIST` in both `api/songs.js` and that script, then run the script. It has to be public. No Spotify account or key is used.
 - **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
 - **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
