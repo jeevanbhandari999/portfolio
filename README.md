@@ -24,7 +24,7 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 | Projects | Case studies with screenshots and screen recordings: the problem, what each app does and how it's built. New public GitHub repos join the list on their own |
 | Notes | Now, Uses and Reading list |
 | Settings | Wallpaper time of day (Dawn, Dusk, Night), tint, accent colour, dock magnification, reduced motion |
-| Music | Seven original songs, played live by the browser (no audio files). Shuffle, repeat, favourites and a visualiser |
+| Music | My Spotify playlist in Spotify's own player. Starts on a random song. Previews, or full songs for visitors signed in to their own Spotify |
 | Photos | The wallpaper pictures as a gallery, with albums, favourites, a slideshow and Set as Wallpaper |
 | Weather | Live forecast for Kathmandu and other cities |
 | Clock | World clock, stopwatch and timer |
@@ -49,7 +49,8 @@ portfolio/
 ├── apps.css        # Music, Photos, Weather and the other newer apps
 ├── icons.js        # app, folder and file icons for each platform
 ├── script.js       # window manager, apps, terminal, games
-├── music.js        # the songs and the music player
+├── music.js        # the Music app, a remote for Spotify's player
+├── songs.js        # the playlist (made by tools/update-songs.py)
 ├── apps.js         # Photos, Weather, Clock, Calendar, Calculator, Paint, 2048
 ├── welcome.js      # the greeting and confetti
 ├── projects.js     # project case studies (their look is in projects.css)
@@ -61,7 +62,7 @@ portfolio/
 
 - **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
-- **Songs:** edit the `SONGS` list in `music.js`. Put a public Spotify playlist link in `SPOTIFY_LINK` (same file) to show a "My Spotify" tab with Spotify's own player. Only the link is used, never an account.
+- **Songs:** change the playlist in Spotify, then run `python3 tools/update-songs.py` and commit `songs.js`. For another playlist, change `PLAYLIST` in that script. It has to be public. No Spotify account or key is used.
 - **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
 - **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
