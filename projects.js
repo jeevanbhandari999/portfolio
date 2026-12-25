@@ -6,7 +6,7 @@
 
 // ✏️ Jeevan: edit the words here. Each key is the GitHub repo name.
 // Add `learned: ['…', '…']` to a project and a "What I learned" section appears.
-// `lead: true` gives a project the wide card and the longer page (numbers, layers, flows).
+// `lead: true` gives a project the banner and the longer page (numbers, layers, flows).
 const CASES = {
   On_Book: {
     kind: 'phone',
@@ -263,10 +263,12 @@ APP_INIT.projects = (win) => {
   // the picture that peeks out of each folder
   Object.entries(CASES).forEach(([repo, c]) => {
     const f = $(`.file[data-repo="${repo}"]`, grid);
-    if (c.lead && f) { // the wide card: words on the left, two screens on the right
-      f.classList.add('lead');
-      f.style.cssText = `--c1:${c.tint[0]};--c2:${c.tint[1]}`;
-      f.insertAdjacentHTML('beforeend', `<span class="lead-line">${esc(c.line)}</span><span class="lead-shots" aria-hidden="true"><img src="${caseImg(c.shots[1][0])}" alt="" width="540" height="1174"><img src="${caseImg(c.shots[0][0])}" alt="" width="540" height="1174"></span>`);
+    if (c.lead && f) { // a banner above the folders, which opens the same page as its folder
+      f.dataset.lead = '';
+      grid.insertAdjacentHTML('afterbegin', `<a class="lead-card" data-repo="${repo}" href="${esc(f.href)}" target="_blank" rel="noopener" style="--c1:${c.tint[0]};--c2:${c.tint[1]}">
+        <span class="lead-text"><b>${esc(txt($('b', f)))}</b><span>${esc(c.line)}</span><small>${esc(txt($('small', f)))}</small></span>
+        <span class="lead-shots" aria-hidden="true"><img src="${caseImg(c.shots[1][0])}" alt="" width="540" height="1174"><img src="${caseImg(c.shots[0][0])}" alt="" width="540" height="1174"></span>
+      </a>`);
     }
     $(`.file[data-repo="${repo}"] .file-ico`, grid)?.insertAdjacentHTML('afterbegin', `<img class="file-peek ${c.kind}" src="${caseImg(c.shots[0][0])}" alt="" loading="lazy">`);
   });
@@ -331,7 +333,7 @@ APP_INIT.projects = (win) => {
   }
 
   grid.addEventListener('click', (e) => {
-    const f = e.target.closest('.file');
+    const f = e.target.closest('.file, .lead-card');
     // ⌘/Ctrl/Shift-click still opens GitHub, like any link
     if (e.defaultPrevented || !f || !CASES[f.dataset.repo] || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();

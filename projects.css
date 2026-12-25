@@ -9,23 +9,20 @@
 .file-peek.web { width: 48px; margin-left: -20px; }
 .file:hover .file-peek, .file:focus-visible .file-peek { transform: translateY(-9px) rotate(3deg); }
 
-/* the lead project gets a wide card */
-@media (min-width: 761px) and (min-height: 501px), (min-width: 761px) and (hover: hover) {
-  .finder .file.lead { grid-column: 1 / -1; display: grid; grid-template: 1fr auto auto auto auto 1fr / minmax(0, 1fr) 230px; justify-items: start; align-items: center; gap: 0.2rem 1.5rem; height: 190px; padding: 0 1.6rem; overflow: hidden; border-radius: 14px; text-align: left; color: #fff; background: linear-gradient(130deg, var(--c1), var(--c2)); }
-  .finder .file.lead.hide { display: none; }
-  .file.lead > * { grid-column: 1; }
-  .file.lead .file-ico { display: none; }
-  .file.lead b { grid-row: 2; font-size: 1.5rem; letter-spacing: -0.02em; }
-  .file.lead .lead-line { grid-row: 3; max-width: 34ch; font-size: 0.92rem; line-height: 1.45; }
-  .file.lead small { grid-row: 4; margin-top: 0.35rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.85); }
-  .file.lead .file-meta { grid-row: 5; margin: 0; color: #fff; opacity: 0.8; }
-  .file.lead .lead-shots { grid-area: 1 / 2 / -1 / 3; align-self: start; display: flex; gap: 14px; }
-  .lead-shots img { width: 108px; height: auto; border-radius: 15px; box-shadow: 0 0 0 4px #0b0a10, 0 14px 30px rgba(0, 0, 0, 0.35); transform: translateY(46px); transition: transform 0.4s var(--ease); }
-  .lead-shots img + img { transform: translateY(22px); }
-  .file.lead:is(:hover, :focus-visible) .lead-shots img { transform: translateY(30px); }
-  .file.lead:is(:hover, :focus-visible) .lead-shots img + img { transform: translateY(10px); }
-}
-@media (max-width: 760px), (max-height: 500px) and (hover: none) { :is(.lead-line, .lead-shots) { display: none; } }
+/* the lead project also gets a banner above the folders (phones just show the list) */
+.lead-card { grid-column: 1 / -1; display: grid; grid-template: 100% / minmax(0, 1fr) 230px; gap: 1.5rem; height: 190px; padding: 0 1.6rem; overflow: hidden; border-radius: 14px; color: #fff; background: linear-gradient(130deg, var(--c1), var(--c2)); }
+.lead-text { align-self: center; display: grid; gap: 0.3rem; }
+.lead-text b { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.lead-text span { max-width: 34ch; font-size: 0.92rem; line-height: 1.45; }
+.lead-text small { margin-top: 0.2rem; font-size: 0.78rem; color: rgba(255, 255, 255, 0.85); }
+.lead-shots { display: flex; align-items: flex-start; gap: 14px; }
+.lead-shots img { width: 108px; height: auto; border-radius: 15px; box-shadow: 0 0 0 4px #0b0a10, 0 14px 30px rgba(0, 0, 0, 0.35); transform: translateY(46px); transition: transform 0.4s var(--ease); }
+.lead-shots img + img { transform: translateY(22px); }
+.lead-card:is(:hover, :focus-visible) .lead-shots img { transform: translateY(30px); }
+.lead-card:is(:hover, :focus-visible) .lead-shots img + img { transform: translateY(10px); }
+/* it goes when its folder is filtered out or in the Trash */
+.finder-grid:has(.file[data-lead]:is(.hide, .trashed)) .lead-card { display: none; }
+@media (max-width: 760px), (max-height: 500px) and (hover: none) { .lead-card { display: none; } }
 
 /* the page takes over the list; the sidebar stays put */
 .finder[data-view="case"] { height: 100%; grid-template-rows: minmax(0, 1fr); }
