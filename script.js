@@ -14,7 +14,7 @@ const APPS = {
   readme: { title: 'Welcome', label: 'Welcome', w: 560, h: 620 },
   about: { title: 'About Me', label: 'About Me', w: 740, h: 540 },
   experience: { title: 'Experience', label: 'Experience', w: 600, h: 600 },
-  projects: { title: 'Projects', label: 'Projects', w: 720, h: 480 },
+  projects: { title: 'Projects', label: 'Projects', w: 900, h: 640 },
   skills: { title: 'Skills', label: 'Skills', w: 560, h: 560 },
   contact: { title: 'Contact', label: 'Contact', w: 480, h: 470 },
   resume: { title: 'Resume.pdf', label: 'Resume.pdf', w: 640, h: 760 },
@@ -896,7 +896,7 @@ function renderSpotlight() {
     .filter((r) => r.s > 0)
     .sort((x, y) => y.s - x.s)
     .map((r) => r.a);
-  if (!q) slItems = pool.filter((a) => a.cat !== 'setting'); // keep the empty list short
+  if (!q) slItems = pool.filter((a) => a.cat !== 'setting' && !a.deep); // keep the empty list short
   slIndex = Math.min(slIndex, Math.max(0, slItems.length - 1));
   slList.innerHTML = slItems.length
     ? slItems.map((a, i) => `<li role="option" id="sl-${i}" class="sl-item${i === slIndex ? ' active' : ''}" aria-selected="${i === slIndex}" data-i="${i}"><i class="app-ico">${appIcon(a.icon)}</i><span><b>${esc(a.title)}</b><small>${esc(a.sub)}</small></span><kbd>↵</kbd></li>`).join('')
