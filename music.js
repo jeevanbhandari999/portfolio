@@ -17,6 +17,10 @@ const SONGS = [
   { title: 'Compile & Chill', mood: 'Lo-fi · focus beats', bpm: 84, key: 55, scale: [0, 2, 3, 7, 9], chords: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]], seed: 19, bars: 40, lead: 'keys', drums: 'lofi', pad: 0.3, art: ['#b7f0a0', '#2f9e6b', '#123329'], shape: 'code' },
   { title: 'Dashain Kites', mood: 'Festive · quick and bright', bpm: 124, key: 62, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], seed: 31, bars: 52, lead: 'pluck', drums: 'folk', pad: 0.3, art: ['#8fd6ff', '#4b8bf5', '#e5386d'], shape: 'kites' },
 ];
+// A public Spotify link (playlist, album or song: Share → Copy link). It adds a "My Spotify"
+// tab with Spotify's own player. Empty = no tab. Only the link is used: no login, no keys.
+const SPOTIFY_LINK = '';
+const spotifyPath = (/open\.spotify\.com\/(?:intl-\w+\/)?((?:playlist|album|track)\/[A-Za-z0-9]+)/.exec(SPOTIFY_LINK) || [])[1];
 const songSeconds = (s) => (s.bars * 4 * 60) / s.bpm;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -463,7 +467,31 @@ APP_INIT.music = (win) => {
     else if (e.key === 'ArrowRight') { e.preventDefault(); Music.next(true); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); Music.prev(); }
   });
-  const off = Music.onChange(sync);
+
+  // My Spotify: nothing loads from Spotify until its tab is opened, and leaving the tab removes it
+  const frame = $('.mu-frame', win);
+  const library = (lib) => {
+    const spot = lib === 'spotify';
+    win.querySelectorAll('[data-lib]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lib === lib));
+    $('.mu-list', win).hidden = spot;
+    $('.mu-now', win).hidden = spot;
+    $('.mu-spot', win).hidden = !spot;
+    if (!spot) { frame.innerHTML = ''; return; }
+    if (frame.firstChild) return;
+    Music.pause(); // one song at a time
+    frame.innerHTML = `<iframe title="Spotify player" src="https://open.spotify.com/embed/${spotifyPath}?theme=0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation" allow="autoplay; encrypted-media; fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  };
+  if (spotifyPath) {
+    $('.mu', win).classList.add('has-spot');
+    $('.mu-tabs', win).hidden = false;
+    $('.mu-spot a', win).href = `https://open.spotify.com/${spotifyPath}`;
+    $('.mu-tabs', win).addEventListener('click', (e) => { const b = e.target.closest('[data-lib]'); if (b) library(b.dataset.lib); });
+  }
+
+  const off = Music.onChange(() => {
+    if (Music.playing && frame.firstChild) library('songs'); // started from the menu bar or Spotlight
+    sync();
+  });
   sync();
   return {
     // quitting the app stops the music on a computer; on a phone it plays on, as phones do

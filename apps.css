@@ -16,6 +16,16 @@
 
 /* ── Music ── */
 .mu { --c1: #ff8fab; --c2: #c2104c; display: grid; grid-template-columns: minmax(230px, 1fr) minmax(280px, 1.15fr); height: 100%; background: radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--c2) 42%, transparent), transparent 70%); transition: background 0.6s; }
+.mu.has-spot { grid-template-rows: auto minmax(0, 1fr); }
+.mu :is(.mu-tabs, .mu-list, .mu-now, .mu-spot)[hidden] { display: none; }
+.mu-tabs { grid-column: 1 / -1; justify-self: center; display: flex; gap: 2px; margin: 0.8rem 0 0.4rem; padding: 3px; border-radius: 10px; background: var(--card); }
+.mu-tabs button { padding: 0.35rem 1.1rem; border-radius: 8px; font-size: 0.84rem; color: var(--muted); }
+.mu-tabs button[aria-pressed="true"] { background: var(--card-hover); color: var(--text); }
+.mu-spot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.7rem; min-height: 0; padding: 0.6rem 1.2rem 1rem; }
+.mu-frame { flex: 1; min-height: 352px; border-radius: 12px; overflow: hidden; background: #1f1f1f; }
+.mu-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.mu-spot p { text-align: center; font-size: 0.78rem; }
+.mu-spot a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .mu-list { display: flex; flex-direction: column; min-height: 0; padding: 1rem 0.7rem; border-right: 1px solid var(--line); overflow: auto; scrollbar-width: thin; }
 .mu-list h3 { padding: 0 0.6rem 0.6rem; font-size: 1.15rem; }
 .mu-list > p { margin-top: auto; padding: 0.9rem 0.6rem 0; font-size: 0.74rem; }
@@ -65,6 +75,9 @@ html[data-theme="light"] .mu-ctl .mu-play { color: #fff; }
   .mb-music { display: none; }
   .mu { display: flex; flex-direction: column-reverse; justify-content: flex-end; height: auto; min-height: 100%; }
   .mu-now { padding: 0.5rem 1.5rem 1rem; overflow: visible; gap: 1rem; }
+  .mu-tabs { order: 1; align-self: center; } /* the phone layout runs bottom to top */
+  .mu-tabs button { padding: 0.6rem 1.4rem; }
+  .mu-frame { flex: none; height: min(62vh, 560px); }
   .mu-cover { width: min(66vw, 280px); }
   .mu-list { border: 0; overflow: visible; }
   .mu-list li button { min-height: 58px; }

@@ -844,6 +844,7 @@
   <!-- MEDIA AND UTILITIES (apps.css, music.js, apps.js) -->
   <template id="tpl-music">
     <div class="mu">
+      <div class="mu-tabs" role="group" aria-label="Library" hidden><button data-lib="songs" aria-pressed="true">Originals</button><button data-lib="spotify" aria-pressed="false">My Spotify</button></div>
       <aside class="mu-list">
         <h3>Songs</h3>
         <ol></ol>
@@ -862,6 +863,10 @@
           <button class="mu-repeat" aria-label="Repeat song" aria-pressed="false"></button>
         </div>
         <label class="mu-vol"><span class="sr-only">Volume</span><i></i><input type="range" class="sys-range" min="0" max="100" aria-label="Volume"></label>
+      </section>
+      <section class="mu-spot" aria-label="My Spotify" hidden>
+        <div class="mu-frame"></div>
+        <p class="muted">You’ll hear previews unless you’re signed in to your own Spotify account. <a target="_blank" rel="noopener">Open in Spotify ↗</a></p>
       </section>
     </div>
   </template>
