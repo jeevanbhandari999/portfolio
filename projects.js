@@ -6,6 +6,7 @@
 
 // ✏️ Jeevan: edit the words here. Each key is the GitHub repo name.
 // Add `learned: ['…', '…']` to a project and a "What I learned" section appears.
+// `lead: true` gives a project the wide card and the longer page (numbers, layers, flows).
 const CASES = {
   Expense_Tracker: {
     kind: 'phone',
@@ -179,13 +180,14 @@ viewer.addEventListener('touchend', (e) => {
 });
 
 // ── The case study ───────────────────────
+const phoneClip = (clip, poster, label) => `<div class="cs-phone">
+        <video src="assets/projects/${clip}.mp4" poster="${caseImg(poster)}" width="480" height="1044" muted loop playsinline preload="none" aria-label="Screen recording: ${esc(label)}"></video>
+        <button class="cs-play" aria-label="Play recording">${CASE_ICONS.play}</button>
+      </div>`;
 function caseHTML(name, c, href, next) {
   const [first] = c.shots;
   const hero = c.clip
-    ? `<div class="cs-phone">
-        <video src="assets/projects/${c.clip}.mp4" poster="${caseImg(first[0])}" width="480" height="1044" muted loop playsinline preload="none" aria-label="Screen recording of ${esc(name)}"></video>
-        <button class="cs-play" aria-label="Play recording">${CASE_ICONS.play}</button>
-      </div>`
+    ? phoneClip(c.clip, first[0], name)
     : `<button class="cs-browser" data-shot="0" aria-label="Enlarge: ${esc(first[1])}"><i aria-hidden="true"></i><img src="${caseImg(first[0])}" alt="${esc(first[1])}" width="1280" height="800"></button>`;
   const learned = c.learned?.length ? `<section><h3>What I learned</h3><ul class="cs-list">${c.learned.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></section>` : '';
   return `
@@ -199,14 +201,17 @@ function caseHTML(name, c, href, next) {
       ${hero}
     </header>
     <dl class="cs-meta">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    ${c.numbers ? `<dl class="cs-nums">${c.numbers.map(([n, what]) => `<div><dt>${esc(what)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>` : ''}
     <section><h3>The problem</h3><p>${esc(c.problem)}</p></section>
+    ${c.flows ? `<section><h3>The other side of a booking</h3><div class="cs-flows">${c.flows.map((f) => `
+      <div class="cs-flow" style="--c1:${c.tint[0]};--c2:${c.tint[1]}"><div class="cs-stage">${phoneClip(f.clip, f.poster, f.title)}</div><b>${esc(f.title)}</b><p>${esc(f.text)}</p></div>`).join('')}</div></section>` : ''}
     <section><h3>Screens</h3>
       <div class="cs-shots">${c.shots.map(([file, words], i) => `
         <button data-shot="${i}" aria-label="Enlarge: ${esc(words)}"><img src="${caseImg(file)}" alt="" loading="lazy" width="${c.kind === 'web' ? 1280 : 540}" height="${c.kind === 'web' ? 800 : 1174}"><span>${esc(words)}</span></button>`).join('')}
       </div>
     </section>
     <section><h3>What it does</h3><ul class="cs-list">${c.does.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></section>
-    <section><h3>How it’s built</h3><div class="cs-why">${c.decisions.map(([t, d]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></section>
+    <section><h3>How it’s built</h3>${c.layers ? `<ol class="cs-layers">${c.layers.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>` : ''}<div class="cs-why">${c.decisions.map(([t, d]) => `<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}</div></section>
     ${learned}
     <footer class="cs-foot"><small>${esc(c.note || 'Recorded in the iOS Simulator with sample data.')}</small>
       ${next ? `<button data-case="${esc(next.repo)}"><small>Next project</small><b>${esc(next.name)}</b>${CASE_ICONS.next}</button>` : ''}</footer>`;
@@ -225,6 +230,12 @@ APP_INIT.projects = (win) => {
 
   // the picture that peeks out of each folder
   Object.entries(CASES).forEach(([repo, c]) => {
+    const f = $(`.file[data-repo="${repo}"]`, grid);
+    if (c.lead && f) { // the wide card: words on the left, two screens on the right
+      f.classList.add('lead');
+      f.style.cssText = `--c1:${c.tint[0]};--c2:${c.tint[1]}`;
+      f.insertAdjacentHTML('beforeend', `<span class="lead-line">${esc(c.line)}</span><span class="lead-shots" aria-hidden="true"><img src="${caseImg(c.shots[1][0])}" alt="" width="540" height="1174"><img src="${caseImg(c.shots[0][0])}" alt="" width="540" height="1174"></span>`);
+    }
     $(`.file[data-repo="${repo}"] .file-ico`, grid)?.insertAdjacentHTML('afterbegin', `<img class="file-peek ${c.kind}" src="${caseImg(c.shots[0][0])}" alt="" loading="lazy">`);
   });
 
@@ -233,11 +244,11 @@ APP_INIT.projects = (win) => {
   const nameOf = (f) => $('b', f).textContent;
   let current = null;
   let listTop = 0;
-  let userPaused = false;
 
-  const video = () => $('video', page);
-  const play = () => { if (!userPaused && !win.classList.contains('minimized')) video()?.play().catch(() => { /* the poster stays */ }); };
-  let seen = null; // plays only while it's on screen
+  // clips play only while they're on screen, unless the visitor paused them
+  const videos = () => [...page.querySelectorAll('video')];
+  const play = (v) => { if (v.onScreen && !v.userPaused && !win.classList.contains('minimized')) v.play().catch(() => { /* the poster stays */ }); };
+  let seen = null;
 
   function show(repo) {
     const f = grid.querySelector(`.file[data-repo="${repo}"]`);
@@ -248,6 +259,7 @@ APP_INIT.projects = (win) => {
     const nextFile = list.length > 1 ? list[(list.indexOf(f) + 1) % list.length] : null;
     page.innerHTML = caseHTML(nameOf(f), CASES[repo], f.href, nextFile && { repo: nextFile.dataset.repo, name: nameOf(nextFile) });
     page.classList.toggle('web', CASES[repo].kind === 'web');
+    page.classList.toggle('lead', !!CASES[repo].lead);
     page.hidden = false;
     finder.dataset.view = 'case';
     title.textContent = nameOf(f);
@@ -256,18 +268,21 @@ APP_INIT.projects = (win) => {
     $('h2', page).focus({ preventScroll: true });
 
     seen?.disconnect();
-    const v = video();
-    if (!v) return;
-    userPaused = reducedMotion();
-    const box = v.parentElement;
-    const mark = () => {
-      box.classList.toggle('playing', !v.paused);
-      $('.cs-play', box).setAttribute('aria-label', v.paused ? 'Play recording' : 'Pause recording');
-    };
-    v.addEventListener('play', mark);
-    v.addEventListener('pause', mark);
-    seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) play(); else v.pause(); }, { threshold: 0.25 });
-    seen.observe(v);
+    seen = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
+      v.onScreen = isIntersecting;
+      if (isIntersecting) play(v); else v.pause();
+    }), { threshold: 0.25 });
+    videos().forEach((v) => {
+      v.userPaused = reducedMotion();
+      const box = v.parentElement;
+      const mark = () => {
+        box.classList.toggle('playing', !v.paused);
+        $('.cs-play', box).setAttribute('aria-label', v.paused ? 'Play recording' : 'Pause recording');
+      };
+      v.addEventListener('play', mark);
+      v.addEventListener('pause', mark);
+      seen.observe(v);
+    });
   }
 
   function back() {
@@ -302,10 +317,11 @@ APP_INIT.projects = (win) => {
       viewer.showModal();
       return;
     }
-    if (e.target.closest('.cs-phone')) {
-      const v = video();
-      userPaused = !v.paused;
-      if (v.paused) play(); else v.pause();
+    const phone = e.target.closest('.cs-phone');
+    if (phone) {
+      const v = $('video', phone);
+      v.userPaused = !v.paused;
+      if (v.paused) play(v); else v.pause();
     }
   });
   // Esc steps back to the list first, then closes the window
@@ -320,9 +336,9 @@ APP_INIT.projects = (win) => {
     show,
     back,
     current: () => current,
-    pause: () => video()?.pause(),
-    resume: play,
-    destroy: () => { seen?.disconnect(); video()?.pause(); api.destroy(); },
+    pause: () => videos().forEach((v) => v.pause()),
+    resume: () => videos().forEach(play),
+    destroy: () => { seen?.disconnect(); videos().forEach((v) => v.pause()); api.destroy(); },
   };
 };
 
