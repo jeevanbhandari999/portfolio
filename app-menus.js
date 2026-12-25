@@ -115,7 +115,14 @@ APP_MENUS.projects = [
     items: (win) => {
       const files = [...win.querySelectorAll('.file[data-repo]:not(.hide):not(.trashed)')];
       if (!files.length) return [{ label: 'No projects here', disabled: true, run() {} }];
-      return files.map((f) => ({ label: txt($('b', f)), hint: '↗', run: () => visit(f.href) }));
+      const now = win.api.current();
+      return [
+        ...files.map((f) => (CASES[f.dataset.repo]
+          ? { label: txt($('b', f)), checked: f.dataset.repo === now, run: () => win.api.show(f.dataset.repo) }
+          : { label: txt($('b', f)), hint: '↗', run: () => visit(f.href) })),
+        null,
+        { label: 'View Code on GitHub', disabled: !now, run: () => visit($('.cs-code', win).href) },
+      ];
     },
   },
 ];

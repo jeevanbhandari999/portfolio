@@ -72,11 +72,14 @@ new MutationObserver(() => {
 // ── Going back ───────────────────────────
 const settingsPane = (win) => win?.dataset.app === 'settings' && $('.sys', win).dataset.view === 'pane';
 const drawerOpen = () => lp.classList.contains('open');
+const casePage = (win) => win?.dataset.app === 'projects' && !!win.api?.current?.();
 function phoneBack() {
   const win = topWindow();
-  if (spotlightOpen()) closeSpotlight();
+  if (viewer.open) viewer.close();
+  else if (spotlightOpen()) closeSpotlight();
   else if (drawerOpen()) closeLaunchpad();
   else if (settingsPane(win)) $('.sys-back', win).click();
+  else if (casePage(win)) win.api.back();
   else if (win) closeApp(win);
 }
 function goHome() {
@@ -88,10 +91,10 @@ function goHome() {
     closeApp(w);
   });
 }
-// one back button for everything: inside Settings it returns to the list first
+// one back button for everything: inside Settings or a project it returns to the list first
 document.addEventListener('click', (e) => {
   const win = e.target.closest?.('.light.close')?.closest('.win');
-  if (!win || !isPhone() || !settingsPane(win)) return;
+  if (!win || !isPhone() || !(settingsPane(win) || casePage(win))) return;
   e.stopPropagation();
   phoneBack();
 }, true);
