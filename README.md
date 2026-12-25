@@ -21,7 +21,7 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 | App | What it does |
 | --- | --- |
 | Welcome, About Me, Experience, Skills, Contact | Who I am and where I've worked |
-| Projects | My public GitHub repos, loaded live, with language, last update and filters for Mobile, Web or Recent |
+| Projects | Case studies with screenshots and screen recordings: the problem, what each app does and how it's built. New public GitHub repos join the list on their own |
 | Notes | Now, Uses and Reading list |
 | Settings | Wallpaper time of day (Dawn, Dusk, Night), tint, accent colour, dock magnification, reduced motion |
 | Music | Seven original songs, played live by the browser (no audio files). Shuffle, repeat, favourites and a visualiser |
@@ -52,17 +52,18 @@ portfolio/
 ├── music.js        # the songs and the music player
 ├── apps.js         # Photos, Weather, Clock, Calendar, Calculator, Paint, 2048
 ├── welcome.js      # the greeting and confetti
+├── projects.js     # project case studies (their look is in projects.css)
 ├── robots.txt
-└── assets/         # photo, résumé, link-preview image, icons
+└── assets/         # photo, résumé, link-preview image, icons, project media
 ```
 
 ## Editing
 
 - **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
-- **Projects:** the curated cards are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Songs:** edit the `SONGS` list in `music.js`.
 - **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
+- **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally
