@@ -19,7 +19,7 @@ const SONGS = [
 ];
 // A public Spotify link (playlist, album or song: Share → Copy link). It adds a "My Spotify"
 // tab with Spotify's own player. Empty = no tab. Only the link is used: no login, no keys.
-const SPOTIFY_LINK = '';
+const SPOTIFY_LINK = 'https://open.spotify.com/playlist/4KKxWVnuxBz9jJHUi5hEhc';
 const spotifyPath = (/open\.spotify\.com\/(?:intl-\w+\/)?((?:playlist|album|track)\/[A-Za-z0-9]+)/.exec(SPOTIFY_LINK) || [])[1];
 const songSeconds = (s) => (s.bars * 4 * 60) / s.bpm;
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
