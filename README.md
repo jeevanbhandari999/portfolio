@@ -61,7 +61,7 @@ portfolio/
 
 - **Notes:** edit the `NOTES` list near the top of the notes section in `script.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
-- **Songs:** edit the `SONGS` list in `music.js`.
+- **Songs:** edit the `SONGS` list in `music.js`. Put a public Spotify playlist link in `SPOTIFY_LINK` (same file) to show a "My Spotify" tab with Spotify's own player. Only the link is used, never an account.
 - **Welcome lines:** edit `KIND_LINES` in `welcome.js`.
 - **Projects:** the words are in `CASES` at the top of `projects.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
