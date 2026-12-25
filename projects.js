@@ -8,6 +8,38 @@
 // Add `learned: ['…', '…']` to a project and a "What I learned" section appears.
 // `lead: true` gives a project the wide card and the longer page (numbers, layers, flows).
 const CASES = {
+  On_Book: {
+    kind: 'phone',
+    lead: true,
+    tint: ['#06b6a0', '#064e48'],
+    line: 'Hotel booking for both sides of the desk: the guest and the hotel.',
+    meta: [['Platform', 'Flutter, BLoC, GetIt'], ['Backend', 'Supabase: Postgres, Auth, Realtime'], ['Payments', 'eSewa (test mode), cash'], ['Media and maps', 'Cloudinary, MapTiler']],
+    numbers: [['46,000', 'lines of Dart'], ['468', 'commits in a year'], ['28', 'routes'], ['5', 'user roles']],
+    problem: 'A room booking has two sides. A guest wants to find a place nearby, check it and book it. The hotel has to list its rooms, answer questions and decide on every request. OnBook does both in one app, and what you see depends on your role.',
+    flows: [
+      { clip: 'onbook-owner', poster: 'onbook-8', title: 'The hotel decides', text: 'A new booking reaches the hotel as pending. The owner confirms or rejects it from the list, and the status changes on the spot.' },
+      { clip: 'onbook-chat', poster: 'onbook-11', title: 'They can talk first', text: 'Guests message the owner or the whole hotel. Each thread is a live stream, so a reply appears as soon as it is sent.' },
+    ],
+    does: [
+      'Rooms near you, on a map, with amenities, tags and directions',
+      'Search across rooms, hotels and people, with a feed to browse before you type',
+      'Star ratings and written reviews, which other guests can mark as helpful',
+      'Hotels post rooms with photos and videos, and have their own page',
+      'Notifications for bookings, payments, reviews and messages',
+      'Saved rooms, and bookings sorted into upcoming, ongoing and past',
+    ],
+    layers: [['Screens', 'Draw the state, send events'], ['BLoC', 'Turns events into states'], ['Use cases', '64 of them, one job each'], ['Repositories', 'Return data or a typed failure'], ['Supabase', 'Queries, streams, functions']],
+    decisions: [
+      ['Every feature has the same shape', 'Booking, chat, search and the rest are each split into data, domain and presentation, so once you know one feature you can find your way around the others.'],
+      ['A booking keeps its own copy of the room', 'The title, price, photos and amenities are saved with the booking. If the hotel changes the price later, the guest still sees what they agreed to.'],
+      ['Distance first, then taste', 'The home feed scores each room 60% on how close it is and 40% on what the guest has saved, rated and booked before. With no location, it goes by taste alone.'],
+      ['Nights or hours', 'A stay of less than 24 hours is priced by the hour and anything longer by the night, using the same form.'],
+      ['Failures are part of the answer', 'Repositories return either a result or a named failure, such as network, sign-in or permission, so each screen always has something to show.'],
+    ],
+    clip: 'onbook-booking',
+    shots: [['onbook-1', 'Home: rooms near you, ranked for you'], ['onbook-2', 'A room, with its photos and price'], ['onbook-3', 'Map, reviews and amenities'], ['onbook-4', 'Choosing how to pay'], ['onbook-5', 'The booking, waiting for the hotel'], ['onbook-6', 'Search, before you type anything'], ['onbook-7', 'The guest’s bookings'], ['onbook-9', 'The hotel’s own rooms'], ['onbook-10', 'A hotel’s page, with its team']],
+    note: 'Recorded in the iOS Simulator with sample hotels and guests. Room photos from Unsplash, map © OpenStreetMap contributors.',
+  },
   Expense_Tracker: {
     kind: 'phone',
     tint: ['#ec4899', '#9d174d'],
