@@ -844,28 +844,17 @@
   <!-- MEDIA AND UTILITIES (apps.css, music.js, apps.js) -->
   <template id="tpl-music">
     <div class="mu">
-      <div class="mu-tabs" role="group" aria-label="Library" hidden><button data-lib="songs" aria-pressed="true">Originals</button><button data-lib="spotify" aria-pressed="false">My Spotify</button></div>
       <aside class="mu-list">
-        <h3>Songs</h3>
+        <h3>My playlist</h3>
         <ol></ol>
-        <p class="muted">Original tunes, played live in your browser.</p>
       </aside>
       <section class="mu-now" aria-label="Now playing">
-        <div class="mu-cover"></div>
-        <div class="mu-title"><div><h2></h2><p class="muted"></p></div><button class="mu-fav" aria-label="Favourite" aria-pressed="false"></button></div>
-        <canvas class="mu-viz" aria-hidden="true"></canvas>
-        <div class="mu-seek"><input type="range" class="sys-range" min="0" max="1000" value="0" aria-label="Position in song"><span class="mu-at">0:00</span><span class="mu-len">0:00</span></div>
+        <div class="mu-frame"><div></div></div>
         <div class="mu-ctl">
-          <button class="mu-shuffle" aria-label="Shuffle" aria-pressed="false"></button>
           <button class="mu-prev" aria-label="Previous song"></button>
           <button class="mu-play" aria-label="Play"></button>
           <button class="mu-next" aria-label="Next song"></button>
-          <button class="mu-repeat" aria-label="Repeat song" aria-pressed="false"></button>
         </div>
-        <label class="mu-vol"><span class="sr-only">Volume</span><i></i><input type="range" class="sys-range" min="0" max="100" aria-label="Volume"></label>
-      </section>
-      <section class="mu-spot" aria-label="My Spotify" hidden>
-        <div class="mu-frame"></div>
         <p class="muted">You’ll hear previews unless you’re signed in to your own Spotify account. <a target="_blank" rel="noopener">Open in Spotify ↗</a></p>
       </section>
     </div>
@@ -959,6 +948,7 @@
 
   <script src="icons.js"></script>
   <script src="script.js"></script>
+  <script src="songs.js"></script>
   <script src="music.js"></script>
   <script src="apps.js"></script>
   <script src="projects.js"></script>

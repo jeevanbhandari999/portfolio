@@ -21,7 +21,7 @@ const APPS = {
   terminal: { title: 'Terminal', label: 'Terminal', w: 680, h: 460 },
   notes: { title: 'Notes', label: 'Notes', w: 660, h: 480, keys: 'notes now uses tools reading list' },
   settings: { title: 'Settings', label: 'Settings', w: 800, h: 600, keys: 'settings preferences system theme wallpaper accent colour color dark night dawn dock menu bar appearance' },
-  music: { title: 'Music', label: 'Music', w: 820, h: 560, keys: 'music songs player audio sound lofi play listen' },
+  music: { title: 'Music', label: 'Music', w: 820, h: 560, keys: 'music songs player audio sound spotify playlist play listen' },
   photos: { title: 'Photos', label: 'Photos', w: 880, h: 600, keys: 'photos gallery pictures images album slideshow wallpaper' },
   weather: { title: 'Weather', label: 'Weather', w: 560, h: 660, keys: 'weather forecast temperature rain kathmandu pokhara' },
   clock: { title: 'Clock', label: 'Clock', w: 520, h: 600, keys: 'clock world time stopwatch timer countdown' },
@@ -822,7 +822,7 @@ const ACTIONS = [
     },
   },
   { title: 'Play or Pause Music', sub: 'Music', icon: 'music', keys: 'music play pause song stop', run: () => Music.toggle() },
-  { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next(true) },
+  { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next() },
   { title: 'Make Me Smile', sub: 'A small celebration', icon: 'readme', keys: 'smile happy confetti celebrate party welcome hello', run: () => sayHello(true) },
   {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',

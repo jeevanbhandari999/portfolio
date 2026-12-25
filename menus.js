@@ -31,7 +31,7 @@ const APP_INFO = {
   memory: { about: 'Match the tools I work with, two cards at a time.', tips: ['Click two cards to flip them.', 'The clock starts on your first card.', 'Your best time is saved in your browser.'] },
   puzzle: { about: 'A sliding puzzle cut from the current wallpaper.', tips: ['Click a tile next to the gap, or use the arrow keys.', 'Game → Show Numbers makes it easier.'] },
   tiles: { about: 'Slide the tiles, join the pairs and try to reach 2048.', tips: ['Use the arrow keys, WASD or a swipe.', 'Undo takes back your last move.', 'Your game is saved, so you can close it and come back.'] },
-  music: { about: 'Original little tunes, played live by your browser. There are no audio files.', tips: ['Space plays and pauses, ← and → change song.', 'Minimise the window and the music keeps going.', 'The song in the menu bar opens this window.'] },
+  music: { about: 'My Spotify playlist, in Spotify’s own player. It starts on a random song every time.', tips: ['Space plays and pauses, → picks another random song and ← goes back.', 'You hear previews unless you’re signed in to your own Spotify account.', 'Minimise the window and the music keeps going.'] },
   photos: { about: 'The wallpaper collection as a gallery.', tips: ['Click a picture to open it, then use ← and →.', 'The heart adds a picture to Favourites.', 'Set as Wallpaper puts it on the desktop.'] },
   weather: { about: 'Live weather for places in Nepal, from Open-Meteo.', tips: ['Pick a place at the top.', 'The °C / °F button changes the unit.'] },
   clock: { about: 'World clock, stopwatch and timer.', tips: ['A timer keeps running after you close the window.', 'Space starts and stops the stopwatch.'] },

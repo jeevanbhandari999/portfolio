@@ -345,14 +345,12 @@ APP_MENUS.music = [
     title: 'Controls',
     items: () => [
       { label: Music.playing ? 'Pause' : 'Play', hint: 'space', run: () => Music.toggle() },
-      { label: 'Next Song', hint: '→', run: () => Music.next(true) },
+      { label: 'Next Song', hint: '→', run: () => Music.next() },
       { label: 'Previous Song', hint: '←', run: () => Music.prev() },
       null,
-      { label: 'Shuffle', checked: Music.shuffle, run: () => Music.set('shuffle', !Music.shuffle) },
-      { label: 'Repeat Song', checked: Music.repeat, run: () => Music.set('repeat', !Music.repeat) },
+      { label: 'Open in Spotify', run: () => window.open(PLAYLIST_URL, '_blank', 'noopener') },
     ],
   },
-  { title: 'Songs', items: () => SONGS.map((s, i) => ({ label: s.title, checked: Music.index === i, run: () => Music.play(i) })) },
 ];
 APP_MENUS.photos = [
   {

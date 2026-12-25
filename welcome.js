@@ -110,14 +110,18 @@ function sayHello(byHand, title) {
   letFall(byHand ? 'confetti' : season());
 }
 helloEl.addEventListener('click', (e) => {
-  if (e.target.closest('.hello-play')) { Music.play(1); toast(`Playing “${Music.song.title}”`); hideHello(); } // Momo Time, the happiest one
+  if (e.target.closest('.hello-play')) { Music.play(); hideHello(); }
   else if (e.target.closest('.hello-x')) hideHello();
 });
 // it steps aside as soon as the visitor opens something
 document.addEventListener('click', (e) => { if (!helloEl.contains(e.target) && e.target.closest('.dock-item, .d-icon, .ph-card, .lp-app')) hideHello(); }, true);
 
 TERM_CMDS.smile = () => { sayHello(true); return esc(kindLine()); };
-TERM_CMDS.music = () => { Music.toggle(); return `<span class="t-dim">${Music.playing ? `Playing “${esc(Music.song.title)}”. Type music again to pause.` : 'Paused.'}</span>`; };
+TERM_CMDS.music = () => {
+  const was = Music.playing;
+  Music.toggle();
+  return `<span class="t-dim">${was ? 'Paused.' : `Playing “${esc(Music.song.title)}”. Type music again to pause.`}</span>`;
+};
 
 const inFrame = 'preview' in document.documentElement.dataset; // the Phone Preview stays quiet
 if (!inFrame) {
