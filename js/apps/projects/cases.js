@@ -5,6 +5,9 @@
 
 // ✏️ Jeevan: edit the words here. Each key is the GitHub repo name.
 // Add `learned: ['…', '…']` to a project and a "What I learned" section appears.
+// `private: true` replaces "View the code" with a short note. When a repo goes public,
+// delete that line and point its folder in index.html at the repo.
+// `duo` adds the iPhone Duo section. A picture marked 'wide' is an open iPhone Duo.
 // `lead: true` gives a project the banner and the longer page (numbers, layers, flows).
 const CASES = {
   On_Book: {
@@ -38,6 +41,38 @@ const CASES = {
     clip: 'onbook-booking',
     shots: [['onbook-1', 'Home: rooms near you, ranked for you'], ['onbook-2', 'A room, with its photos and price'], ['onbook-3', 'Map, reviews and amenities'], ['onbook-4', 'Choosing how to pay'], ['onbook-5', 'The booking, waiting for the hotel'], ['onbook-6', 'Search, before you type anything'], ['onbook-7', 'The guest’s bookings'], ['onbook-9', 'The hotel’s own rooms'], ['onbook-10', 'A hotel’s page, with its team']],
     note: 'Recorded in the iOS Simulator with sample hotels and guests. Room photos from Unsplash, map © OpenStreetMap contributors.',
+  },
+  VReel: {
+    kind: 'phone',
+    private: true,
+    tint: ['#8b5cf6', '#2e1065'],
+    line: 'Short videos that make use of the fold.',
+    meta: [['Platform', 'SwiftUI, iOS 26'], ['Backend', 'Supabase: Auth, Postgres, Storage'], ['On the device', 'SwiftData, UserDefaults'], ['Made for', 'iPhone and iPhone Duo']],
+    numbers: [['11,500', 'lines of Swift'], ['143', 'Swift files'], ['9', 'feature folders'], ['3', 'fold positions checked']],
+    problem: 'A vertical video fills a phone nicely. Open an iPhone Duo and the same layout falls apart: the video is cropped to a wide strip, and the tab bar, which moves to the right edge, sat on top of the like and comment buttons.',
+    duo: {
+      title: 'On iPhone Duo',
+      text: 'Folded, a reel fills the screen. Open, the video keeps one half and its details and comments take the other, so you can read and reply while you watch. Folding or unfolding keeps you on the same reel.',
+      folded: { clip: 'vreel-fold', poster: 'vreel-fold-1', size: [480, 698], label: 'VReel on a folded iPhone Duo' },
+      open: { clip: 'vreel-duo', poster: 'vreel-duo-1', size: [960, 676], label: 'VReel on an open iPhone Duo' },
+    },
+    does: [
+      'A feed that loops, loads the next two reels early, and pauses when you tap',
+      'Double tap to like, plus save, follow, share and comment',
+      'A Following feed with only the people you follow',
+      'Discover: search, filter by category, and open any reel full screen',
+      'Upload your own video or photo, and manage your posts',
+      'Guest mode, to look around without an account',
+    ],
+    decisions: [
+      ['The window decides, not the device', 'The layout asks how wide the window is and never which phone it is on, so the same rule covers the folded, half-open and open screens.'],
+      ['Each edge has its own margin', 'On a Duo the clock, the camera and the tab bar all sit on the right. The buttons read each side’s safe area separately, so nothing ends up underneath them.'],
+      ['The first frame ships with the app', 'Every sample reel has a still behind it, so a slow connection shows a picture and not a black screen.'],
+      ['Guests never touch the server', 'Guest mode swaps in a store that lives on the phone, behind the same interface as the real one. The screens don’t know the difference.'],
+    ],
+    clip: 'vreel-home',
+    shots: [['vreel-1', 'The feed'], ['vreel-duo-2', 'Open on iPhone Duo: watch and reply side by side', 'wide'], ['vreel-3', 'Comments on iPhone'], ['vreel-4', 'Discover'], ['vreel-duo-3', 'Discover on iPhone Duo, with four columns', 'wide'], ['vreel-2', 'A saved reel from someone you follow'], ['vreel-5', 'A reel opened from Discover'], ['vreel-duo-4', 'Messages on iPhone Duo', 'wide'], ['vreel-6', 'Activity'], ['vreel-7', 'Profile, with saved reels']],
+    note: 'Recorded in the iOS Simulator in guest mode. The feed, activity and messages use sample data, and likes and comments stay on the phone. Clips from Pexels.',
   },
   Expense_Tracker: {
     kind: 'phone',
