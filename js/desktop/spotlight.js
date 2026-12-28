@@ -41,7 +41,7 @@ const ACTIONS = [
     },
   },
   { title: 'Play or Pause Music', sub: 'Music', icon: 'music', keys: 'music play pause song stop', run: () => Music.toggle() },
-  { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next(true) },
+  { title: 'Next Song', sub: 'Music', icon: 'music', keys: 'music next skip song track', run: () => Music.next() },
   { title: 'Make Me Smile', sub: 'A small celebration', icon: 'readme', keys: 'smile happy confetti celebrate party welcome hello', run: () => sayHello(true) },
   {
     title: 'Copy Email', sub: EMAIL, icon: 'contact', keys: 'copy email mail address contact',
@@ -115,7 +115,7 @@ function renderSpotlight() {
     .filter((r) => r.s > 0)
     .sort((x, y) => y.s - x.s)
     .map((r) => r.a);
-  if (!q) slItems = pool.filter((a) => a.cat !== 'setting'); // keep the empty list short
+  if (!q) slItems = pool.filter((a) => a.cat !== 'setting' && !a.deep); // keep the empty list short
   slIndex = Math.min(slIndex, Math.max(0, slItems.length - 1));
   slList.innerHTML = slItems.length
     ? slItems.map((a, i) => `<li role="option" id="sl-${i}" class="sl-item${i === slIndex ? ' active' : ''}" aria-selected="${i === slIndex}" data-i="${i}"><i class="app-ico">${appIcon(a.icon)}</i><span><b>${esc(a.title)}</b><small>${esc(a.sub)}</small></span><kbd>↵</kbd></li>`).join('')

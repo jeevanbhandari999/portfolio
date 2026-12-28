@@ -21,10 +21,10 @@ My portfolio, built as a tiny desktop operating system. I'm an **iOS Engineer** 
 | App | What it does |
 | --- | --- |
 | Welcome, About Me, Experience, Skills, Contact | Who I am and where I've worked |
-| Projects | My public GitHub repos, loaded live, with language, last update and filters for Mobile, Web or Recent |
+| Projects | Case studies with screenshots and screen recordings: the problem, what each app does and how it's built. New public GitHub repos join the list on their own |
 | Notes | Now, Uses and Reading list |
 | Settings | Wallpaper time of day (Dawn, Dusk, Night), tint, accent colour, dock magnification, reduced motion |
-| Music | Seven original songs, played live by the browser (no audio files). Shuffle, repeat, favourites and a visualiser |
+| Music | My Spotify playlist in Spotify's own player. Starts on a random song. Previews, or full songs for visitors signed in to their own Spotify |
 | Photos | The wallpaper pictures as a gallery, with albums, favourites, a slideshow and Set as Wallpaper |
 | Weather | Live forecast for Kathmandu and other cities |
 | Clock | World clock, stopwatch and timer |
@@ -40,7 +40,7 @@ It also includes link-preview images, structured data, a photo favicon and home-
 
 ## Tech
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead. Weather data comes from [Open-Meteo](https://open-meteo.com/). Songs are made with the Web Audio API.
+Plain HTML, CSS and JavaScript, with no framework and no build step. The wallpaper is an inline SVG. The app icons are drawn in code, with a native set for macOS, Windows, iOS and Android that follows the style in use. Projects come from the public GitHub API, cached for 15 minutes; if that fails, the saved list shows instead. Weather data comes from [Open-Meteo](https://open-meteo.com/). The song list is read from my public Spotify playlist by a small Vercel function, kept for 5 minutes; if that fails, the saved list plays instead. The timer chime is made with the Web Audio API.
 
 ```
 portfolio/
@@ -51,6 +51,8 @@ portfolio/
 │   ├── apps/       # one file per app (Music, Terminal and Games have folders)
 │   ├── menus/      # the menu bar and each app's menus
 │   └── phone/      # home screen, swipes and going back
+├── api/songs.js    # reads the current playlist from Spotify's public page (runs on Vercel)
+├── tools/          # update-songs.py saves a copy of the playlist
 ├── css/
 │   ├── base.css    # colours, fonts and basics
 │   ├── desktop/    # same parts as js/desktop
@@ -58,7 +60,7 @@ portfolio/
 │   ├── themes/     # light, Windows style, taskbar, accessibility
 │   └── phone/      # loaded only on phones
 ├── robots.txt
-└── assets/         # photo, résumé, wallpapers, link-preview image
+└── assets/         # photo, résumé, wallpapers, link-preview image, project media
 ```
 
 **Finding things.** To change Weather, open `js/apps/weather.js` (what it does), `css/apps/weather.css` (how it looks) and `tpl-weather` in `index.html` (what's in the window).
@@ -78,9 +80,9 @@ portfolio/
 
 - **Notes:** edit the `NOTES` list in `js/apps/notes.js`.
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
-- **Projects:** the curated cards are in `tpl-projects` in `index.html`. New public repos appear on their own.
-- **Songs:** edit the `SONGS` list in `js/apps/music/songs.js`.
+- **Songs:** change the playlist in Spotify and the site follows by itself. To refresh the saved copy too, run `python3 tools/update-songs.py` and commit `js/apps/music/songs.js`. For another playlist, change `PLAYLIST` in both `api/songs.js` and that script, then run the script. It has to be public. No Spotify account or key is used.
 - **Welcome lines:** edit `KIND_LINES` in `js/desktop/welcome.js`.
+- **Projects:** the words are in `CASES` at the top of `js/apps/case-studies.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally

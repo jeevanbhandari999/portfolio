@@ -1,34 +1,40 @@
-/* ─────────────────────────────────────────
-   Music: the songs
-   There are no audio files. Each song is a small recipe (tempo, scale, chords,
-   instruments) and the same recipe always plays the same tune.
-   ───────────────────────────────────────── */
-
-// chords are steps of the scale (0 = home). feel: which instruments play.
+// Made by tools/update-songs.py from the public playlist. Run it again after changing the playlist.
+const PLAYLIST_URL = 'https://open.spotify.com/playlist/4KKxWVnuxBz9jJHUi5hEhc';
 const SONGS = [
-  { title: 'Himalayan Dawn', mood: 'Calm · flute and strings', bpm: 72, key: 57, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], seed: 11, bars: 32, lead: 'flute', drums: '', pad: 0.9, art: ['#ffb36b', '#d5527f', '#4a2c7a'], shape: 'peaks' },
-  { title: 'Momo Time', mood: 'Happy · bouncy plucks', bpm: 112, key: 60, scale: [0, 2, 4, 5, 7, 9, 11], chords: [[0, 4, 7], [-5, -1, 2], [-3, 0, 4], [-7, -3, 0]], seed: 24, bars: 48, lead: 'pluck', drums: 'pop', pad: 0.35, art: ['#ffe08a', '#ff8f5a', '#e5386d'], shape: 'suns' },
-  { title: 'Kathmandu Rain', mood: 'Lo-fi · soft keys and rain', bpm: 78, key: 53, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7, 11], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, -1, 2, 5]], seed: 7, bars: 36, lead: 'keys', drums: 'lofi', pad: 0.4, rain: true, art: ['#7fb5d5', '#3b5b8c', '#1b2447'], shape: 'rain' },
-  { title: 'Neon Thamel', mood: 'Synthwave · night drive', bpm: 100, key: 57, scale: [0, 3, 5, 7, 10], chords: [[0, 3, 7], [-4, 0, 3], [3, 7, 10], [-2, 2, 5]], seed: 42, bars: 48, lead: 'synth', drums: 'drive', pad: 0.6, arp: true, art: ['#ff5fc4', '#7a3bff', '#120b3a'], shape: 'grid' },
-  { title: 'Phewa Lake', mood: 'Ambient · floating bells', bpm: 60, key: 62, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 9], [-5, 0, 4], [-7, 0, 5], [-3, 2, 7]], seed: 3, bars: 28, lead: 'bell', drums: '', pad: 1, art: ['#9ff0e0', '#2f9fb5', '#123a5e'], shape: 'waves' },
-  { title: 'Compile & Chill', mood: 'Lo-fi · focus beats', bpm: 84, key: 55, scale: [0, 2, 3, 7, 9], chords: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]], seed: 19, bars: 40, lead: 'keys', drums: 'lofi', pad: 0.3, art: ['#b7f0a0', '#2f9e6b', '#123329'], shape: 'code' },
-  { title: 'Dashain Kites', mood: 'Festive · quick and bright', bpm: 124, key: 62, scale: [0, 2, 4, 7, 9], chords: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]], seed: 31, bars: 52, lead: 'pluck', drums: 'folk', pad: 0.3, art: ['#8fd6ff', '#4b8bf5', '#e5386d'], shape: 'kites' },
+  {"id": "32lItqlMi4LBhb4k0BaSaC", "title": "Candy Paint", "artist": "Post Malone", "secs": 228},
+  {"id": "3swc6WTsr7rl9DqQKQA55C", "title": "Psycho (feat. Ty Dolla $ign)", "artist": "Post Malone, Ty Dolla $ign", "secs": 221},
+  {"id": "7dt6x5M1jzdTEt8oCbisTK", "title": "Better Now", "artist": "Post Malone", "secs": 231},
+  {"id": "5mCPDVBb16L4XQwDdbRUpz", "title": "Passionfruit", "artist": "Drake", "secs": 299},
+  {"id": "5o126gjHW5VqsPQb7Rf2IM", "title": "Instant Crush (feat. Julian Casablancas)", "artist": "Daft Punk, Julian Casablancas", "secs": 338},
+  {"id": "6eT7xZZlB2mwyzJ2sUKG6w", "title": "White Iverson", "artist": "Post Malone", "secs": 257},
+  {"id": "27xuQRYe7V02wjAd0Qr6SB", "title": "Cold", "artist": "NEFFEX", "secs": 186},
+  {"id": "7dw9hM3TiLWNNFDoPPw48Q", "title": "Rumors", "artist": "NEFFEX", "secs": 248},
+  {"id": "0RiRZpuVRbi7oqRdSMwhQY", "title": "Sunflower - Spider-Man: Into the Spider-Verse", "artist": "Post Malone, Swae Lee", "secs": 158},
+  {"id": "7AMGgAPFczs3wJgMqu6Eqi", "title": "Matsuri", "artist": "Fujii Kaze", "secs": 226},
+  {"id": "2Ka25ZlybRnuXYP3NuWUm9", "title": "IT'S ONLY WORTH IT IF YOU WORK FOR IT", "artist": "NEFFEX", "secs": 184},
+  {"id": "4uukXoeAUxow3aV9kVkcjY", "title": "On & On", "artist": "Cartoon, Jéja, Daniel Levi", "secs": 207},
+  {"id": "05iMdiKtaZXS66aJWcr8ML", "title": "I Just Wanna Be Great", "artist": "NEFFEX", "secs": 183},
+  {"id": "4cgjA7B4fJBHyB9Ya2bu0t", "title": "Human Nature", "artist": "Michael Jackson", "secs": 246},
+  {"id": "3RpCFxfsccNPDTWd3ALMaB", "title": "I'll Do It", "artist": "Heidi Montag", "secs": 210},
+  {"id": "7MmG8p0F9N3C4AXdK6o6Eb", "title": "Outside (feat. Ellie Goulding)", "artist": "Calvin Harris, Ellie Goulding", "secs": 227},
+  {"id": "4VXIryQMWpIdGgYR4TrjT1", "title": "All Girls Are The Same", "artist": "Juice WRLD", "secs": 166},
+  {"id": "7Ewz6bJ97vUqk5HdkvguFQ", "title": "Heaven", "artist": "Bryan Adams", "secs": 243},
+  {"id": "1Eb90nmqTrxylKFhcUzW8P", "title": "(Everything I Do) I Do It For You", "artist": "Bryan Adams", "secs": 394},
+  {"id": "2FEJakApJ34PB5CXRYLspv", "title": "Sacrifice", "artist": "Elton John", "secs": 308},
+  {"id": "3BovdzfaX4jb5KFQwoPfAw", "title": "Beat It", "artist": "Michael Jackson", "secs": 258},
+  {"id": "02shCNmb6IvgB5jLqKjtkK", "title": "Nevada", "artist": "Vicetone, Cozi Zuehlsdorff", "secs": 209},
+  {"id": "2eKt9KWz4Fb3Iu9zwuKzuS", "title": "Prism", "artist": "Laura Brehm, Summer Was Fun", "secs": 214},
+  {"id": "3e7sxremeOE3wTySiOhGiP", "title": "Dusk Till Dawn (feat. Sia) - Radio Edit", "artist": "ZAYN, Sia", "secs": 239},
+  {"id": "62Lv9WcrfzJqhvYDbilJy3", "title": "たぶん", "artist": "YOASOBI", "secs": 259},
+  {"id": "398dL22bDbKbAmiOnPaq7o", "title": "たぶん", "artist": "YOASOBI", "secs": 257},
+  {"id": "7sgyAapmb1gFB2k93BdHbT", "title": "战歌", "artist": "CoCo Lee", "secs": 240},
+  {"id": "4zUob9iYFS9TgAR0hgo5pR", "title": "Seoul City", "artist": "JENNIE", "secs": 164},
+  {"id": "1HYzRuWjmS9LXCkdVHi25K", "title": "Stay With Me", "artist": "CHANYEOL, Punch", "secs": 192},
+  {"id": "0o9zmvc5f3EFApU52PPIyW", "title": "Shinunoga E-Wa", "artist": "Fujii Kaze", "secs": 186},
+  {"id": "1bEnIDpwKsyhDauHVoMz6t", "title": "Blue Bird (From \"Naruto Shippuden\")", "artist": "Akano", "secs": 100},
+  {"id": "2XpV9sHBexcNrz0Gyf3l18", "title": "ブルーバード", "artist": "Ikimonogakari", "secs": 216},
+  {"id": "4LFwNJWoj74Yd71fIr1W8x", "title": "Right Here Waiting", "artist": "Richard Marx", "secs": 264},
+  {"id": "7221xIgOnuakPdLqT0F3nP", "title": "I Had Some Help (Feat. Morgan Wallen)", "artist": "Post Malone, Morgan Wallen", "secs": 178},
+  {"id": "74tLlkN3rgVzRqQJgPfink", "title": "Money Trees", "artist": "Kendrick Lamar, Jay Rock", "secs": 387},
+  {"id": "7dMBU2Kf4vmvwfVLW6yb6P", "title": "All The Stars (with SZA)", "artist": "Kendrick Lamar, SZA", "secs": 232},
 ];
-const songSeconds = (s) => (s.bars * 4 * 60) / s.bpm;
-const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-
-// cover art, drawn from the song's own colours
-function songCover(s) {
-  const [a, b, c] = s.art;
-  const id = `cv${s.seed}`;
-  const shapes = {
-    peaks: `<circle cx="70" cy="42" r="13" fill="#fff" opacity=".85"/><path d="M0 78 24 48l14 15 20-27 42 44v20H0Z" fill="${c}" opacity=".75"/><path d="m58 36 10 11-6 2-5-3-6 1Z" fill="#fff" opacity=".8"/><path d="M0 90 30 68l22 14 20-12 28 20v10H0Z" fill="${c}"/>`,
-    suns: [[50, 50, 40], [50, 50, 28], [50, 50, 16]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${['#fff', a, c][i]}" opacity="${[0.25, 0.8, 1][i]}"/>`).join(''),
-    rain: `${[12, 28, 44, 60, 76, 92].map((x, i) => `<path d="M${x} ${10 + (i % 3) * 14}l-6 18M${x} ${54 + (i % 2) * 12}l-6 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`).join('')}<path d="M0 86c18-7 32 6 50 0s32-6 50 0v14H0Z" fill="${c}"/>`,
-    grid: `<circle cx="50" cy="42" r="23" fill="${a}"/><path d="M24 40h52M24 47h52M26 54h48" stroke="${c}" stroke-width="2.5"/><path d="M0 66h100v34H0Z" fill="${c}"/><path d="M0 74h100M0 85h100M50 66v34M36 66 14 100M64 66l22 34M20 66-20 100M80 66l40 34" stroke="${a}" stroke-width="1"/>`,
-    waves: `<circle cx="50" cy="34" r="14" fill="#fff" opacity=".8"/>${[56, 68, 80].map((y, i) => `<path d="M0 ${y}c14-8 22 8 36 0s22-8 36 0 18 6 28 0v50H0Z" fill="${c}" opacity="${0.35 + i * 0.25}"/>`).join('')}`,
-    code: `<path d="M36 30 16 50l20 20M64 30l20 20-20 20M56 22 44 78" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`,
-    kites: `<path d="m34 14 18 20-14 24-20-20Z" fill="#fff"/><path d="m34 14 4 44M18 38l34-4" stroke="${b}" stroke-width="1.5"/><path d="M38 58c8 8-4 14 6 22s2 12 8 18" fill="none" stroke="#fff" stroke-width="2"/><path d="m74 34 11 13-9 15-12-13Z" fill="${c}"/><path d="M76 62c5 6-3 9 3 15s1 9 4 13" fill="none" stroke="${c}" stroke-width="2"/>`,
-  };
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>${shapes[s.shape]}</svg>`;
-}
