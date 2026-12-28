@@ -7,6 +7,21 @@ const phoneClip = (clip, poster, label) => `<div class="cs-phone">
         <video src="assets/projects/${clip}.mp4" poster="${caseImg(poster)}" width="480" height="1044" muted loop playsinline preload="none" aria-label="Screen recording: ${esc(label)}"></video>
         <button class="cs-play" aria-label="Play recording">${CASE_ICONS.play}</button>
       </div>`;
+
+// an iPhone Duo, folded and open: the same clip player in two other shapes
+const duoClip = (shape, { clip, poster, size: [w, h], label }) => `<div class="cs-phone cs-duo-${shape}">
+        <video src="assets/projects/${clip}.mp4" poster="${caseImg(poster)}" width="${w}" height="${h}" muted loop playsinline preload="none" aria-label="Screen recording: ${esc(label)}"></video>
+        <button class="cs-play" aria-label="Play recording">${CASE_ICONS.play}</button>
+      </div>`;
+const duoHTML = (c) => `<section><h3>${esc(c.duo.title)}</h3><p>${esc(c.duo.text)}</p>
+      <div class="cs-duo" style="--c1:${c.tint[0]};--c2:${c.tint[1]}">
+        <figure>${duoClip('folded', c.duo.folded)}<figcaption>Folded</figcaption></figure>
+        <figure>${duoClip('open', c.duo.open)}<figcaption>Open</figcaption></figure>
+      </div></section>`;
+
+// a picture's size: web page, phone, or an open iPhone Duo (`wide`)
+const shotSize = (c, wide) => (wide ? [1280, 900] : c.kind === 'web' ? [1280, 800] : [540, 1174]);
+
 function caseHTML(name, c, href, next) {
   const [first] = c.shots;
   const hero = c.clip
@@ -19,18 +34,19 @@ function caseHTML(name, c, href, next) {
       <div class="cs-intro">
         <h2 tabindex="-1">${esc(name)}</h2>
         <p>${esc(c.line)}</p>
-        <a class="cs-code" href="${esc(href)}" target="_blank" rel="noopener">View the code ↗</a>
+        ${c.private ? '<span class="cs-private">The code is private</span>' : `<a class="cs-code" href="${esc(href)}" target="_blank" rel="noopener">View the code ↗</a>`}
       </div>
       ${hero}
     </header>
     <dl class="cs-meta">${c.meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${c.numbers ? `<dl class="cs-nums">${c.numbers.map(([n, what]) => `<div><dt>${esc(what)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>` : ''}
     <section><h3>The problem</h3><p>${esc(c.problem)}</p></section>
+    ${c.duo ? duoHTML(c) : ''}
     ${c.flows ? `<section><h3>The other side of a booking</h3><div class="cs-flows">${c.flows.map((f) => `
       <div class="cs-flow" style="--c1:${c.tint[0]};--c2:${c.tint[1]}"><div class="cs-stage">${phoneClip(f.clip, f.poster, f.title)}</div><b>${esc(f.title)}</b><p>${esc(f.text)}</p></div>`).join('')}</div></section>` : ''}
     <section><h3>Screens</h3>
-      <div class="cs-shots">${c.shots.map(([file, words], i) => `
-        <button data-shot="${i}" aria-label="Enlarge: ${esc(words)}"><img src="${caseImg(file)}" alt="" loading="lazy" width="${c.kind === 'web' ? 1280 : 540}" height="${c.kind === 'web' ? 800 : 1174}"><span>${esc(words)}</span></button>`).join('')}
+      <div class="cs-shots">${c.shots.map(([file, words, wide], i) => `
+        <button data-shot="${i}"${wide ? ' class="wide"' : ''} aria-label="Enlarge: ${esc(words)}"><img src="${caseImg(file)}" alt="" loading="lazy" width="${shotSize(c, wide)[0]}" height="${shotSize(c, wide)[1]}"><span>${esc(words)}</span></button>`).join('')}
       </div>
     </section>
     <section><h3>What it does</h3><ul class="cs-list">${c.does.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></section>
