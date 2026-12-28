@@ -48,7 +48,7 @@ portfolio/
 ├── js/
 │   ├── core/       # start here: the app list, shared helpers, icons, saved settings
 │   ├── desktop/    # windows, dock, Spotlight, lock screen, wallpaper, welcome
-│   ├── apps/       # one file per app (Music, Terminal and Games have folders)
+│   ├── apps/       # one file per app (Projects, Music, Terminal and Games have folders)
 │   ├── menus/      # the menu bar and each app's menus
 │   └── phone/      # home screen, swipes and going back
 ├── api/songs.js    # reads the current playlist from Spotify's public page (runs on Vercel)
@@ -82,7 +82,7 @@ portfolio/
 - **Experience, About and Skills:** edit their `<template>` in `index.html`.
 - **Songs:** change the playlist in Spotify and the site follows by itself. To refresh the saved copy too, run `python3 tools/update-songs.py` and commit `js/apps/music/songs.js`. For another playlist, change `PLAYLIST` in both `api/songs.js` and that script, then run the script. It has to be public. No Spotify account or key is used.
 - **Welcome lines:** edit `KIND_LINES` in `js/desktop/welcome.js`.
-- **Projects:** the words are in `CASES` at the top of `js/apps/case-studies.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
+- **Projects:** the words are in `CASES` at the top of `js/apps/projects/cases.js`, and the pictures and clips are in `assets/projects`. Add `learned: ['…']` to a project to show a "What I learned" section. `lead: true` gives a project the banner above the folders, and `numbers`, `flows` and `layers` add the longer sections OnBook uses. The cards themselves are in `tpl-projects` in `index.html`. New public repos appear on their own.
 - **Résumé:** replace `assets/Jeevan_Bhandari_Resume.pdf` and keep the same file name.
 
 ## Run locally
