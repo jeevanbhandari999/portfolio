@@ -122,5 +122,5 @@ APP_INIT.photos = (win) => {
   root.dataset.ready = '';
   stop();
   render();
-  return { destroy: stop, pause: stop, current: () => cur, slideshow: start };
+  return { destroy: stop, pause: stop, current: () => cur, view, slideshow: start };
 };

@@ -1,0 +1,101 @@
+/* ─────────────────────────────────────────
+   Phone: home screen widgets
+   ───────────────────────────────────────── */
+
+/* iOS: squares two icons wide, lined up with the icons below them */
+html[data-phone="ios"] .ph-wgs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.ph-wgs > div { display: grid; justify-items: center; gap: 0.4rem; min-width: 0; }
+.ph-wgs > div > small { font-size: 0.73rem; font-weight: 500; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75); }
+.ph-wg {
+  position: relative;
+  display: block;
+  width: calc(100% - 20px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s var(--ease);
+}
+button.ph-wg:active { transform: scale(0.96); }
+
+.wg-wx { background: linear-gradient(170deg, #1f6fd6, #5fb0f5); }
+.wg-wx[data-sky="partly"] { background: linear-gradient(170deg, #2c6fbd, #82b6de); }
+.wg-wx:is([data-sky="cloud"], [data-sky="fog"]) { background: linear-gradient(170deg, #4a5d75, #8496ab); }
+.wg-wx[data-sky="rain"] { background: linear-gradient(170deg, #2b3f5c, #55708f); }
+.wg-wx[data-sky="storm"] { background: linear-gradient(170deg, #231f3d, #4d4a73); }
+.wg-wx[data-sky="snow"] { background: linear-gradient(170deg, #4d6c94, #93acc8); }
+.wg-wx[data-night="yes"] { background: linear-gradient(170deg, #0b1336, #35406f); }
+.wg-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: 12px 14px; line-height: 1.25; }
+.wg-body b { font-size: 0.9rem; font-weight: 600; }
+.wg-body strong { font-size: 2.5rem; font-weight: 300; line-height: 1.1; letter-spacing: -0.03em; }
+.wg-body svg { width: 24px; height: 24px; margin: auto 0 1px -2px; }
+.wg-body em { font-size: 0.78rem; font-weight: 600; font-style: normal; }
+.wg-body small { font-size: 0.76rem; font-weight: 500; opacity: 0.9; }
+
+.wg-pic { background: #2a2833; }
+.wg-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s; }
+.wg-pic img.on { opacity: 1; }
+.wg-pic span { position: absolute; inset: auto 0 0; padding: 26px 14px 11px; font-size: 0.82rem; font-weight: 600; background: linear-gradient(transparent, rgba(0, 0, 0, 0.62)); }
+
+.wg-clock { background: #1c1c1e; }
+.wg-clock svg { display: block; width: 100%; height: 100%; padding: 5px; }
+.wg-clock .face { fill: #fff; }
+.wg-clock path { fill: none; stroke-linecap: round; }
+.wg-clock .dot1 { stroke: #b9b9c0; stroke-width: 0.9; }
+.wg-clock .dot5 { stroke: #1c1c1e; stroke-width: 1.5; }
+.wg-clock text { font-size: 12.5px; font-weight: 600; text-anchor: middle; fill: #1c1c1e; }
+.wg-clock .h { stroke: #1c1c1e; stroke-width: 5; }
+.wg-clock .m { stroke: #1c1c1e; stroke-width: 3.6; }
+.wg-clock .s { stroke: #ff9500; stroke-width: 1.4; }
+.wg-clock .pin { fill: #ff9500; }
+
+/* a folder you don't have to open: each game starts with one tap */
+.wg-apps { display: grid; grid-template-columns: 1fr 1fr; place-items: center; padding: 7px; background: rgba(60, 56, 72, 0.42); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
+.wg-apps button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; background: none; border: 0; }
+.wg-apps .app-ico { width: min(54px, 84%); height: auto; aspect-ratio: 1; }
+.wg-apps button:active .app-ico { filter: brightness(0.7); }
+
+/* these have a widget or are on the second page */
+html[data-phone="ios"] .icons .d-icon:is([data-app="photos"], [data-app="weather"], [data-app="clock"], [data-app="games"]) { display: none; }
+
+body.locked :is(.ph-wgs, .ph-glance) { opacity: 0; }
+.ph-wgs, .ph-glance { transition: opacity 0.5s var(--ease); }
+
+/* Android: one line at the top */
+html[data-phone="android"] .ph-glance { display: flex; align-items: center; gap: 0.7rem; align-self: flex-start; margin: 0 0 -0.5rem; padding: 0.2rem 0.5rem; color: #fff; background: none; border: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.ph-glance b { font-size: 1.3rem; font-weight: 400; }
+.ph-glance span { display: flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; }
+.ph-glance svg { width: 24px; height: 24px; }
+
+/* room for the phone's browser bars */
+@media (max-height: 720px) {
+  html[data-phone="ios"] .ph-page { gap: 0.6rem; }
+  html[data-phone="ios"] .desktop { padding-top: 0.5rem; }
+  html[data-phone="ios"] .icons { row-gap: 0.5rem; }
+  html[data-phone="ios"] :is(.ph-wgs > div, .d-icon) { gap: 0.25rem; }
+  html[data-phone="ios"] .ph-card { padding: 0.6rem 0.9rem; }
+  html[data-phone="android"] .desktop { gap: 1.1rem; }
+  html[data-phone="android"] .icons { row-gap: 0.9rem; }
+  .ph-card { padding: 0.75rem 0.9rem; }
+}
+@media (max-height: 600px) {
+  .ph-wgs > div > small, html[data-phone="ios"] .ph-card small { display: none; }
+  html[data-phone="ios"] .ph-wgs .ph-wg { width: calc(100% - 46px); border-radius: 20px; }
+  .wg-body { padding: 9px 12px; }
+  .wg-body strong { font-size: 2rem; }
+  .wg-body svg { width: 20px; height: 20px; }
+  html[data-phone="android"] .desktop { gap: 0.8rem; padding-top: 0.5rem; }
+  html[data-phone="android"] .icons { row-gap: 0.6rem; }
+  html[data-phone="android"] .ph-glance { margin: 0 0 -0.4rem; }
+  html[data-phone="android"] .ph-glance b { font-size: 1.1rem; }
+  html[data-phone="android"] .d-icon { gap: 0.25rem; }
+}
+@media (max-height: 500px) { /* sideways: icons only */
+  html[data-phone] :is(.ph-wgs, .ph-glance) { display: none; }
+  html[data-phone="ios"] .icons .d-icon:is([data-app="photos"], [data-app="weather"], [data-app="clock"], [data-app="games"]) { display: flex; }
+  .ph-more .d-icon:is([data-open="photos"], [data-open="weather"], [data-open="clock"]) { display: none; }
+}

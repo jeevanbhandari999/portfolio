@@ -6,8 +6,8 @@
 desktop.insertAdjacentHTML('beforeend', `
   <div class="ph-pages">
     <div class="ph-page"></div>
-    <div class="ph-page ph-more"><div class="icons">${['readme', 'calendar', 'calculator', 'paint', 'tiles', 'snake', 'memory', 'puzzle'].map((id) => `
-      <button class="d-icon" data-open="${id}"><i class="app-ico">${appIcon(id)}</i><span>${APPS[id].label}</span></button>`).join('')}
+    <div class="ph-page ph-more"><div class="icons">${['photos', 'weather', 'clock', 'readme', 'calendar', 'calculator', 'paint', 'site'].map((id) => `
+      <button class="d-icon" data-open="${id}"><i class="app-ico">${appIcon(id)}</i><span>${id === 'site' ? 'This Site' : APPS[id].label}</span></button>`).join('')}
     </div></div>
   </div>
   <div class="ph-dots">

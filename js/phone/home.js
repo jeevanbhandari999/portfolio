@@ -3,6 +3,7 @@
    ───────────────────────────────────────── */
 
 const inPreview = 'preview' in document.documentElement.dataset; // Phone Preview on a computer
+const isAndroid = () => document.documentElement.dataset.phone === 'android';
 
 // A card that says who this is, then the apps that aren't already in the dock.
 iconsEl.insertAdjacentHTML('beforebegin', `

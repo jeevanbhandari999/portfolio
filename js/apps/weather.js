@@ -33,6 +33,17 @@ function skyIcon(code, day = true) {
   }[sky]();
   return `<svg viewBox="0 0 32 32" aria-hidden="true">${art}</svg>`;
 }
+const wxPlace = () => (PLACES[store.get('jb-wx-place')] ? store.get('jb-wx-place') : 'Kathmandu');
+const wxKept = (place) => readJSON(`jb-wx-${place}`, null); // { at, data }
+const wxDeg = (c) => `${Math.round(store.get('jb-wx-unit') === 'F' ? c * 1.8 + 32 : c)}°`;
+async function wxFetch(place) {
+  const [lat, lon] = PLACES[place];
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=7`, { signal: AbortSignal.timeout(10e3) });
+  if (!res.ok) throw new Error(res.status);
+  const data = await res.json();
+  store.set(`jb-wx-${place}`, JSON.stringify({ at: Date.now(), data }));
+  return data;
+}
 APP_INIT.weather = (win) => {
   const root = $('.wx', win);
   const pick = $('.wx-place', win);
@@ -42,8 +53,8 @@ APP_INIT.weather = (win) => {
   let data = null;
   let gone = false;
   pick.innerHTML = Object.keys(PLACES).map((p) => `<option>${p}</option>`).join('');
-  pick.value = PLACES[store.get('jb-wx-place')] ? store.get('jb-wx-place') : 'Kathmandu';
-  const deg = (c) => `${Math.round(f ? c * 1.8 + 32 : c)}°`;
+  pick.value = wxPlace();
+  const deg = wxDeg;
   const hour = (iso) => { const h = +iso.slice(11, 13); return `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`; };
   const time = (iso) => { const h = +iso.slice(11, 13); return `${h % 12 || 12}:${iso.slice(14, 16)} ${h < 12 ? 'AM' : 'PM'}`; };
 
@@ -68,17 +79,12 @@ APP_INIT.weather = (win) => {
   };
   const load = async (fresh) => {
     const place = pick.value;
-    const key = `jb-wx-${place}`;
-    const kept = readJSON(key, null);
+    const kept = wxKept(place);
     data = kept?.data || null;
     if (data) render(); else body.innerHTML = '<p class="wx-msg">Looking at the sky…</p>';
     if (!fresh && kept && Date.now() - kept.at < WX_KEEP) return;
-    const [lat, lon] = PLACES[place];
     try {
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=7`, { signal: AbortSignal.timeout(10e3) });
-      if (!res.ok) throw new Error(res.status);
-      const got = await res.json();
-      store.set(key, JSON.stringify({ at: Date.now(), data: got }));
+      const got = await wxFetch(place);
       if (gone || pick.value !== place) return;
       data = got;
       render();
