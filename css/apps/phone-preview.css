@@ -7,7 +7,8 @@
 .pv { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem 0.8rem; }
 .pv .seg button { padding: 0.3rem 1.4rem; }
 .win[data-app="phone"] .win-body { overflow: hidden; }
-.pv-screen { flex: 1; min-height: 0; width: 100%; max-width: 430px; border: 7px solid #08080b; border-radius: 40px; background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
+.pv-fit { position: relative; flex: 1; min-height: 0; width: 100%; }
+.pv-screen { position: absolute; top: 0; left: 50%; transform-origin: 0 0; border: 7px solid #08080b; border-radius: 40px; background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.22); }
 .win.dragging iframe, .win.resizing iframe { pointer-events: none; }
 
 /* Home screen pages: css/phone/ lays these out for the iOS style */
