@@ -1,0 +1,45 @@
+/* ─────────────────────────────────────────
+   Phone: the back gesture
+   ───────────────────────────────────────── */
+
+/* following the finger: no easing in between */
+.win.ph-held, .ph-held { transition: none !important; animation: none !important; will-change: transform; }
+html[data-phone="ios"] .win.ph-held, html[data-phone="ios"] .win.ph-slide { box-shadow: -12px 0 40px rgba(0, 0, 0, 0.4); }
+.ph-settle { transition: transform 0.3s cubic-bezier(0.2, 0.85, 0.2, 1); }
+.ph-slide, .win.ph-slide { transition: transform 0.24s cubic-bezier(0.25, 0.8, 0.35, 1) !important; }
+.win.ph-slide.closing { opacity: 1; border-radius: 0; }
+.ph-return { animation: phReturn 0.3s cubic-bezier(0.2, 0.85, 0.2, 1); }
+@keyframes phReturn { from { transform: translateX(-14%); opacity: 0.3; } }
+.win.ph-still { transition: none !important; }
+.win.ph-still.closing { visibility: hidden; }
+
+/* the home screen shows behind an app that is being dragged away */
+body.ph-peek .dock { opacity: 1; }
+
+/* Android: the arrow that comes out of the side */
+.ph-arrow {
+  position: fixed;
+  top: 0;
+  z-index: 760;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 60px;
+  border-radius: 30px;
+  color: var(--text);
+  background: var(--card-hover);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.3, 0, 0.2, 1), background 0.15s, color 0.15s;
+}
+html[data-phone="android"] .ph-arrow { display: flex; }
+.ph-arrow.held { transition: background 0.15s, color 0.15s; }
+.ph-arrow[data-side="left"] { left: 0; transform: translateX(-76px); }
+.ph-arrow, .ph-arrow[data-side="right"] { right: 0; transform: translateX(76px); }
+.ph-arrow[data-side="left"] { right: auto; }
+.ph-arrow svg { width: 24px; height: 24px; transition: transform 0.18s var(--ease); }
+.ph-arrow[data-side="right"] svg { transform: scaleX(-1); }
+.ph-arrow.ready { background: var(--accent); color: #fff; }
+.ph-arrow.ready svg { transform: scale(1.14); }
+.ph-arrow.ready[data-side="right"] svg { transform: scale(-1.14, 1.14); }

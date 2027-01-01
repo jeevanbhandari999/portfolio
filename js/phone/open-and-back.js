@@ -7,7 +7,7 @@
 let tapX = innerWidth / 2;
 let tapY = innerHeight / 2;
 document.addEventListener('pointerdown', (e) => {
-  const icon = e.target.closest?.('.d-icon, .dock-item, .ph-card, .lp-app');
+  const icon = e.target.closest?.('.d-icon, .dock-item, .ph-card, .lp-app, .ph-wg');
   if (!icon) return;
   const r = icon.getBoundingClientRect();
   tapX = r.left + r.width / 2;
@@ -44,16 +44,22 @@ new MutationObserver(() => {
 }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
 // ── Going back ───────────────────────────
-const settingsPane = (win) => win?.dataset.app === 'settings' && $('.sys', win).dataset.view === 'pane';
 const drawerOpen = () => lp.classList.contains('open');
-const casePage = (win) => win?.dataset.app === 'projects' && !!win.api?.current?.();
+// a page inside an app (a Settings pane, a project, an open photo): returns what goes back to its list
+function pageBack(win) {
+  const app = win?.dataset.app;
+  if (app === 'settings' && $('.sys', win).dataset.view === 'pane') return () => $('.sys-back', win).click();
+  if (app === 'projects' && win.api?.current?.()) return () => win.api.back();
+  if (app === 'photos' && win.api?.current?.()) return () => $('.pic-back', win).click();
+  return null;
+}
 function phoneBack() {
   const win = topWindow();
+  const page = pageBack(win);
   if (viewer.open) viewer.close();
   else if (spotlightOpen()) closeSpotlight();
   else if (drawerOpen()) closeLaunchpad();
-  else if (settingsPane(win)) $('.sys-back', win).click();
-  else if (casePage(win)) win.api.back();
+  else if (page) page();
   else if (win) closeApp(win);
 }
 function goHome() {
@@ -65,18 +71,22 @@ function goHome() {
     closeApp(w);
   });
 }
-// one back button for everything: inside Settings or a project it returns to the list first
+// one back button for everything: inside Settings, a project or a photo it returns to the list first
 document.addEventListener('click', (e) => {
   const win = e.target.closest?.('.light.close')?.closest('.win');
-  if (!win || !isPhone() || !(settingsPane(win) || casePage(win))) return;
+  if (!win || !isPhone() || !pageBack(win)) return;
   e.stopPropagation();
   phoneBack();
 }, true);
 // the phone's own back button or swipe goes back in here instead of leaving the site
-addEventListener('popstate', () => {
+addEventListener('popstate', (e) => {
   if (!isPhone() || inPreview) return;
   holding = false;
   if (!open.size && !drawerOpen()) { history.back(); return; } // everything was closed already: really leave
+  const win = topWindow();
+  // Safari and Chrome may have slid the page away already, so don't animate it twice
+  if (e.hasUAVisualTransition) win?.classList.add('ph-still');
   phoneBack();
   if (open.size) holdBack();
+  if (win && open.get(win.dataset.app) === win) win.classList.remove('ph-still');
 });
